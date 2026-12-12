@@ -109,6 +109,16 @@ export const catalogAdminService = {
     });
   },
 
+  // 5b. POST /admin/catalog/brand-access/:id/revoke — only APPROVED access; the
+  // seller's live listings of the brand are paused.
+  revokeBrandAccess(id: string, body: { reason: string }) {
+    return adminRequest<BrandAccess>({
+      method: "POST",
+      url: `/catalog/brand-access/${id}/revoke`,
+      data: { reason: body.reason.trim() },
+    });
+  },
+
   // 6. GET /admin/catalog/brand-access/:id/documents/:documentId/file (URL builder)
   getBrandAccessDocumentFilePath(id: string, documentId: string): string {
     return `/admin/catalog/brand-access/${id}/documents/${documentId}/file`;
@@ -178,19 +188,31 @@ export const catalogAdminService = {
   },
 
   // 11. POST /admin/catalog/category-requests/:id/decision
+  // Approving creates the category too (createCategory defaults to true); categoryName and
+  // parentId override the seller's proposal. The response then carries createdCategory.
   decideCategoryRequest(
     id: string,
     body: {
       status: "APPROVED" | "REJECTED";
       reason?: string;
+      createCategory?: boolean;
+      categoryName?: string;
+      parentId?: string;
     }
   ) {
-    return adminRequest<CategoryRequest>({
+    return adminRequest<
+      CategoryRequest & {
+        createdCategory?: { id: string; name: string; path: string; level: string } | null;
+      }
+    >({
       method: "POST",
       url: `/catalog/category-requests/${id}/decision`,
       data: {
         status: body.status,
         reason: body.reason?.trim(),
+        createCategory: body.createCategory,
+        categoryName: body.categoryName?.trim(),
+        parentId: body.parentId?.trim(),
       },
     });
   },

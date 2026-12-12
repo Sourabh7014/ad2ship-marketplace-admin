@@ -138,17 +138,53 @@ export function notifyAdminApiError(error: unknown): AdminApiError {
     return parsed;
   }
 
+  const missing = getMissingPermissions(parsed);
+  if (missing.length > 0) {
+    toast.error(parsed.message, {
+      description: `Missing permission: ${missing.join(", ")}`,
+    });
+    return parsed;
+  }
+
   toast.error(parsed.message);
   return parsed;
 }
 
+/** 403 FORBIDDEN names the permission codes the admin lacks in details.missingPermissions. */
+export function getMissingPermissions(
+  error: AdminApiError | null | undefined
+): string[] {
+  const raw = error?.details?.missingPermissions;
+  return Array.isArray(raw)
+    ? raw.filter((p): p is string => typeof p === "string")
+    : [];
+}
+
+/** A client-side validation failure shaped like the API's, so forms show both the same way. */
+export function clientValidationError(
+  fields: Record<string, string>,
+  message = "Please fix the highlighted fields."
+): AdminApiError {
+  return new AdminApiError({
+    message,
+    statusCode: 422,
+    code: "VALIDATION_FAILED",
+    errors: Object.entries(fields).map(([field, msg]) => ({
+      field,
+      message: msg,
+    })),
+  });
+}
+
 function cleanObject<T extends Record<string, unknown>>(
-  obj?: T
+  obj?: T,
+  keepNulls = false
 ): Record<string, unknown> | undefined {
   if (!obj) return undefined;
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(obj)) {
-    if (value === undefined || value === null || value === "") continue;
+    if (value === undefined) continue;
+    if (!keepNulls && (value === null || value === "")) continue;
     out[key] = value;
   }
   return Object.keys(out).length > 0 ? out : undefined;
@@ -159,13 +195,18 @@ export async function adminRequest<T>(config: {
   url: string;
   params?: Record<string, unknown>;
   data?: Record<string, unknown>;
+  /** Send `null` values as-is: PATCH fields where null clears the stored value. */
+  keepNulls?: boolean;
 }): Promise<{ data: T; message: string; statusCode: number }> {
   try {
     const reqConfig: AdminAxiosConfig = {
       method: config.method,
       url: config.url,
       params: cleanObject(config.params),
-      data: config.data !== undefined ? cleanObject(config.data) ?? {} : undefined,
+      data:
+        config.data !== undefined
+          ? cleanObject(config.data, config.keepNulls) ?? {}
+          : undefined,
       headers: {
         "Content-Type": "application/json",
       },
@@ -243,6 +284,57 @@ export async function adminListRequest<K extends string, T>(config: {
       items,
       meta,
       link,
+      message: res.message || "",
+    };
+  } catch (err) {
+    throw parseAdminApiError(err);
+  }
+}
+
+/**
+ * A paginated endpoint whose `data` holds more than the list, e.g. the seller ledger
+ * (`{ seller, summary, entries }` plus `meta`). Returns the whole `data` object.
+ */
+export async function adminPagedRequest<TData>(config: {
+  url: string;
+  params?: Record<string, unknown>;
+}): Promise<{
+  data: TData;
+  meta: PaginationMeta;
+  link: PaginationLink;
+  message: string;
+}> {
+  try {
+    const reqConfig: AdminAxiosConfig = {
+      method: "GET",
+      url: config.url,
+      params: cleanObject(config.params),
+      silentErrorToast: true,
+    };
+
+    const res: any = await apiClient.request(reqConfig);
+
+    if (!res || res.status === false) {
+      throw new AdminApiError({
+        message: res?.message || "Request failed.",
+        statusCode: res?.statusCode ?? 400,
+        code: res?.code || "INTERNAL_ERROR",
+        errors: Array.isArray(res?.errors) ? res.errors : [],
+        details: res?.details,
+        requestId: res?.requestId,
+        timestamp: res?.timestamp,
+      });
+    }
+
+    return {
+      data: res.data as TData,
+      meta: {
+        total_pages: res.meta?.total_pages ?? 1,
+        total_items: res.meta?.total_items ?? 0,
+        current_page: res.meta?.current_page ?? 1,
+        per_page: res.meta?.per_page ?? 20,
+      },
+      link: { next: Boolean(res.link?.next), prev: Boolean(res.link?.prev) },
       message: res.message || "",
     };
   } catch (err) {

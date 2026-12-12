@@ -199,3 +199,128 @@ export function formatWeeklyOffDays(days?: number[] | null): string {
     .map((d) => WEEKDAYS[d] ?? String(d))
     .join(", ");
 }
+
+// ── Money, numbers, dates ───────────────────────────────────────────────────
+
+const INR = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** API amounts are rupees: numbers from the DB (1048), strings when computed ("1048.00"). */
+export function toAmount(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = typeof value === "number" ? value : Number(String(value).replace(/,/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+
+export function formatMoney(value: number | string | null | undefined): string {
+  const n = toAmount(value);
+  return n === null ? "—" : INR.format(n);
+}
+
+export function formatPercent(value: number | string | null | undefined): string {
+  const n = toAmount(value);
+  if (n === null) return "—";
+  return `${Number.isInteger(n) ? n : n.toFixed(2).replace(/\.?0+$/, "")}%`;
+}
+
+/** Today in India as "YYYY-MM-DD" — the API reads date inputs as Indian dates. */
+export function todayInIndia(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+}
+
+/** An ISO timestamp as the Indian calendar date "YYYY-MM-DD", for <input type="date">. */
+export function toIndianDateInput(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(d);
+}
+
+/** "RETURN_REQUESTED" → "Return requested", for enums the API sends without a label. */
+export function humanizeEnum(value?: string | null): string {
+  if (!value) return "—";
+  const words = value.toLowerCase().split("_").filter(Boolean);
+  if (words.length === 0) return "—";
+  return words.join(" ").replace(/^\w/, (c) => c.toUpperCase());
+}
+
+// ── Status tones for the operations modules ─────────────────────────────────
+
+const SUCCESS_STATUSES = new Set([
+  "ACTIVE",
+  "APPROVED",
+  "VERIFIED",
+  "CONFIRMED",
+  "COMPLETED",
+  "DELIVERED",
+  "PAID",
+  "PROCESSED",
+  "PASSED",
+  "QC_PASSED",
+  "COD_COLLECTED",
+  "CAPTURED",
+  "RTO_DELIVERED",
+  "RETURNED",
+  "EXCHANGED",
+  "CREDIT",
+]);
+
+const WARNING_STATUSES = new Set([
+  "PENDING",
+  "PENDING_PAYMENT",
+  "REQUESTED",
+  "RETURN_REQUESTED",
+  "ON_HOLD",
+  "SUSPENDED",
+  "PAUSED",
+  "UPCOMING",
+  "COD_PENDING",
+  "PARTIALLY_REFUNDED",
+  "DELIVERY_FAILED",
+  "RTO_INITIATED",
+  "RTO_IN_TRANSIT",
+  "CREATED",
+  "DRAFT",
+]);
+
+const INFO_STATUSES = new Set([
+  "PROCESSING",
+  "ACCEPTED",
+  "PACKED",
+  "HANDED_OVER",
+  "IN_TRANSIT",
+  "OUT_FOR_DELIVERY",
+  "PICKUP_SCHEDULED",
+  "PICKED_UP",
+  "RECEIVED_BY_SELLER",
+  "REFUND_INITIATED",
+  "EXCHANGE_DISPATCHED",
+  "AUTHORIZED",
+  "REFUNDED",
+]);
+
+const DANGER_STATUSES = new Set([
+  "BLOCKED",
+  "REJECTED",
+  "FAILED",
+  "QC_FAILED",
+  "CANCELLED",
+  "LOST",
+  "REVOKED",
+  "DEBIT",
+]);
+
+/** One tone map for order, return, refund, payout, listing, rule and account statuses. */
+export function getStatusTone(status?: string | null): BadgeTone {
+  if (!status) return "neutral";
+  const s = status.toUpperCase();
+  if (SUCCESS_STATUSES.has(s)) return "success";
+  if (DANGER_STATUSES.has(s)) return "danger";
+  if (WARNING_STATUSES.has(s)) return "warning";
+  if (INFO_STATUSES.has(s)) return "info";
+  return "neutral";
+}

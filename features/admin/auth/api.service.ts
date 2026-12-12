@@ -31,13 +31,19 @@ class authService extends BaseService {
   }
 
 
-  async refreshToken(data: { refreshToken: string }) {
-    return await this.post("refresh", data, {}, false);
+  // POST /admin/auth/refresh — no body, just the token. Returns the admin profile and a new
+  // token in auth_token; the token sent with this request stops working at once.
+  async refreshSession(): Promise<VerifyOTPResult> {
+    const res: any = await apiClient.post("/auth/refresh");
+    if (!res || res.status === false || !res.auth_token) {
+      throw new Error(res?.message || "Could not renew the session.");
+    }
+    return { admin: res.data, token: res.auth_token };
   }
 
-
+  // POST /admin/auth/logout — no body. Ends this token's session on the server.
   async logout() {
-    return await this.post("logout", {});
+    return await apiClient.post("/auth/logout");
   }
 
 

@@ -15,7 +15,9 @@ import {
 } from "@/components/ui/form";
 import { cookieService } from "@/lib/cookie";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { ADMIN_AUTH_NOTICE_KEY } from "@/lib/axios";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,6 +56,17 @@ export function LoginForm() {
     resolver: zodResolver(loginSchema),
     defaultValues: { identifier: "" },
   });
+
+  // Set by lib/axios when the API answered 401 SESSION_EXPIRED.
+  useEffect(() => {
+    try {
+      const notice = sessionStorage.getItem(ADMIN_AUTH_NOTICE_KEY);
+      if (notice) {
+        sessionStorage.removeItem(ADMIN_AUTH_NOTICE_KEY);
+        toast.info(notice);
+      }
+    } catch {}
+  }, []);
 
   const onSubmit = async (values: LoginFormData) => {
     setLoading(true);

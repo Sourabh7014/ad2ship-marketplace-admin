@@ -11,6 +11,7 @@ import {
   FileText,
   Loader2,
   RefreshCw,
+  ShieldOff,
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,7 @@ import { FilePreviewDialog } from "@/components/admin/authenticated-media";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { ErrorBanner } from "@/components/admin/error-banner";
 import { AdminPaginationBar } from "@/components/admin/pagination-bar";
+import { ReasonDecisionDialog } from "@/components/admin/reason-decision-dialog";
 import { catalogAdminService } from "@/features/admin/catalog/api.service";
 import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
@@ -138,6 +140,7 @@ export function BrandAccessView() {
   );
   const [modalError, setModalError] = React.useState<AdminApiError | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const [revokeTarget, setRevokeTarget] = React.useState<BrandAccess | null>(null);
 
   const reload = React.useCallback(() => {
     setRefreshTick((t) => t + 1);
@@ -567,7 +570,20 @@ export function BrandAccessView() {
                             </Button>
                           </div>
                         ) : (
-                          <span className="text-xs text-muted-foreground">Decided</span>
+                          req.approvalStatus === "APPROVED" ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setRevokeTarget(req)}
+                              className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                            >
+                              <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" />
+                              Revoke
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">Decided</span>
+                          )
                         )}
                       </TableCell>
                     </TableRow>
@@ -660,6 +676,21 @@ export function BrandAccessView() {
                       >
                         <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         Reject
+                      </Button>
+                    </div>
+                  )}
+
+                  {req.approvalStatus === "APPROVED" && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setRevokeTarget(req)}
+                        className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                      >
+                        <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" />
+                        Revoke access
                       </Button>
                     </div>
                   )}
@@ -814,6 +845,43 @@ export function BrandAccessView() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <ReasonDecisionDialog
+        open={Boolean(revokeTarget)}
+        onOpenChange={(v) => !v && setRevokeTarget(null)}
+        title="Revoke brand access"
+        description={
+          revokeTarget
+            ? `${revokeTarget.brand.name} for ${revokeTarget.seller.displayName}`
+            : ""
+        }
+        confirmLabel="Revoke access"
+        variant="reject"
+        reasonLabel="Reason"
+        reasonPlaceholder="Why is this seller losing access to the brand?"
+        reasonRequired
+        maxLength={1000}
+        notice="The access moves to Rejected with this reason, and the seller's live listings of this brand are paused."
+        onSubmit={async (reason) => {
+          if (!revokeTarget) return;
+          try {
+            const res = await catalogAdminService.revokeBrandAccess(revokeTarget.id, {
+              reason,
+            });
+            toast.success(res.message || "Brand access revoked.");
+            reload();
+          } catch (err) {
+            const parsed = parseAdminApiError(err);
+            if (
+              parsed.code === "BRAND_ACCESS_NOT_APPROVED" ||
+              parsed.code === "BRAND_ACCESS_NOT_FOUND"
+            ) {
+              reload();
+            }
+            throw parsed;
+          }
+        }}
+      />
     </div>
   );
 }

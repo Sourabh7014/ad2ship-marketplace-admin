@@ -37,6 +37,7 @@ import { ErrorBanner } from "@/components/admin/error-banner";
 import { AdminPaginationBar } from "@/components/admin/pagination-bar";
 import { ReasonDecisionDialog } from "@/components/admin/reason-decision-dialog";
 import { catalogAdminService } from "@/features/admin/catalog/api.service";
+import { ApproveCategoryRequestDialog } from "@/features/admin/catalog/components/approve-category-request-dialog";
 import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 import {
@@ -70,6 +71,7 @@ export function CategoryRequestsView() {
   const { user } = useUser();
 
   const canQc = hasAdminPermission(user, ADMIN_PERMISSIONS.CATALOG_QC);
+  const canPickParent = hasAdminPermission(user, ADMIN_PERMISSIONS.TAXONOMY_MANAGE);
 
   const initialStatus = (searchParams?.get("status") || "PENDING").toUpperCase();
   const validInitial = STATUS_TABS.some((t) => t.value === initialStatus)
@@ -506,8 +508,17 @@ export function CategoryRequestsView() {
         />
       )}
 
+      {decisionTarget?.mode === "APPROVED" && (
+        <ApproveCategoryRequestDialog
+          request={decisionTarget.item}
+          canPickParent={canPickParent}
+          onClose={() => setDecisionTarget(null)}
+          onDone={reload}
+        />
+      )}
+
       <ReasonDecisionDialog
-        open={Boolean(decisionTarget)}
+        open={decisionTarget?.mode === "REJECTED"}
         onOpenChange={(v) => !v && setDecisionTarget(null)}
         title={
           decisionTarget?.mode === "REJECTED"
@@ -537,11 +548,7 @@ export function CategoryRequestsView() {
         }
         reasonRequired={decisionTarget?.mode === "REJECTED"}
         maxLength={1000}
-        notice={
-          decisionTarget?.mode === "APPROVED"
-            ? "Approving records the decision only. The taxonomy team adds the category itself."
-            : "The seller will see this rejection reason."
-        }
+        notice="The seller will see this rejection reason."
         onSubmit={async (reason) => {
           if (!decisionTarget) return;
           try {

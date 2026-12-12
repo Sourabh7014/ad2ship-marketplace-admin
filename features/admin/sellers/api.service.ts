@@ -1,9 +1,20 @@
 import {
   adminListRequest,
+  adminPagedRequest,
   adminRequest,
 } from "@/lib/admin-api";
 import type {
+  AccountStatus,
   BankAccount,
+  InventoryBalance,
+  InventoryMovement,
+  LedgerDirection,
+  LedgerEntry,
+  LedgerEntryType,
+  ListingStatus,
+  SellerAccount,
+  SellerLedger,
+  SellerListing,
   Document,
   GstRegistration,
   OnboardingStatus,
@@ -17,6 +28,7 @@ import type {
 
 export interface ListSellersQuery {
   onboardingStatus?: OnboardingStatus;
+  accountStatus?: AccountStatus;
   q?: string;
   page?: number;
   limit?: number;
@@ -32,6 +44,7 @@ export const sellerKycService = {
       listKey: "sellers",
       params: {
         onboardingStatus: query.onboardingStatus,
+        accountStatus: query.accountStatus,
         q: query.q?.trim(),
         page: query.page,
         limit: query.limit,
@@ -165,6 +178,123 @@ export const sellerKycService = {
       url: `/sellers/${sellerId}/reject`,
       data: {
         reason: body.reason.trim(),
+      },
+    });
+  },
+
+  // ── Seller account (seller.manage to change, seller.kyc.read to view) ──────
+
+  // 13. POST /admin/sellers/:id/suspend — status SUSPENDED (default) or BLOCKED.
+  suspendSeller(
+    sellerId: string,
+    body: { status: "SUSPENDED" | "BLOCKED"; reason: string }
+  ) {
+    return adminRequest<SellerAccount>({
+      method: "POST",
+      url: `/sellers/${sellerId}/suspend`,
+      data: { status: body.status, reason: body.reason.trim() },
+    });
+  },
+
+  // 14. POST /admin/sellers/:id/reactivate
+  reactivateSeller(sellerId: string, body: { reason?: string } = {}) {
+    return adminRequest<SellerAccount>({
+      method: "POST",
+      url: `/sellers/${sellerId}/reactivate`,
+      data: { reason: body.reason?.trim() },
+    });
+  },
+
+  // 15. GET /admin/sellers/:id/listings — status, q (SKU or title)
+  listListings(
+    sellerId: string,
+    query: { status?: ListingStatus; q?: string; page?: number; limit?: number } = {}
+  ): Promise<PaginatedResult<SellerListing>> {
+    return adminListRequest<"listings", SellerListing>({
+      url: `/sellers/${sellerId}/listings`,
+      listKey: "listings",
+      params: {
+        status: query.status,
+        q: query.q?.trim(),
+        page: query.page,
+        limit: query.limit,
+      },
+    });
+  },
+
+  // 16. POST /admin/sellers/:id/listings/:listingId/block — the listing becomes BLOCKED.
+  blockListing(sellerId: string, listingId: string, body: { reason: string }) {
+    return adminRequest<SellerListing>({
+      method: "POST",
+      url: `/sellers/${sellerId}/listings/${listingId}/block`,
+      data: { reason: body.reason.trim() },
+    });
+  },
+
+  // 17. POST /admin/sellers/:id/listings/:listingId/unblock — back to PAUSED.
+  unblockListing(sellerId: string, listingId: string) {
+    return adminRequest<SellerListing>({
+      method: "POST",
+      url: `/sellers/${sellerId}/listings/${listingId}/unblock`,
+      data: {},
+    });
+  },
+
+  // 18. GET /admin/sellers/:id/inventory — warehouseId, q (SKU)
+  listInventory(
+    sellerId: string,
+    query: { warehouseId?: string; q?: string; page?: number; limit?: number } = {}
+  ): Promise<PaginatedResult<InventoryBalance>> {
+    return adminListRequest<"inventory", InventoryBalance>({
+      url: `/sellers/${sellerId}/inventory`,
+      listKey: "inventory",
+      params: {
+        warehouseId: query.warehouseId,
+        q: query.q?.trim(),
+        page: query.page,
+        limit: query.limit,
+      },
+    });
+  },
+
+  // 19. GET /admin/sellers/:id/inventory/:balanceId/movements — limit defaults to 50
+  listMovements(
+    sellerId: string,
+    balanceId: string,
+    query: { page?: number; limit?: number } = {}
+  ): Promise<PaginatedResult<InventoryMovement>> {
+    return adminListRequest<"movements", InventoryMovement>({
+      url: `/sellers/${sellerId}/inventory/${balanceId}/movements`,
+      listKey: "movements",
+      params: { page: query.page, limit: query.limit },
+    });
+  },
+
+  // ── Seller ledger (payout.release) ───────────────────────────────────────
+
+  // 20. GET /admin/sellers/:id/ledger — entryType, page, limit (default 50)
+  getLedger(
+    sellerId: string,
+    query: { entryType?: LedgerEntryType; page?: number; limit?: number } = {}
+  ) {
+    return adminPagedRequest<SellerLedger>({
+      url: `/sellers/${sellerId}/ledger`,
+      params: { entryType: query.entryType, page: query.page, limit: query.limit },
+    });
+  },
+
+  // 21. POST /admin/sellers/:id/ledger/adjustments — amount in rupees
+  adjustLedger(
+    sellerId: string,
+    body: { direction: LedgerDirection; amount: string; note: string }
+  ) {
+    return adminRequest<LedgerEntry>({
+      method: "POST",
+      url: `/sellers/${sellerId}/ledger/adjustments`,
+      data: {
+        direction: body.direction,
+        amount: body.amount.trim(),
+        note: body.note.trim(),
       },
     });
   },

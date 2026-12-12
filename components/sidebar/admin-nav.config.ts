@@ -3,9 +3,14 @@ import {
   ShieldCheck,
   Warehouse,
   PackageCheck,
+  ShoppingCart,
+  Wallet,
+  Users,
+  Settings2,
+  UserCog,
   type LucideIcon,
 } from "lucide-react";
-import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
+import { getRequiredPermission, hasAdminPermission } from "@/lib/admin-permissions";
 
 export interface NavSubItem {
   title: string;
@@ -19,49 +24,79 @@ export interface NavGroupItem {
   items?: NavSubItem[];
 }
 
+/** Every admin module. Links the user may not open are dropped in buildAdminNavItems. */
+const ADMIN_NAV: NavGroupItem[] = [
+  { title: "Dashboard", url: "/admin/dashboard", icon: LayoutGrid },
+  { title: "Seller KYC", url: "/admin/sellers", icon: ShieldCheck },
+  { title: "Warehouses", url: "/admin/warehouses", icon: Warehouse },
+  {
+    title: "Catalog",
+    icon: PackageCheck,
+    items: [
+      { title: "Products", url: "/admin/catalog/products" },
+      { title: "Brand Access", url: "/admin/catalog/brand-access" },
+      { title: "Brand Requests", url: "/admin/catalog/brand-requests" },
+      { title: "Category Requests", url: "/admin/catalog/category-requests" },
+      { title: "Brands", url: "/admin/catalog/brands" },
+      { title: "Categories", url: "/admin/catalog/categories" },
+      { title: "Size Groups", url: "/admin/catalog/size-groups" },
+    ],
+  },
+  {
+    title: "Orders",
+    icon: ShoppingCart,
+    items: [
+      { title: "Orders", url: "/admin/orders" },
+      { title: "Returns", url: "/admin/returns" },
+      { title: "Refunds", url: "/admin/refunds" },
+    ],
+  },
+  { title: "Payouts", url: "/admin/payouts", icon: Wallet },
+  { title: "Customers", url: "/admin/customers", icon: Users },
+  {
+    title: "Settings",
+    icon: Settings2,
+    items: [
+      { title: "Commission Rules", url: "/admin/settings/commission" },
+      { title: "GST Rules", url: "/admin/settings/tax" },
+      { title: "TCS / TDS Rates", url: "/admin/settings/statutory" },
+    ],
+  },
+  {
+    title: "Team",
+    icon: UserCog,
+    items: [
+      { title: "Admins", url: "/admin/team/admins" },
+      { title: "Roles", url: "/admin/team/roles" },
+      { title: "Audit Log", url: "/admin/team/audit-logs" },
+    ],
+  },
+];
+
+function canOpen(user: any, url: string): boolean {
+  const required = getRequiredPermission(url);
+  return !required || hasAdminPermission(user, required);
+}
+
 export function buildAdminNavItems(user: any): NavGroupItem[] {
   if (!user) {
     return [{ title: "Dashboard", url: "/admin/dashboard", icon: LayoutGrid }];
   }
 
-  const canKycRead = hasAdminPermission(user, ADMIN_PERMISSIONS.SELLER_KYC_READ);
-  const canWarehouse = hasAdminPermission(
-    user,
-    ADMIN_PERMISSIONS.WAREHOUSE_SAME_DAY_MANAGE
-  );
-  const canCatalogQc = hasAdminPermission(user, ADMIN_PERMISSIONS.CATALOG_QC);
-
-  const navItems: (NavGroupItem | false)[] = [
-    {
-      title: "Dashboard",
-      url: "/admin/dashboard",
-      icon: LayoutGrid,
-    },
-    canKycRead && {
-      title: "Seller KYC",
-      url: "/admin/sellers",
-      icon: ShieldCheck,
-    },
-    canWarehouse && {
-      title: "Warehouses",
-      url: "/admin/warehouses",
-      icon: Warehouse,
-    },
-    canCatalogQc && {
-      title: "Catalog",
-      icon: PackageCheck,
-      items: [
-        { title: "Products", url: "/admin/catalog/products" },
-        { title: "Brand Access", url: "/admin/catalog/brand-access" },
-        { title: "Brand Requests", url: "/admin/catalog/brand-requests" },
-        { title: "Category Requests", url: "/admin/catalog/category-requests" },
-      ],
-    },
-  ];
-
-  return navItems.filter(Boolean) as NavGroupItem[];
+  const out: NavGroupItem[] = [];
+  for (const item of ADMIN_NAV) {
+    if (item.items) {
+      const items = item.items.filter((sub) => canOpen(user, sub.url));
+      if (items.length > 0) out.push({ ...item, items });
+    } else if (item.url && canOpen(user, item.url)) {
+      out.push(item);
+    }
+  }
+  return out;
 }
 
 export function buildAdminSidebarNavItems(user: any): NavGroupItem[] {
   return buildAdminNavItems(user);
 }
+
+

@@ -1,0 +1,357 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { toast } from "sonner";
+import { Ban, CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { StatusBadge } from "@/components/admin/status-badge";
+import { ErrorBanner } from "@/components/admin/error-banner";
+import { PermissionRequiredCard } from "@/components/admin/permission-card";
+import { ReasonDecisionDialog } from "@/components/admin/reason-decision-dialog";
+import { RefreshButton } from "@/components/admin/list-kit";
+import {
+  BackLink,
+  DetailGrid,
+  DetailSkeleton,
+  InvalidIdCard,
+  SectionCard,
+} from "@/components/admin/detail-kit";
+import { useAdminQuery } from "@/hooks/use-admin-query";
+import { useUser } from "@/context/UserContext";
+import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
+import { parseAdminApiError } from "@/lib/admin-api";
+import {
+  formatDateTime,
+  formatMoney,
+  getStatusTone,
+  humanizeEnum,
+  isValidUuid,
+} from "@/lib/admin-format";
+import { RETURN_ACTIONS, returnsAdminService } from "@/features/admin/orders/api.service";
+import { RefundsTable, ShipmentList } from "./order-shared";
+import type { ReturnRequest } from "@/types/admin";
+
+type ReturnDialog =
+  | "approve"
+  | "reject"
+  | "qc-pass"
+  | "qc-fail"
+  | "cancel"
+  | null;
+
+export function ReturnDetailView({ returnId }: { returnId: string }) {
+  const { user } = useUser();
+  const canView = hasAdminPermission(user, ADMIN_PERMISSIONS.ORDER_MANAGE);
+  const validId = isValidUuid(returnId);
+
+  const query = useAdminQuery(validId && canView ? `return:${returnId}` : null, () =>
+    returnsAdminService.get(returnId).then((r) => r.data)
+  );
+  const ret = query.data;
+  const [dialog, setDialog] = React.useState<ReturnDialog>(null);
+
+  const apply = (next: ReturnRequest, message: string, fallback: string) => {
+    toast.success(message || fallback);
+    query.setData(() => next);
+  };
+  const fail = (err: unknown): never => {
+    const parsed = parseAdminApiError(err);
+    if (parsed.code === "RETURN_STATUS_NOT_ALLOWED" || parsed.code === "STATUS_CHANGED") {
+      query.reload();
+    }
+    throw parsed;
+  };
+
+  if (!validId) {
+    return <InvalidIdCard backHref="/admin/returns" backLabel="Back to Returns" what="Return" />;
+  }
+  if (user && !canView) {
+    return <PermissionRequiredCard permission="order.manage" description="to view returns." />;
+  }
+  if (query.loading && !ret) return <DetailSkeleton />;
+  if (!ret) {
+    return (
+      <div className="p-6 max-w-4xl mx-auto space-y-4">
+        <BackLink href="/admin/returns" label="Back to Returns" />
+        <ErrorBanner error={query.error} onRetry={query.reload} />
+      </div>
+    );
+  }
+
+  const canDecide = RETURN_ACTIONS.decision.includes(ret.status);
+  const canQc = RETURN_ACTIONS.qualityCheck.includes(ret.status);
+  const canCancel = RETURN_ACTIONS.cancel.includes(ret.status);
+  const item = ret.orderItem;
+
+  return (
+    <div className="p-4 sm:p-6 space-y-5 max-w-[1400px] mx-auto">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <BackLink href="/admin/returns" label="Back to Returns" />
+        <RefreshButton loading={query.loading} onClick={query.reload} label="Reload" />
+      </div>
+
+      {query.error && <ErrorBanner error={query.error} onRetry={query.reload} />}
+
+      <Card className="border-border/80 bg-card py-5 shadow-xs">
+        <CardContent className="px-5">
+          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div className="space-y-2 min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight font-mono">
+                  {ret.returnNumber}
+                </h1>
+                <StatusBadge label={ret.statusLabel} tone={getStatusTone(ret.status)} />
+                <span className="text-xs rounded-full border border-border px-2 py-0.5 text-muted-foreground">
+                  {ret.typeLabel}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                <span>Requested: {formatDateTime(ret.createdAt)}</span>
+                {ret.decidedAt && <span>Decided: {formatDateTime(ret.decidedAt)}</span>}
+                {ret.completedAt && <span>Completed: {formatDateTime(ret.completedAt)}</span>}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {canDecide && (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setDialog("reject")}
+                    className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 rounded-lg gap-1.5"
+                  >
+                    <XCircle className="h-4 w-4" aria-hidden="true" />
+                    Reject
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => setDialog("approve")}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg gap-1.5"
+                  >
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    Approve
+                  </Button>
+                </>
+              )}
+              {canQc && (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setDialog("qc-fail")}
+                    className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 rounded-lg gap-1.5"
+                  >
+                    <XCircle className="h-4 w-4" aria-hidden="true" />
+                    QC failed
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => setDialog("qc-pass")}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg gap-1.5"
+                  >
+                    <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                    QC passed
+                  </Button>
+                </>
+              )}
+              {canCancel && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setDialog("cancel")}
+                  className="rounded-lg gap-1.5"
+                >
+                  <Ban className="h-4 w-4" aria-hidden="true" />
+                  Cancel request
+                </Button>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <SectionCard title="Item" className="lg:col-span-2">
+          <DetailGrid
+            columns={2}
+            items={[
+              { label: "Product", value: item.productTitle, wide: true },
+              {
+                label: "Order",
+                value: (
+                  <Link href={`/admin/orders/${item.order.id}`} className="text-primary hover:underline font-mono">
+                    {item.order.orderNumber}
+                  </Link>
+                ),
+              },
+              {
+                label: "Payment",
+                value: `${humanizeEnum(item.order.paymentMethod)} · ${humanizeEnum(item.order.paymentStatus)}`,
+              },
+              {
+                label: "Variant",
+                value: [item.brandName, item.size && `Size ${item.size}`, item.colour]
+                  .filter(Boolean)
+                  .join(" · "),
+              },
+              { label: "Seller SKU", value: item.sellerSku, mono: true },
+              { label: "Quantity returned", value: `${ret.quantity} of ${item.quantity}` },
+              {
+                label: "Price",
+                value: `${formatMoney(item.unitSellingPrice)} each · line ${formatMoney(item.lineTotal)}`,
+              },
+              ret.exchangeVariant && {
+                label: "Exchange for",
+                value: `Size ${ret.exchangeVariant.size} (${ret.exchangeVariant.variantCode})`,
+              },
+            ]}
+          />
+        </SectionCard>
+
+        <SectionCard title="People">
+          <DetailGrid
+            columns={2}
+            items={[
+              {
+                label: "Customer",
+                value: ret.user ? (
+                  <Link href={`/admin/customers/${ret.user.id}`} className="text-primary hover:underline">
+                    {ret.user.name || "Unnamed customer"}
+                  </Link>
+                ) : null,
+              },
+              { label: "Phone", value: ret.user?.phone },
+              {
+                label: "Seller",
+                value: (
+                  <Link href={`/admin/sellers/${ret.seller.id}`} className="text-primary hover:underline">
+                    {ret.seller.displayName}
+                  </Link>
+                ),
+                wide: true,
+              },
+            ]}
+          />
+        </SectionCard>
+      </div>
+
+      <SectionCard title="Customer's reason">
+        <DetailGrid
+          items={[
+            { label: "Reason", value: humanizeEnum(ret.reasonCode) },
+            { label: "Photos", value: ret.imageKeys.length ? `${ret.imageKeys.length} attached` : "None" },
+            { label: "In their words", value: ret.reasonText, wide: true },
+            ret.qcNotes && { label: "Quality check notes", value: ret.qcNotes, wide: true },
+          ]}
+        />
+      </SectionCard>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <SectionCard title={`Shipments (${ret.shipments.length})`}>
+          <ShipmentList shipments={ret.shipments} />
+        </SectionCard>
+        <SectionCard title={`Refunds (${ret.refunds.length})`}>
+          <RefundsTable refunds={ret.refunds} />
+        </SectionCard>
+      </div>
+
+      <ReasonDecisionDialog
+        open={dialog === "approve"}
+        onOpenChange={(v) => !v && setDialog(null)}
+        title="Approve return"
+        description={`${ret.returnNumber} · ${item.productTitle}`}
+        confirmLabel="Approve"
+        variant="approve"
+        reasonLabel="Note"
+        reasonRequired={false}
+        onSubmit={async (reason) => {
+          try {
+            const res = await returnsAdminService.decide(ret.id, {
+              status: "APPROVED",
+              reason: reason || undefined,
+            });
+            apply(res.data, res.message, "Return approved.");
+          } catch (err) {
+            fail(err);
+          }
+        }}
+      />
+      <ReasonDecisionDialog
+        open={dialog === "reject"}
+        onOpenChange={(v) => !v && setDialog(null)}
+        title="Reject return"
+        description={`${ret.returnNumber} · ${item.productTitle}`}
+        confirmLabel="Reject"
+        variant="reject"
+        reasonLabel="Reason for the customer"
+        reasonPlaceholder="Why can this item not be returned?"
+        onSubmit={async (reason) => {
+          try {
+            const res = await returnsAdminService.decide(ret.id, { status: "REJECTED", reason });
+            apply(res.data, res.message, "Return rejected.");
+          } catch (err) {
+            fail(err);
+          }
+        }}
+      />
+      <ReasonDecisionDialog
+        open={dialog === "qc-pass"}
+        onOpenChange={(v) => !v && setDialog(null)}
+        title="Quality check passed"
+        description={`${ret.returnNumber} · ${item.productTitle}`}
+        confirmLabel="Mark QC passed"
+        variant="approve"
+        reasonLabel="Notes"
+        reasonRequired={false}
+        onSubmit={async (notes) => {
+          try {
+            const res = await returnsAdminService.qualityCheck(ret.id, {
+              result: "PASSED",
+              notes: notes || undefined,
+            });
+            apply(res.data, res.message, "Quality check recorded.");
+          } catch (err) {
+            fail(err);
+          }
+        }}
+      />
+      <ReasonDecisionDialog
+        open={dialog === "qc-fail"}
+        onOpenChange={(v) => !v && setDialog(null)}
+        title="Quality check failed"
+        description={`${ret.returnNumber} · ${item.productTitle}`}
+        confirmLabel="Mark QC failed"
+        variant="reject"
+        reasonLabel="What is wrong with the item?"
+        reasonPlaceholder="Damaged, used, wrong item, missing tags…"
+        onSubmit={async (notes) => {
+          try {
+            const res = await returnsAdminService.qualityCheck(ret.id, { result: "FAILED", notes });
+            apply(res.data, res.message, "Quality check recorded.");
+          } catch (err) {
+            fail(err);
+          }
+        }}
+      />
+      <ReasonDecisionDialog
+        open={dialog === "cancel"}
+        onOpenChange={(v) => !v && setDialog(null)}
+        title="Cancel return request"
+        description={`${ret.returnNumber} · ${item.productTitle}`}
+        confirmLabel="Cancel request"
+        variant="warning"
+        reasonLabel="Reason"
+        onSubmit={async (reason) => {
+          try {
+            const res = await returnsAdminService.cancel(ret.id, { reason });
+            apply(res.data, res.message, "Return cancelled.");
+          } catch (err) {
+            fail(err);
+          }
+        }}
+      />
+    </div>
+  );
+}

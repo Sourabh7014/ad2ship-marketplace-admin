@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import {
   AlertTriangle,
   ArrowLeft,
+  BookOpen,
+  Boxes,
   Building2,
   CheckCircle2,
   Clock,
@@ -18,6 +20,7 @@ import {
   Layers,
   Loader2,
   MapPin,
+  Package,
   Play,
   ReceiptText,
   RefreshCw,
@@ -43,6 +46,10 @@ import {
   VerifyGstDialog,
 } from "@/features/admin/sellers/components/seller-action-dialogs";
 import { sellerKycService } from "@/features/admin/sellers/api.service";
+import { SellerAccountActions } from "@/features/admin/sellers/components/seller-account-actions";
+import { SellerListingsTab } from "@/features/admin/sellers/components/seller-listings-tab";
+import { SellerInventoryTab } from "@/features/admin/sellers/components/seller-inventory-tab";
+import { SellerLedgerTab } from "@/features/admin/sellers/components/seller-ledger-tab";
 import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 import {
@@ -85,6 +92,8 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
     user,
     ADMIN_PERMISSIONS.WAREHOUSE_SAME_DAY_MANAGE
   );
+  const canManageSeller = hasAdminPermission(user, ADMIN_PERMISSIONS.SELLER_MANAGE);
+  const canSeeLedger = hasAdminPermission(user, ADMIN_PERMISSIONS.PAYOUT_RELEASE);
 
   const validId = isValidUuid(sellerId);
   const [refreshTick, setRefreshTick] = React.useState(0);
@@ -350,7 +359,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                   pulse={status === "SUBMITTED" || status === "UNDER_REVIEW"}
                 />
                 <StatusBadge
-                  label={`Account: ${seller.accountStatus}`}
+                  label={`Account: ${seller.accountStatusLabel || seller.accountStatus}`}
                   tone={getAccountStatusTone(seller.accountStatus)}
                 />
                 <span className="inline-flex items-center rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -393,6 +402,14 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {canManageSeller && (
+                <SellerAccountActions
+                  sellerId={sellerId}
+                  sellerName={seller.displayName}
+                  accountStatus={seller.accountStatus}
+                  onChanged={reloadSeller}
+                />
+              )}
               {canReview && status === "SUBMITTED" && (
                 <Button
                   type="button"
@@ -527,6 +544,20 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
             <WarehouseIcon className="h-3.5 w-3.5" aria-hidden="true" />
             Warehouses ({warehouses.length})
           </TabsTrigger>
+          <TabsTrigger value="listings" className="shrink-0 rounded-lg text-xs font-semibold gap-1.5">
+            <Package className="h-3.5 w-3.5" aria-hidden="true" />
+            Listings
+          </TabsTrigger>
+          <TabsTrigger value="inventory" className="shrink-0 rounded-lg text-xs font-semibold gap-1.5">
+            <Boxes className="h-3.5 w-3.5" aria-hidden="true" />
+            Inventory
+          </TabsTrigger>
+          {canSeeLedger && (
+            <TabsTrigger value="ledger" className="shrink-0 rounded-lg text-xs font-semibold gap-1.5">
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              Ledger
+            </TabsTrigger>
+          )}
           <TabsTrigger value="events" className="shrink-0 rounded-lg text-xs font-semibold gap-1.5">
             <History className="h-3.5 w-3.5" aria-hidden="true" />
             History ({events.length})
@@ -1204,6 +1235,27 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
             </div>
           )}
         </TabsContent>
+
+        <TabsContent value="listings" className="space-y-4">
+          <SellerListingsTab sellerId={sellerId} canManage={canManageSeller} />
+        </TabsContent>
+
+        <TabsContent value="inventory" className="space-y-4">
+          <SellerInventoryTab
+            sellerId={sellerId}
+            warehouses={warehouses.map((w) => ({
+              id: w.id,
+              name: w.warehouseName,
+              code: w.code,
+            }))}
+          />
+        </TabsContent>
+
+        {canSeeLedger && (
+          <TabsContent value="ledger" className="space-y-4">
+            <SellerLedgerTab sellerId={sellerId} />
+          </TabsContent>
+        )}
 
         <TabsContent value="events" className="space-y-4">
           <Card>

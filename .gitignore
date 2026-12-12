@@ -23,3 +23,5 @@ tsconfig.tsbuildinfo
 
 # Claude Code (local-only)
 .claude/
+
+.agents/

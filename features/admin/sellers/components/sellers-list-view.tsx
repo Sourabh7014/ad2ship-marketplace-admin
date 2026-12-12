@@ -38,6 +38,7 @@ import { PermissionRequiredCard } from "@/components/admin/permission-card";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { ErrorBanner } from "@/components/admin/error-banner";
 import { AdminPaginationBar } from "@/components/admin/pagination-bar";
+import { FilterSelect } from "@/components/admin/list-kit";
 import useDebounce from "@/hooks/use-debounce";
 import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
@@ -49,6 +50,7 @@ import {
 import { parseAdminApiError, type AdminApiError } from "@/lib/admin-api";
 import { sellerKycService } from "@/features/admin/sellers/api.service";
 import type {
+  AccountStatus,
   OnboardingStatus,
   PaginationLink,
   PaginationMeta,
@@ -64,6 +66,12 @@ const STATUS_TABS: { value: "ALL" | OnboardingStatus; label: string }[] = [
   { value: "APPROVED", label: "Approved" },
   { value: "REJECTED", label: "Rejected" },
   { value: "DRAFT", label: "Draft" },
+];
+
+const ACCOUNT_STATUS_OPTIONS: { value: AccountStatus; label: string }[] = [
+  { value: "ACTIVE", label: "Active" },
+  { value: "SUSPENDED", label: "Suspended" },
+  { value: "BLOCKED", label: "Blocked" },
 ];
 
 export function SellersListView() {
@@ -86,6 +94,12 @@ export function SellersListView() {
   const [searchInput, setSearchInput] = React.useState(
     searchParams?.get("q") || ""
   );
+  const initialAccount = (searchParams?.get("accountStatus") || "").toUpperCase();
+  const [accountFilter, setAccountFilter] = React.useState<AccountStatus | "">(
+    ACCOUNT_STATUS_OPTIONS.some((o) => o.value === initialAccount)
+      ? (initialAccount as AccountStatus)
+      : ""
+  );
   const [page, setPage] = React.useState<number>(
     Math.max(1, Number(searchParams?.get("page") || 1) || 1)
   );
@@ -96,7 +110,7 @@ export function SellersListView() {
 
   const debouncedQuery = useDebounce(searchInput, 350);
   const trimmedQ = debouncedQuery.trim().slice(0, 100);
-  const requestKey = `${canRead}:${statusFilter}:${trimmedQ}:${page}:${limit}:${refreshTick}`;
+  const requestKey = `${canRead}:${statusFilter}:${accountFilter}:${trimmedQ}:${page}:${limit}:${refreshTick}`;
 
   const [settled, setSettled] = React.useState<{
     key: string;
@@ -113,6 +127,7 @@ export function SellersListView() {
     sellerKycService
       .listSellers({
         onboardingStatus: statusFilter === "ALL" ? undefined : statusFilter,
+        accountStatus: accountFilter || undefined,
         q: trimmedQ || undefined,
         page,
         limit,
@@ -146,11 +161,12 @@ export function SellersListView() {
     return () => {
       active = false;
     };
-  }, [canRead, statusFilter, trimmedQ, page, limit, requestKey]);
+  }, [canRead, statusFilter, accountFilter, trimmedQ, page, limit, requestKey]);
 
   React.useEffect(() => {
     const params = new URLSearchParams();
     if (statusFilter !== "ALL") params.set("onboardingStatus", statusFilter);
+    if (accountFilter) params.set("accountStatus", accountFilter);
     if (trimmedQ) params.set("q", trimmedQ);
     if (page > 1) params.set("page", String(page));
     if (limit !== 20) params.set("limit", String(limit));
@@ -158,7 +174,7 @@ export function SellersListView() {
     router.replace(qs ? `/admin/sellers?${qs}` : "/admin/sellers", {
       scroll: false,
     });
-  }, [statusFilter, trimmedQ, page, limit, router]);
+  }, [statusFilter, accountFilter, trimmedQ, page, limit, router]);
 
   if (user && !canRead) {
     return (
@@ -179,7 +195,10 @@ export function SellersListView() {
   };
   const link: PaginationLink = settled?.link ?? { next: false, prev: false };
   const error = settled?.key === requestKey ? settled.error : null;
-  const hasFilters = statusFilter !== "ALL" || searchInput.trim().length > 0;
+  const hasFilters =
+    statusFilter !== "ALL" ||
+    Boolean(accountFilter) ||
+    searchInput.trim().length > 0;
 
   return (
     <div className="p-4 sm:p-6 space-y-5 max-w-[1600px] mx-auto">
@@ -252,6 +271,17 @@ export function SellersListView() {
               )}
             </div>
 
+            <FilterSelect
+              value={accountFilter}
+              onChange={(v) => {
+                setAccountFilter(v as AccountStatus | "");
+                setPage(1);
+              }}
+              options={ACCOUNT_STATUS_OPTIONS}
+              allLabel="Any account status"
+              ariaLabel="Filter sellers by account status"
+            />
+
             <div className="flex items-center justify-between sm:justify-end gap-3 sm:ml-auto">
               {hasFilters && (
                 <Button
@@ -260,6 +290,7 @@ export function SellersListView() {
                   size="sm"
                   onClick={() => {
                     setStatusFilter("ALL");
+                    setAccountFilter("");
                     setSearchInput("");
                     setPage(1);
                   }}

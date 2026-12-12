@@ -2,16 +2,67 @@ export type AdminPermission =
   | "seller.kyc.read"
   | "seller.kyc.review"
   | "seller.kyc.approve"
+  | "seller.manage"
   | "warehouse.same_day.manage"
-  | "catalog.qc";
+  | "catalog.qc"
+  | "catalog.taxonomy.manage"
+  | "order.manage"
+  | "refund.approve"
+  | "payout.release"
+  | "settings.manage"
+  | "customer.read"
+  | "customer.manage"
+  | "admin.manage";
 
 export const ADMIN_PERMISSIONS = {
   SELLER_KYC_READ: "seller.kyc.read" as AdminPermission,
   SELLER_KYC_REVIEW: "seller.kyc.review" as AdminPermission,
   SELLER_KYC_APPROVE: "seller.kyc.approve" as AdminPermission,
+  /** Suspend / reactivate sellers, block / unblock listings. */
+  SELLER_MANAGE: "seller.manage" as AdminPermission,
   WAREHOUSE_SAME_DAY_MANAGE: "warehouse.same_day.manage" as AdminPermission,
   CATALOG_QC: "catalog.qc" as AdminPermission,
+  /** Categories, attributes, size groups and brands. */
+  TAXONOMY_MANAGE: "catalog.taxonomy.manage" as AdminPermission,
+  ORDER_MANAGE: "order.manage" as AdminPermission,
+  REFUND_APPROVE: "refund.approve" as AdminPermission,
+  /** Payouts and the seller ledger. */
+  PAYOUT_RELEASE: "payout.release" as AdminPermission,
+  SETTINGS_MANAGE: "settings.manage" as AdminPermission,
+  CUSTOMER_READ: "customer.read" as AdminPermission,
+  CUSTOMER_MANAGE: "customer.manage" as AdminPermission,
+  /** Team members, roles and the audit log. */
+  ADMIN_MANAGE: "admin.manage" as AdminPermission,
 };
+
+/**
+ * The permission each admin route needs, most specific prefix first. The sidebar and the
+ * route guard both read this, so a link is shown exactly when its page can be opened.
+ */
+export const ADMIN_ROUTE_PERMISSIONS: { prefix: string; permission: AdminPermission }[] = [
+  { prefix: "/admin/sellers", permission: ADMIN_PERMISSIONS.SELLER_KYC_READ },
+  { prefix: "/admin/warehouses", permission: ADMIN_PERMISSIONS.WAREHOUSE_SAME_DAY_MANAGE },
+  { prefix: "/admin/catalog/brands", permission: ADMIN_PERMISSIONS.TAXONOMY_MANAGE },
+  { prefix: "/admin/catalog/categories", permission: ADMIN_PERMISSIONS.TAXONOMY_MANAGE },
+  { prefix: "/admin/catalog/size-groups", permission: ADMIN_PERMISSIONS.TAXONOMY_MANAGE },
+  { prefix: "/admin/catalog", permission: ADMIN_PERMISSIONS.CATALOG_QC },
+  { prefix: "/admin/orders", permission: ADMIN_PERMISSIONS.ORDER_MANAGE },
+  { prefix: "/admin/returns", permission: ADMIN_PERMISSIONS.ORDER_MANAGE },
+  { prefix: "/admin/refunds", permission: ADMIN_PERMISSIONS.REFUND_APPROVE },
+  { prefix: "/admin/payouts", permission: ADMIN_PERMISSIONS.PAYOUT_RELEASE },
+  { prefix: "/admin/customers", permission: ADMIN_PERMISSIONS.CUSTOMER_READ },
+  { prefix: "/admin/settings", permission: ADMIN_PERMISSIONS.SETTINGS_MANAGE },
+  { prefix: "/admin/team", permission: ADMIN_PERMISSIONS.ADMIN_MANAGE },
+];
+
+/** The permission a path needs, or null when any signed-in admin may open it. */
+export function getRequiredPermission(pathname: string): AdminPermission | null {
+  const path = pathname.toLowerCase();
+  const match = ADMIN_ROUTE_PERMISSIONS.find(
+    (r) => path === r.prefix || path.startsWith(`${r.prefix}/`)
+  );
+  return match?.permission ?? null;
+}
 
 function normalizeRoleName(value: unknown): string {
   return String(value ?? "")

@@ -32,6 +32,11 @@ import { parseAdminApiError, type AdminApiError } from "@/lib/admin-api";
 import { sellerKycService } from "@/features/admin/sellers/api.service";
 import { warehouseAdminService } from "@/features/admin/warehouses/api.service";
 import { catalogAdminService } from "@/features/admin/catalog/api.service";
+import {
+  refundsAdminService,
+  returnsAdminService,
+} from "@/features/admin/orders/api.service";
+import { payoutsAdminService } from "@/features/admin/payouts/api.service";
 import type {
   AdminWarehouse,
   BrandAccess,
@@ -59,6 +64,9 @@ interface DashboardSnapshot {
   brandReqCount: number | null;
   categoryReqList: CategoryRequest[];
   categoryReqCount: number | null;
+  returnsRequestedCount: number | null;
+  refundsPendingCount: number | null;
+  payoutsPendingCount: number | null;
   error: AdminApiError | null;
 }
 
@@ -71,10 +79,15 @@ export function AdminDashboardView() {
     ADMIN_PERMISSIONS.WAREHOUSE_SAME_DAY_MANAGE
   );
   const canCatalogQc = hasAdminPermission(user, ADMIN_PERMISSIONS.CATALOG_QC);
+  const canOrders = hasAdminPermission(user, ADMIN_PERMISSIONS.ORDER_MANAGE);
+  const canRefunds = hasAdminPermission(user, ADMIN_PERMISSIONS.REFUND_APPROVE);
+  const canPayouts = hasAdminPermission(user, ADMIN_PERMISSIONS.PAYOUT_RELEASE);
   const hasUser = Boolean(user);
+  const hasAnyQueue =
+    canKycRead || canWarehouse || canCatalogQc || canOrders || canRefunds || canPayouts;
 
   const [refreshTick, setRefreshTick] = React.useState(0);
-  const requestKey = `${hasUser}:${canKycRead}:${canWarehouse}:${canCatalogQc}:${refreshTick}`;
+  const requestKey = `${hasUser}:${canKycRead}:${canWarehouse}:${canCatalogQc}:${canOrders}:${canRefunds}:${canPayouts}:${refreshTick}`;
   const [settled, setSettled] = React.useState<DashboardSnapshot | null>(null);
 
   const reload = React.useCallback(() => {
@@ -103,6 +116,9 @@ export function AdminDashboardView() {
       brandReqCount: null,
       categoryReqList: [],
       categoryReqCount: null,
+      returnsRequestedCount: null,
+      refundsPendingCount: null,
+      payoutsPendingCount: null,
       error: null,
     };
 
@@ -178,6 +194,39 @@ export function AdminDashboardView() {
       );
     }
 
+    // Order and finance queues: a failure here leaves the count empty instead of failing
+    // the whole dashboard.
+    if (canOrders) {
+      tasks.push(
+        returnsAdminService
+          .list({ status: "REQUESTED", limit: 1 })
+          .then((r) => {
+            draft.returnsRequestedCount = r.meta.total_items;
+          })
+          .catch(() => {})
+      );
+    }
+    if (canRefunds) {
+      tasks.push(
+        refundsAdminService
+          .list({ status: "PENDING", limit: 1 })
+          .then((r) => {
+            draft.refundsPendingCount = r.meta.total_items;
+          })
+          .catch(() => {})
+      );
+    }
+    if (canPayouts) {
+      tasks.push(
+        payoutsAdminService
+          .list({ status: "PENDING", limit: 1 })
+          .then((r) => {
+            draft.payoutsPendingCount = r.meta.total_items;
+          })
+          .catch(() => {})
+      );
+    }
+
     Promise.all(tasks)
       .then(() => {
         if (!active) return;
@@ -194,7 +243,7 @@ export function AdminDashboardView() {
     return () => {
       active = false;
     };
-  }, [hasUser, canKycRead, canWarehouse, canCatalogQc, requestKey]);
+  }, [hasUser, canKycRead, canWarehouse, canCatalogQc, canOrders, canRefunds, canPayouts, requestKey]);
 
   const loading = !hasUser || settled?.key !== requestKey;
   const data = settled?.key === requestKey ? settled : null;
@@ -258,8 +307,39 @@ export function AdminDashboardView() {
       );
     }
 
+    if (canOrders) {
+      items.push({
+        id: "returns",
+        label: "Returns to Review",
+        count: data?.returnsRequestedCount ?? 0,
+        href: "/admin/returns?status=REQUESTED",
+        barClass: "bg-orange-500",
+        dotClass: "bg-orange-500",
+      });
+    }
+    if (canRefunds) {
+      items.push({
+        id: "refunds",
+        label: "Refunds to Approve",
+        count: data?.refundsPendingCount ?? 0,
+        href: "/admin/refunds?status=PENDING",
+        barClass: "bg-rose-500",
+        dotClass: "bg-rose-500",
+      });
+    }
+    if (canPayouts) {
+      items.push({
+        id: "payouts",
+        label: "Payouts Pending",
+        count: data?.payoutsPendingCount ?? 0,
+        href: "/admin/payouts?status=PENDING",
+        barClass: "bg-emerald-500",
+        dotClass: "bg-emerald-500",
+      });
+    }
+
     return items;
-  }, [canKycRead, canWarehouse, canCatalogQc, data]);
+  }, [canKycRead, canWarehouse, canCatalogQc, canOrders, canRefunds, canPayouts, data]);
 
   const totalPendingQueue = workloadItems.reduce((sum, item) => sum + item.count, 0);
 
@@ -268,7 +348,7 @@ export function AdminDashboardView() {
       <AdminPageHeader
         eyebrow="Command Center"
         title="Operations Overview"
-        description="Live queues for Seller KYC onboarding, warehouse same-day approvals, and catalog brand and category requests."
+        description="Live queues for seller KYC, same-day approvals, catalog requests, returns, refunds and payouts."
         actions={
           <Button
             type="button"
@@ -289,7 +369,7 @@ export function AdminDashboardView() {
 
       {data?.error && <ErrorBanner error={data.error} onRetry={reload} />}
 
-      {!loading && !canKycRead && !canWarehouse && !canCatalogQc && (
+      {!loading && !hasAnyQueue && (
         <Card className="border-border/80 bg-card shadow-xs">
           <CardContent className="py-10 text-center space-y-1">
             <p className="text-sm font-semibold text-foreground">

@@ -16,6 +16,9 @@ const sellerApiClient = axios.create({
 
 const debug = process.env.NODE_ENV !== "production";
 
+/** sessionStorage key: why the admin was sent to the login page (read by LoginForm). */
+export const ADMIN_AUTH_NOTICE_KEY = "admin_auth_notice";
+
 sellerApiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const isUserRequest = config.url?.startsWith("user/") || config.url?.startsWith("/user/") || config.url?.startsWith("user-details") || config.url?.startsWith("/user-details");
@@ -102,6 +105,21 @@ sellerApiClient.interceptors.response.use(
               } else {
                 isAdmin = !isUserRequest && !isSellerRequest;
               }
+            }
+
+            // Logout elsewhere, a deactivated admin or a token issued before the session
+            // rows existed: tell the admin why they landed on the login page.
+            if (
+              isAdmin &&
+              ["SESSION_EXPIRED", "SESSION_INVALID", "ACCOUNT_INACTIVE"].includes(data?.code) &&
+              typeof window !== "undefined"
+            ) {
+              try {
+                sessionStorage.setItem(
+                  ADMIN_AUTH_NOTICE_KEY,
+                  data?.message || "Your session has ended. Please log in again."
+                );
+              } catch {}
             }
 
             handleUnauthorized(isAdmin, isUserRequest);
