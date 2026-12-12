@@ -4,7 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./i18n.ts");
 
-const normalizeUrl = (rawUrl?: string, fallback = "https://devapi.ad2ship.com") => {
+const normalizeUrl = (rawUrl?: string, fallback = "http://localhost:4000") => {
   const url = (rawUrl || fallback).trim();
   if (!url) return fallback;
   if (!/^https?:\/\//i.test(url)) {
@@ -16,8 +16,8 @@ const normalizeUrl = (rawUrl?: string, fallback = "https://devapi.ad2ship.com") 
 const nextConfig: NextConfig = {
   output: "standalone",
   async rewrites() {
-    const rawApiBase = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "https://devapi.ad2ship.com";
-    const normalized = normalizeUrl(rawApiBase, "https://devapi.ad2ship.com");
+    const rawApiBase = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000";
+    const normalized = normalizeUrl(rawApiBase, "http://localhost:4000");
     const apiBase = normalized.replace(/\/api\/?$/, "").replace(/\/+$/, "");
     return [
       {

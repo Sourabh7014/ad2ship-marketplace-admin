@@ -75,16 +75,19 @@ sellerApiClient.interceptors.response.use(
     if (error.response) {
       const status = error.response.status;
       const data: any = error.response.data;
+      const silentToast = Boolean((error.config as any)?.silentErrorToast);
 
       switch (status) {
         case 401:
           if (error.config?.url?.includes("auth/login")) {
-            toast.error(
-              data?.message ||
-              data?.error ||
-              error.message ||
-              "Invalid email or password."
-            );
+            if (!silentToast) {
+              toast.error(
+                data?.message ||
+                data?.error ||
+                error.message ||
+                "Invalid email or password."
+              );
+            }
           } else if (error.config?.url?.includes("kyc/status")) {
           } else {
             const isUserRequest = error.config?.url?.includes("/user/") || error.config?.url?.startsWith("user/") || error.config?.url?.includes("/user-details/") || error.config?.url?.startsWith("user-details/");
@@ -112,39 +115,51 @@ sellerApiClient.interceptors.response.use(
         case 404:
         case 422:
         case 400: {
-          const raw = data?.message || data?.error || error.message || "Something went wrong.";
-          const msg = Array.isArray(raw) ? raw[0] : raw;
-          toast.error(msg);
+          if (!silentToast) {
+            const raw = data?.message || data?.error || error.message || "Something went wrong.";
+            const msg = Array.isArray(raw) ? raw[0] : raw;
+            toast.error(msg);
+          }
           break;
         }
 
         case 429:
-          toast.error("Too many requests. Please try again later.");
+          if (!silentToast) {
+            toast.error("Too many requests. Please try again later.");
+          }
           break;
 
         case 500:
-          toast.error(
-            data?.message ||
-            data?.error ||
-            error.message ||
-            "Internal server error. Please try again later."
-          );
+          if (!silentToast) {
+            toast.error(
+              data?.message ||
+              data?.error ||
+              error.message ||
+              "Internal server error. Please try again later."
+            );
+          }
           break;
 
         default:
-          toast.error(
-            data?.message ||
-            data?.error ||
-            error.message ||
-            "Something went wrong. Please try again later."
-          );
+          if (!silentToast) {
+            toast.error(
+              data?.message ||
+              data?.error ||
+              error.message ||
+              "Something went wrong. Please try again later."
+            );
+          }
       }
     } else if (error.request) {
-      toast.error("Network error. Please check your connection and try again.");
+      if (!(error.config as any)?.silentErrorToast) {
+        toast.error("Network error. Please check your connection and try again.");
+      }
     } else {
-      toast.error(
-        error.message || "An error occurred while setting up the request."
-      );
+      if (!(error.config as any)?.silentErrorToast) {
+        toast.error(
+          error.message || "An error occurred while setting up the request."
+        );
+      }
     }
 
     return Promise.reject(error);

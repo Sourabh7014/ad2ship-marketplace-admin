@@ -48,8 +48,8 @@ area maante hain. `/api/admin/auth/*` backend endpoints wahi hain.
 
 `/api/*` calls `next.config.ts` ke rewrites se `<backend>/admin/*` par jaate hain.
 `<backend>` `INTERNAL_API_URL` ya `NEXT_PUBLIC_API_BASE_URL` se aata hai. Dono khaali
-hon to `https://devapi.ad2ship.com` use hota hai. `ad2ship-marketplace-backend` me
-abhi admin module nahi hai, admin auth API sirf `ad2ship-theme-backend` me hai.
+hon to `http://localhost:4000` use hota hai, yaani `ad2ship-marketplace-backend`.
+Admin auth API (`/admin/auth/send-otp`, `resend-otp`, `verify-otp`, `me`) wahi hai.
 
 ## Abhi kya baaki hai
 

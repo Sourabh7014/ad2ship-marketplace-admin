@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
-  useSidebar,
 } from "@/components/ui/sidebar";
 import { NavGroup } from "@/components/sidebar/nav-group";
 import { NavUser } from "@/components/sidebar/nav-user";
@@ -17,20 +17,22 @@ import { cn } from "@/lib/utils";
 import type { NavGroup as NavGroupType } from "@/components/sidebar/types";
 import { buildAdminSidebarNavItems } from "./admin-nav.config";
 
+const subscribeNoop = () => () => {};
+
 export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { user } = useUser();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = React.useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
 
   const activeUser = mounted ? user : null;
 
   const navGroups: NavGroupType[] = React.useMemo(() => {
     return [
       {
-        title: "",
+        title: "Operations",
         items: buildAdminSidebarNavItems(activeUser) as any,
       },
     ];
@@ -39,49 +41,49 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
   return (
     <Sidebar
       collapsible="icon"
-      className="bg-white border-r border-zinc-200 shadow-sm"
+      className="bg-sidebar text-sidebar-foreground border-r border-sidebar-border"
       {...props}
     >
-      {/* ── Header with Logo ── */}
-      <SidebarHeader className="h-24 justify-center py-3">
-        <div className="flex items-center justify-center px-4 overflow-hidden">
+      {/* ── Header with Brand Logo ── */}
+      <SidebarHeader className="h-16 justify-center border-b border-sidebar-border/70 px-3">
+        <Link
+          href="/admin/dashboard"
+          aria-label="Ad2Ship Admin Dashboard"
+          className="flex items-center justify-center rounded-xl py-1.5 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
           <Image
             src="/logo.png"
             alt="Ad2Ship Logo"
-            width={220}
-            height={60}
+            width={168}
+            height={44}
             priority
-            className="object-contain transition-all duration-300 w-full max-w-[215px] h-auto group-data-[collapsible=icon]:hidden"
+            className="object-contain w-auto max-w-[168px] h-9 group-data-[collapsible=icon]:hidden"
           />
           <Image
-            src="/favicon.png"
-            alt="Ad2Ship Logo"
-            width={36}
-            height={36}
+            src="/favicon.ico"
+            alt="Ad2Ship"
+            width={30}
+            height={30}
             priority
-            className="object-contain transition-all duration-300 hidden group-data-[collapsible=icon]:block"
+            className="object-contain hidden size-7.5 group-data-[collapsible=icon]:block"
           />
-        </div>
+        </Link>
       </SidebarHeader>
 
-      <SidebarContent className={cn(
-        "p-2 space-y-4",
-        "[&_[data-active=true]]:bg-blue-50! dark:[&_[data-active=true]]:bg-blue-950/40!",
-        "[&_[data-active=true]]:border-0! [&_[data-active=true]]:border-transparent! [&_[data-active=true]]:outline-none! [&_[data-active=true]]:ring-0! [&_[data-active=true]]:shadow-none! [&_[data-active=true]]:rounded-xl!",
-        "[&_[data-active=true]:hover]:bg-blue-100/70! dark:[&_[data-active=true]:hover]:bg-blue-950/60!",
-        "[&_[data-active=true]_span]:text-blue-600! dark:[&_[data-active=true]_span]:text-blue-400! [&_[data-active=true]_span]:font-bold!",
-        "[&_[data-active=true]_svg]:text-blue-600! dark:[&_[data-active=true]_svg]:text-blue-400!",
-        "[&_[data-active=true]_.rounded-full]:hidden!",
-        "group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]]:size-9 group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]]:justify-center group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]]:px-0 group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]]:gap-0",
-        "group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]>span]:hidden group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]>svg~svg]:hidden"
-      )}>
-        {navGroups.map((props) => (
-          <NavGroup key={props.title} {...props} />
+      <SidebarContent
+        className={cn(
+          "px-2 py-3 space-y-2",
+          "group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]]:size-9 group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]]:justify-center group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]]:px-0 group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]]:gap-0",
+          "group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]>span]:hidden group-data-[collapsible=icon]:[&_[data-sidebar=menu-button]>svg~svg]:hidden"
+        )}
+      >
+        {navGroups.map((group) => (
+          <NavGroup key={group.title || "nav"} {...group} />
         ))}
       </SidebarContent>
 
       {/* ── Footer with User Profile & Dropdown ── */}
-      <SidebarFooter className="px-3.5 pb-4 pt-2">
+      <SidebarFooter className="border-t border-sidebar-border/70 px-2.5 py-3">
         <NavUser user={user} />
       </SidebarFooter>
 

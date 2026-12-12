@@ -1,30 +1,33 @@
 import BaseService from "@/lib/api.service";
+import apiClient from "@/lib/axios";
+import type { AdminProfile, SendOTPData, VerifyOTPResult } from "./types";
 
-interface LoginResponse {
-  id: string;
-  email: string;
-  name: string;
-  role: string;
-  accessToken: string;
-  refreshToken: string;
-}
-
-interface OTPResponse {
-  email: string;
-}
-
+// "/api/auth/*" is rewritten to the backend's "/admin/auth/*" (next.config.ts).
 class authService extends BaseService {
   constructor() {
     super("auth");
   }
 
-
-  async sendOTP(data: { mobile?: string; email?: string }) {
-    return await this.post("login", data, {}, false);
+  // identifier: email ("admin@ad2ship.com") or mobile ("+91 98765 43210")
+  async sendOTP(data: { identifier: string }): Promise<SendOTPData> {
+    return await this.post("send-otp", data, {}, false);
   }
 
-  async verifyOTP(data: { mobile?: string; email?: string; otp: string }) {
-    return await this.post("verify-otp", data, {}, false);
+  async resendOTP(data: { identifier: string }): Promise<SendOTPData> {
+    return await this.post("resend-otp", data, {}, false);
+  }
+
+  // Calls apiClient directly: BaseService drops auth_token from what it returns.
+  async verifyOTP(data: { identifier: string; otp: string }): Promise<VerifyOTPResult> {
+    const res: any = await apiClient.post("/auth/verify-otp", data);
+    if (!res || res.status === false) {
+      throw new Error(res?.message || "Invalid OTP. Please try again.");
+    }
+    return { admin: res.data, token: res.auth_token };
+  }
+
+  async getMe(): Promise<AdminProfile> {
+    return await this.get("me");
   }
 
 

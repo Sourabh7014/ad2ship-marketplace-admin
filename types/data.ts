@@ -13,6 +13,7 @@ export interface Data {
   user?: any;
   meta?: Meta;
   reports?: Report[];
+  stats?: any;
 }
 
 export interface Meta {

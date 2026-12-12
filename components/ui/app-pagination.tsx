@@ -73,22 +73,22 @@ export function AppPagination({
     <div
       className={cn(
         "flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3",
-        "rounded-2xl border border-slate-200/80 dark:border-zinc-800/80",
-        "bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl shadow-sm",
+        "rounded-xl border border-border",
+        "bg-card shadow-2xs",
         className
       )}
       {...props}
     >
       {/* Left side: Results count & page size selector */}
-      <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 text-xs text-slate-500 dark:text-zinc-400 font-medium w-full sm:w-auto">
+      <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 text-xs text-muted-foreground font-medium w-full sm:w-auto tabular-nums">
         {hasRangeInfo && (
           <span className="whitespace-nowrap">
             Showing{" "}
-            <span className="font-bold text-slate-800 dark:text-zinc-200">
+            <span className="font-semibold text-foreground">
               {startIdx}-{endIdx}
             </span>{" "}
             of{" "}
-            <span className="font-bold text-slate-800 dark:text-zinc-200">
+            <span className="font-semibold text-foreground">
               {totalCount}
             </span>{" "}
             {itemLabel}
@@ -97,19 +97,22 @@ export function AppPagination({
 
         {onPageSizeChange && typeof pageSize === "number" && (
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-slate-400 dark:text-zinc-500 whitespace-nowrap">
+            <span className="text-muted-foreground whitespace-nowrap">
               Show
             </span>
             <Select
               value={`${pageSize}`}
-              onValueChange={(val) => onPageSizeChange(Number(val))}
+              onValueChange={(val: string) => onPageSizeChange(Number(val))}
             >
-              <SelectTrigger className="h-8 w-[76px] rounded-lg border border-slate-200/80 dark:border-zinc-700/60 bg-white dark:bg-zinc-800/80 text-xs font-bold text-slate-800 dark:text-zinc-200 px-2.5 shadow-sm focus:ring-indigo-500/30">
+              <SelectTrigger
+                aria-label="Items per page"
+                className="h-8 w-[76px] rounded-lg border border-border bg-background text-xs font-semibold text-foreground px-2.5 shadow-2xs focus:ring-ring/30"
+              >
                 <SelectValue placeholder={`${pageSize}`} />
               </SelectTrigger>
               <SelectContent
                 side="top"
-                className="rounded-xl border-slate-200/80 dark:border-zinc-800 shadow-xl bg-white dark:bg-zinc-900 backdrop-blur-xl"
+                className="rounded-xl border-border shadow-xl bg-popover"
               >
                 {pageSizeOptions.map((option) => (
                   <SelectItem
@@ -122,7 +125,7 @@ export function AppPagination({
                 ))}
               </SelectContent>
             </Select>
-            <span className="text-slate-400 dark:text-zinc-500 whitespace-nowrap">
+            <span className="text-muted-foreground whitespace-nowrap">
               per page
             </span>
           </div>
@@ -130,14 +133,14 @@ export function AppPagination({
       </div>
 
       {/* Right side: Page navigation controls */}
-      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto">
-        <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 mr-1 whitespace-nowrap">
+      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto tabular-nums">
+        <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
           Page{" "}
-          <span className="font-bold text-slate-800 dark:text-zinc-200">
+          <span className="font-semibold text-foreground">
             {current}
           </span>{" "}
           of{" "}
-          <span className="font-bold text-slate-800 dark:text-zinc-200">
+          <span className="font-semibold text-foreground">
             {pageCount}
           </span>
         </span>
@@ -151,7 +154,7 @@ export function AppPagination({
             disabled={current <= 1}
             className={btnClass}
           >
-            <ChevronsLeft className="h-3.5 w-3.5" />
+            <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
 
           {/* Previous Page */}
@@ -162,7 +165,7 @@ export function AppPagination({
             disabled={current <= 1}
             className={btnClass}
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
 
           {/* Number Pills */}
@@ -170,11 +173,13 @@ export function AppPagination({
             <button
               key={page}
               type="button"
+              aria-label={`Page ${page}`}
+              aria-current={current === page ? "page" : undefined}
               onClick={() => onPageChange(page)}
               className={cn(
-                "h-8 w-8 flex items-center justify-center rounded-lg text-xs font-bold transition-all duration-150 shrink-0",
+                "h-8 min-w-8 px-2 flex items-center justify-center rounded-lg text-xs font-semibold transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 current === page
-                  ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/30 border border-indigo-600"
+                  ? "bg-primary text-primary-foreground shadow-xs border border-primary"
                   : btnClass
               )}
             >
@@ -190,7 +195,7 @@ export function AppPagination({
             disabled={current >= pageCount}
             className={btnClass}
           >
-            <ChevronRight className="h-3.5 w-3.5" />
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
 
           {/* Last Page */}
@@ -201,7 +206,7 @@ export function AppPagination({
             disabled={current >= pageCount}
             className={btnClass}
           >
-            <ChevronsRight className="h-3.5 w-3.5" />
+            <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -210,9 +215,9 @@ export function AppPagination({
 }
 
 const btnClass =
-  "h-8 w-8 flex items-center justify-center rounded-lg border border-slate-200/80 dark:border-zinc-700/60 bg-white dark:bg-zinc-800/80 text-slate-600 dark:text-zinc-400 " +
-  "hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-400 " +
-  "disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white dark:disabled:hover:bg-zinc-800 disabled:hover:text-slate-600 dark:disabled:hover:text-zinc-400 disabled:hover:border-slate-200/80 " +
-  "transition-all duration-150 shadow-sm";
+  "h-8 w-8 flex items-center justify-center rounded-lg border border-border bg-background text-muted-foreground cursor-pointer " +
+  "hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+  "disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-background disabled:hover:text-muted-foreground " +
+  "transition-colors duration-150";
 
 export default AppPagination;
