@@ -98,32 +98,32 @@ function ReasonDecisionForm({
 
   const buttonClass =
     variant === "approve"
-      ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+      ? "bg-[#146C36] hover:bg-[#10572B] text-white"
       : variant === "warning"
-        ? "bg-amber-600 hover:bg-amber-700 text-white"
-        : "bg-rose-600 hover:bg-rose-700 text-white";
+        ? "bg-[#8A5300] hover:bg-[#6E4200] text-white"
+        : "bg-[#B91C1C] hover:bg-[#991B1B] text-white";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {apiError && <ErrorBanner error={apiError} />}
 
       {notice && (
-        <div className="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/70 dark:bg-blue-950/25 px-3.5 py-2.5 text-xs text-blue-800 dark:text-blue-300">
+        <div className="rounded-xl border border-[var(--admin-info-border,#B8D9EE)] bg-[var(--admin-info-bg,#F0F7FC)] px-3.5 py-2.5 text-xs text-[var(--admin-info-fg,#0369A1)]">
           {notice}
         </div>
       )}
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="decision-reason" className="text-xs font-semibold">
+          <Label htmlFor="decision-reason" className="text-[13px] font-medium text-foreground">
             {reasonLabel}{" "}
             {reasonRequired ? (
-              <span className="text-rose-500">*</span>
+              <span className="text-[var(--admin-danger-fg,#B91C1C)]">*</span>
             ) : (
-              <span className="text-zinc-400 font-normal">(Optional)</span>
+              <span className="text-muted-foreground font-normal">(Optional)</span>
             )}
           </Label>
-          <span className="text-[11px] text-zinc-400">
+          <span className="text-xs text-muted-foreground tabular-nums">
             {reason.length}/{maxLength}
           </span>
         </div>
@@ -140,13 +140,13 @@ function ReasonDecisionForm({
           aria-invalid={Boolean(fieldError)}
         />
         {fieldError && (
-          <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p className="text-xs font-medium text-[var(--admin-danger-fg,#B91C1C)]">
             {fieldError}
           </p>
         )}
       </div>
 
-      <DialogFooter className="gap-2">
+      <DialogFooter className="gap-2 pt-3 border-t border-border">
         <Button
           type="button"
           variant="outline"

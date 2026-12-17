@@ -123,13 +123,14 @@ export function isEndAfterStart(startsAt: string | null | undefined, endsAt: str
  */
 export function formatCampaignCountdown(
   endsAt: string | null | undefined,
-  serverTime: string | null | undefined
+  serverTime: string | null | undefined,
+  elapsedMs = 0
 ): string | null {
   if (!endsAt || !serverTime) return null;
   const endMs = new Date(endsAt).getTime();
   const serverMs = new Date(serverTime).getTime();
   if (!Number.isFinite(endMs) || !Number.isFinite(serverMs)) return null;
-  const diffMs = endMs - serverMs;
+  const diffMs = endMs - serverMs - Math.max(0, elapsedMs);
   if (diffMs <= 0) return null;
 
   const totalMinutes = Math.floor(diffMs / 60_000);

@@ -553,7 +553,7 @@ export function BrandAccessView() {
                               type="button"
                               size="sm"
                               onClick={() => openDecisionModal(req, "APPROVED")}
-                              className="rounded-lg gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                              className="rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                               Approve
@@ -563,7 +563,7 @@ export function BrandAccessView() {
                               size="sm"
                               variant="outline"
                               onClick={() => openDecisionModal(req, "REJECTED")}
-                              className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                              className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                             >
                               <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                               Reject
@@ -576,7 +576,7 @@ export function BrandAccessView() {
                               size="sm"
                               variant="outline"
                               onClick={() => setRevokeTarget(req)}
-                              className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                              className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                             >
                               <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" />
                               Revoke
@@ -662,7 +662,7 @@ export function BrandAccessView() {
                         type="button"
                         size="sm"
                         onClick={() => openDecisionModal(req, "APPROVED")}
-                        className="rounded-lg gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Approve
@@ -672,7 +672,7 @@ export function BrandAccessView() {
                         size="sm"
                         variant="outline"
                         onClick={() => openDecisionModal(req, "REJECTED")}
-                        className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                        className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                       >
                         <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         Reject
@@ -756,7 +756,7 @@ export function BrandAccessView() {
               <div className="space-y-1.5">
                 <Label htmlFor="ba-valid-until" className="text-xs font-semibold">
                   Valid Until{" "}
-                  <span className="text-zinc-400 font-normal">
+                  <span className="text-muted-foreground font-normal">
                     (Optional YYYY-MM-DD)
                   </span>
                 </Label>
@@ -770,11 +770,11 @@ export function BrandAccessView() {
                   }}
                   aria-invalid={Boolean(fieldErrors.validUntil)}
                 />
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-xs text-muted-foreground">
                   Leave empty to use the latest expiry date among proof documents (or no end date).
                 </p>
                 {fieldErrors.validUntil && (
-                  <p className="text-xs text-rose-600">
+                  <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
                     {fieldErrors.validUntil}
                   </p>
                 )}
@@ -788,12 +788,12 @@ export function BrandAccessView() {
                     ? "Rejection Reason"
                     : "Approval Note"}{" "}
                   {decisionTarget?.mode === "REJECTED" ? (
-                    <span className="text-rose-500">*</span>
+                    <span className="text-[var(--admin-danger-fg)]">*</span>
                   ) : (
-                    <span className="text-zinc-400 font-normal">(Optional)</span>
+                    <span className="text-muted-foreground font-normal">(Optional)</span>
                   )}
                 </Label>
-                <span className="text-[11px] text-zinc-400">
+                <span className="text-xs text-muted-foreground tabular-nums">
                   {reason.length}/1000
                 </span>
               </div>
@@ -814,7 +814,7 @@ export function BrandAccessView() {
                 aria-invalid={Boolean(fieldErrors.reason)}
               />
               {fieldErrors.reason && (
-                <p className="text-xs text-rose-600">{fieldErrors.reason}</p>
+                <p className="text-xs font-medium text-[var(--admin-danger-fg)]">{fieldErrors.reason}</p>
               )}
             </div>
 
@@ -832,8 +832,8 @@ export function BrandAccessView() {
                 disabled={submitting}
                 className={
                   decisionTarget?.mode === "REJECTED"
-                    ? "bg-rose-600 hover:bg-rose-700 text-white"
-                    : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                    ? "bg-[#B91C1C] hover:bg-[#991B1B] text-white"
+                    : "bg-[#146C36] hover:bg-[#10572B] text-white"
                 }
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}

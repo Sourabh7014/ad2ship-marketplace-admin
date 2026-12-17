@@ -439,11 +439,19 @@ export function ProductsListView() {
 
       {error && <ErrorBanner error={error} onRetry={reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="py-0 overflow-hidden">
         {loading ? (
-          <div className="p-6 space-y-3">
+          <div className="divide-y divide-border/70">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-xl" />
+              <div key={i} className="flex items-center gap-4 px-4 py-3.5">
+                <Skeleton className="h-11 w-11 rounded-lg shrink-0" />
+                <div className="flex-1 space-y-2 min-w-0">
+                  <Skeleton className="h-3.5 w-48 max-w-full" />
+                  <Skeleton className="h-3 w-28 max-w-full" />
+                </div>
+                <Skeleton className="hidden sm:block h-5 w-20 rounded-full shrink-0" />
+                <Skeleton className="h-8 w-16 rounded-lg shrink-0" />
+              </div>
             ))}
           </div>
         ) : products.length === 0 ? (
@@ -482,8 +490,8 @@ export function ProductsListView() {
                         router.push(`/admin/catalog/products/${p.id}`)
                       }
                     >
-                      <TableCell>
-                        <div className="flex items-center gap-3">
+                      <TableCell className="whitespace-normal">
+                        <div className="flex items-center gap-3 min-w-[220px] max-w-[280px]">
                           <AuthenticatedImage
                             srcPath={p.mainImageUrl}
                             alt={p.title}
@@ -491,7 +499,7 @@ export function ProductsListView() {
                             fallbackClassName="h-11 w-11 shrink-0"
                           />
                           <div className="min-w-0">
-                            <div className="font-semibold text-foreground truncate max-w-[240px]">
+                            <div className="font-semibold text-foreground line-clamp-2 wrap-anywhere">
                               {p.title}
                             </div>
                             <div className="text-xs text-muted-foreground">
@@ -501,7 +509,7 @@ export function ProductsListView() {
                         </div>
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell className="whitespace-normal">
                         <div className="text-xs">
                           <div className="font-semibold text-foreground">
                             {p.brand.name}

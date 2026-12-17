@@ -144,7 +144,7 @@ export function SellerLedgerTab({ sellerId }: { sellerId: string }) {
 
       {ledger.error && <ErrorBanner error={ledger.error} onRetry={ledger.reload} />}
 
-      <Card className="border-border/80 py-0 overflow-hidden shadow-xs">
+      <Card className="border-border py-0 overflow-hidden">
         {ledger.loading && !ledger.data ? (
           <ListSkeleton rows={5} />
         ) : entries.length === 0 ? (
@@ -154,69 +154,67 @@ export function SellerLedgerTab({ sellerId }: { sellerId: string }) {
             description={entryType ? "No entries of this type." : "Nothing has been booked yet."}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Entry</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead>Eligible</TableHead>
-                  <TableHead>Reference / Note</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Entry</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead>Eligible</TableHead>
+                <TableHead>Reference / Note</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {entries.map((e) => (
+                <TableRow key={e.id}>
+                  <TableCell className="text-xs tabular-nums whitespace-nowrap">
+                    {formatDateTime(e.createdAt)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <div className="text-sm font-medium text-foreground">{e.entryTypeLabel}</div>
+                    <StatusBadge
+                      label={e.directionLabel}
+                      tone={getStatusTone(e.direction)}
+                      className="mt-0.5"
+                    />
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      "text-right tabular-nums font-semibold whitespace-nowrap",
+                      e.direction === "CREDIT"
+                        ? "text-[var(--admin-success-fg)]"
+                        : "text-[var(--admin-danger-fg)]"
+                    )}
+                  >
+                    {e.direction === "DEBIT" ? "−" : "+"}
+                    {formatMoney(e.amount)}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                    {formatDateTime(e.eligibleAt)}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground min-w-[200px] max-w-[300px] whitespace-normal wrap-anywhere">
+                    {e.payoutId && (
+                      <Link
+                        href={`/admin/payouts/${e.payoutId}`}
+                        className="text-primary hover:underline font-medium block"
+                      >
+                        Payout {e.payoutId.slice(0, 8)}
+                      </Link>
+                    )}
+                    {e.returnRequestId && (
+                      <Link
+                        href={`/admin/returns/${e.returnRequestId}`}
+                        className="text-primary hover:underline block"
+                      >
+                        Return {e.returnRequestId.slice(0, 8)}
+                      </Link>
+                    )}
+                    {e.note || (!e.payoutId && !e.returnRequestId ? "—" : null)}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {entries.map((e) => (
-                  <TableRow key={e.id}>
-                    <TableCell className="text-xs tabular-nums whitespace-nowrap">
-                      {formatDateTime(e.createdAt)}
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm font-medium">{e.entryTypeLabel}</div>
-                      <StatusBadge
-                        label={e.directionLabel}
-                        tone={getStatusTone(e.direction)}
-                        className="mt-0.5"
-                      />
-                    </TableCell>
-                    <TableCell
-                      className={cn(
-                        "text-right tabular-nums font-semibold",
-                        e.direction === "CREDIT"
-                          ? "text-emerald-700 dark:text-emerald-400"
-                          : "text-rose-700 dark:text-rose-400"
-                      )}
-                    >
-                      {e.direction === "DEBIT" ? "−" : "+"}
-                      {formatMoney(e.amount)}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
-                      {formatDateTime(e.eligibleAt)}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground max-w-[280px] whitespace-normal wrap-anywhere">
-                      {e.payoutId && (
-                        <Link
-                          href={`/admin/payouts/${e.payoutId}`}
-                          className="text-primary hover:underline font-medium block"
-                        >
-                          Payout {e.payoutId.slice(0, 8)}
-                        </Link>
-                      )}
-                      {e.returnRequestId && (
-                        <Link
-                          href={`/admin/returns/${e.returnRequestId}`}
-                          className="text-primary hover:underline block"
-                        >
-                          Return {e.returnRequestId.slice(0, 8)}
-                        </Link>
-                      )}
-                      {e.note || (!e.payoutId && !e.returnRequestId ? "—" : null)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </Card>
 

@@ -27,31 +27,31 @@ export function ErrorBanner({
     <div
       role="alert"
       className={cn(
-        "rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/90 dark:bg-rose-950/30 p-4 text-rose-900 dark:text-rose-200",
+        "rounded-xl border border-[var(--admin-danger-border,#F5BCBC)] bg-[var(--admin-danger-bg,#FEF2F2)] p-4 text-[var(--admin-danger-fg,#B91C1C)]",
         className
       )}
     >
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
-          <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <AlertCircle className="h-4 w-4 text-[var(--admin-danger-fg,#B91C1C)] shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1.5 min-w-0">
             <p className="text-sm font-semibold">
               {title || error.message}
             </p>
             {title && error.message && (
-              <p className="text-xs text-rose-700 dark:text-rose-300">
+              <p className="text-xs opacity-90">
                 {error.message}
               </p>
             )}
             {Array.isArray(blockers) && blockers.length > 0 && (
-              <ul className="list-disc list-inside text-xs space-y-0.5 text-rose-700 dark:text-rose-300 pt-1">
+              <ul className="list-disc list-inside text-xs space-y-0.5 opacity-95 pt-1">
                 {blockers.map((b, i) => (
                   <li key={i}>{b}</li>
                 ))}
               </ul>
             )}
             {error.errors.length > 0 && (
-              <ul className="list-disc list-inside text-xs space-y-0.5 text-rose-700 dark:text-rose-300 pt-1">
+              <ul className="list-disc list-inside text-xs space-y-0.5 opacity-95 pt-1">
                 {error.errors.map((fe, i) => (
                   <li key={`${fe.field}-${i}`}>
                     <span className="font-semibold">{fe.field}:</span> {fe.message}
@@ -60,7 +60,7 @@ export function ErrorBanner({
               </ul>
             )}
             {error.requestId && (
-              <p className="text-[11px] font-mono bg-rose-100/90 dark:bg-rose-900/40 inline-block px-2 py-0.5 rounded mt-1">
+              <p className="text-[11px] font-mono bg-background/70 border border-[var(--admin-danger-border,#F5BCBC)] inline-block px-2 py-0.5 rounded mt-1">
                 Request ID: {error.requestId}
               </p>
             )}
@@ -72,7 +72,7 @@ export function ErrorBanner({
             size="sm"
             variant="outline"
             onClick={onRetry}
-            className="self-start shrink-0 h-8 text-xs border-rose-300 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/40 cursor-pointer"
+            className="self-start shrink-0 h-8 text-xs bg-card text-foreground border-[var(--admin-danger-border,#F5BCBC)] hover:bg-background cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
             Retry

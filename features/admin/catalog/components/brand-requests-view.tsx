@@ -519,7 +519,7 @@ export function BrandRequestsView() {
                               type="button"
                               size="sm"
                               onClick={() => openDecisionModal(req, "APPROVED")}
-                              className="rounded-lg gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                              className="rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                               Approve
@@ -529,7 +529,7 @@ export function BrandRequestsView() {
                               size="sm"
                               variant="outline"
                               onClick={() => openDecisionModal(req, "REJECTED")}
-                              className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                              className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                             >
                               <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                               Reject
@@ -603,7 +603,7 @@ export function BrandRequestsView() {
                         type="button"
                         size="sm"
                         onClick={() => openDecisionModal(req, "APPROVED")}
-                        className="rounded-lg gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Approve
@@ -613,7 +613,7 @@ export function BrandRequestsView() {
                         size="sm"
                         variant="outline"
                         onClick={() => openDecisionModal(req, "REJECTED")}
-                        className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                        className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                       >
                         <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         Reject
@@ -706,7 +706,7 @@ export function BrandRequestsView() {
                     setBrandId(takenBrandId);
                     submitDecision(takenBrandId);
                   }}
-                  className="bg-amber-600 hover:bg-amber-700 text-white rounded-xl gap-1.5 text-xs"
+                  className="bg-[#8A5300] hover:bg-[#6E4200] text-white rounded-lg gap-1.5 text-xs"
                 >
                   <Link2 className="h-3.5 w-3.5" />
                   Link Existing Brand ({takenBrandId.slice(0, 8)}...) &amp; Approve
@@ -719,7 +719,7 @@ export function BrandRequestsView() {
                 <div className="space-y-1.5">
                   <Label htmlFor="br-name" className="text-xs font-semibold">
                     Approved Brand Spelling{" "}
-                    <span className="text-zinc-400 font-normal">(2–150 chars)</span>
+                    <span className="text-muted-foreground font-normal">(2–150 chars)</span>
                   </Label>
                   <Input
                     id="br-name"
@@ -734,7 +734,7 @@ export function BrandRequestsView() {
                     aria-invalid={Boolean(fieldErrors.brandName)}
                   />
                   {fieldErrors.brandName && (
-                    <p className="text-xs text-rose-600">
+                    <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
                       {fieldErrors.brandName}
                     </p>
                   )}
@@ -743,7 +743,7 @@ export function BrandRequestsView() {
                 <div className="space-y-1.5">
                   <Label htmlFor="br-id" className="text-xs font-semibold">
                     Link to Existing Active Brand UUID{" "}
-                    <span className="text-zinc-400 font-normal">(Optional)</span>
+                    <span className="text-muted-foreground font-normal">(Optional)</span>
                   </Label>
                   <Input
                     id="br-id"
@@ -757,14 +757,14 @@ export function BrandRequestsView() {
                     aria-invalid={Boolean(fieldErrors.brandId)}
                   />
                   {fieldErrors.brandId && (
-                    <p className="text-xs text-rose-600">{fieldErrors.brandId}</p>
+                    <p className="text-xs font-medium text-[var(--admin-danger-fg)]">{fieldErrors.brandId}</p>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 p-3">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
                   <div>
-                    <p className="text-xs font-bold">Private Label Brand</p>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-xs font-semibold text-foreground">Private Label Brand</p>
+                    <p className="text-xs text-muted-foreground">
                       Makes this seller the exclusive owner; other sellers cannot request access.
                     </p>
                   </div>
@@ -783,12 +783,12 @@ export function BrandRequestsView() {
                     ? "Rejection Reason"
                     : "Approval Note"}{" "}
                   {decisionTarget?.mode === "REJECTED" ? (
-                    <span className="text-rose-500">*</span>
+                    <span className="text-[var(--admin-danger-fg)]">*</span>
                   ) : (
-                    <span className="text-zinc-400 font-normal">(Optional)</span>
+                    <span className="text-muted-foreground font-normal">(Optional)</span>
                   )}
                 </Label>
-                <span className="text-[11px] text-zinc-400">
+                <span className="text-xs text-muted-foreground tabular-nums">
                   {reason.length}/1000
                 </span>
               </div>
@@ -809,7 +809,7 @@ export function BrandRequestsView() {
                 aria-invalid={Boolean(fieldErrors.reason)}
               />
               {fieldErrors.reason && (
-                <p className="text-xs text-rose-600">{fieldErrors.reason}</p>
+                <p className="text-xs font-medium text-[var(--admin-danger-fg)]">{fieldErrors.reason}</p>
               )}
             </div>
 
@@ -827,8 +827,8 @@ export function BrandRequestsView() {
                 disabled={submitting}
                 className={
                   decisionTarget?.mode === "REJECTED"
-                    ? "bg-rose-600 hover:bg-rose-700 text-white"
-                    : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                    ? "bg-[#B91C1C] hover:bg-[#991B1B] text-white"
+                    : "bg-[#146C36] hover:bg-[#10572B] text-white"
                 }
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}

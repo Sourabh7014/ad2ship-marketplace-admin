@@ -320,7 +320,7 @@ export function HomepageOverviewView() {
                       </Button>
                     )}
 
-                    <Button asChild variant="outline" size="sm" className="gap-1.5 rounded-lg ml-auto">
+                    <Button asChild variant="outline" size="sm" className="gap-1.5 rounded-lg sm:ml-auto">
                       <Link href={`/admin/homepages/${path}/versions`}>
                         <History className="h-3.5 w-3.5" aria-hidden="true" />
                         Version History

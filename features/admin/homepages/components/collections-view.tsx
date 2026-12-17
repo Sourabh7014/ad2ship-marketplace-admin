@@ -230,7 +230,6 @@ export function CollectionsView() {
             description="No collections match the current filters."
           />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -250,7 +249,7 @@ export function CollectionsView() {
                     className="cursor-pointer"
                     onClick={() => setSelectedId(col.id)}
                   >
-                    <TableCell className="max-w-[300px]">
+                    <TableCell className="max-w-[300px] whitespace-normal">
                       <div className="flex items-center gap-3">
                         <HomepageMediaThumb
                           srcPath={col.image?.fileUrl}
@@ -258,10 +257,10 @@ export function CollectionsView() {
                           className="h-10 w-10 rounded-md object-cover shrink-0 border border-border bg-muted"
                         />
                         <div className="min-w-0">
-                          <p className="font-semibold text-sm text-foreground truncate">
+                          <p className="font-semibold text-sm text-foreground line-clamp-2 wrap-anywhere">
                             {col.title}
                           </p>
-                          <p className="font-mono text-[11px] text-muted-foreground truncate">
+                          <p className="font-mono text-xs text-muted-foreground truncate">
                             {col.slug}
                           </p>
                         </div>
@@ -323,7 +322,7 @@ export function CollectionsView() {
                               variant="ghost"
                               aria-label={`Delete ${col.title}`}
                               onClick={() => setDeleteTarget(col)}
-                              className="h-8 px-2 text-rose-600 hover:text-rose-700"
+                              className="h-8 px-2 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </Button>
@@ -335,7 +334,6 @@ export function CollectionsView() {
                 ))}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 
@@ -529,7 +527,7 @@ function CollectionDetailContent({
             size="sm"
             variant="outline"
             onClick={onDelete}
-            className="gap-1.5 rounded-lg text-rose-600 hover:text-rose-700 ml-auto"
+            className="gap-1.5 rounded-lg border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] sm:ml-auto"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Delete

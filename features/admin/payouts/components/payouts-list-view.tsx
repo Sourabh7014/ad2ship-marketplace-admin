@@ -96,7 +96,7 @@ export function PayoutsListView() {
         }
       />
 
-      <Card className="border-border/80 bg-card py-4 shadow-xs">
+      <Card className="border-border bg-card py-4">
         <CardContent className="px-4 sm:px-5 space-y-3">
           <FilterTabGroup
             options={TABS}
@@ -129,78 +129,76 @@ export function PayoutsListView() {
 
       {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="border-border bg-card py-0 overflow-hidden">
         {list.loading && !list.data ? (
           <ListSkeleton />
         ) : list.items.length === 0 ? (
           <ListEmpty icon={Wallet} title="No payouts" description="No payouts match this filter." />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Seller</TableHead>
-                  <TableHead>Bank account</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Period</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Seller</TableHead>
+                <TableHead>Bank account</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Period</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {list.items.map((p) => (
+                <TableRow
+                  key={p.id}
+                  className="cursor-pointer"
+                  onClick={() => router.push(`/admin/payouts/${p.id}`)}
+                >
+                  <TableCell className="min-w-[160px] max-w-[240px] whitespace-normal">
+                    <div className="font-semibold text-foreground break-words">{p.seller.displayName}</div>
+                    <div className="text-xs text-muted-foreground break-words">{p.seller.legalName}</div>
+                  </TableCell>
+                  <TableCell className="text-xs whitespace-normal min-w-[160px]">
+                    {p.bankAccount ? (
+                      <>
+                        <div className="font-medium text-foreground">{p.bankAccount.bankName}</div>
+                        <div className="font-mono text-muted-foreground tabular-nums">
+                          ••••{p.bankAccount.accountNumberLast4} · {p.bankAccount.ifscCode}
+                        </div>
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums font-semibold whitespace-nowrap">
+                    {formatMoney(p.amount)}
+                  </TableCell>
+                  <TableCell className="text-xs whitespace-nowrap">
+                    <StatusBadge label={p.statusLabel} tone={getStatusTone(p.status)} />
+                    {p.utrNumber && (
+                      <div className="font-mono text-muted-foreground mt-1">UTR {p.utrNumber}</div>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                    {p.periodFrom || p.periodTo
+                      ? `${formatDate(p.periodFrom)} – ${formatDate(p.periodTo)}`
+                      : "—"}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                    {formatDateTime(p.createdAt)}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <Button asChild size="sm" variant="outline" className="h-8 rounded-lg gap-1 text-xs font-medium">
+                      <Link href={`/admin/payouts/${p.id}`}>
+                        Open
+                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {list.items.map((p) => (
-                  <TableRow
-                    key={p.id}
-                    className="cursor-pointer"
-                    onClick={() => router.push(`/admin/payouts/${p.id}`)}
-                  >
-                    <TableCell>
-                      <div className="font-semibold">{p.seller.displayName}</div>
-                      <div className="text-xs text-muted-foreground">{p.seller.legalName}</div>
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      {p.bankAccount ? (
-                        <>
-                          <div className="font-medium">{p.bankAccount.bankName}</div>
-                          <div className="font-mono text-muted-foreground">
-                            ••••{p.bankAccount.accountNumberLast4} · {p.bankAccount.ifscCode}
-                          </div>
-                        </>
-                      ) : (
-                        "—"
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums font-semibold">
-                      {formatMoney(p.amount)}
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      <StatusBadge label={p.statusLabel} tone={getStatusTone(p.status)} />
-                      {p.utrNumber && (
-                        <div className="font-mono text-muted-foreground mt-0.5">UTR {p.utrNumber}</div>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
-                      {p.periodFrom || p.periodTo
-                        ? `${formatDate(p.periodFrom)} – ${formatDate(p.periodTo)}`
-                        : "—"}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
-                      {formatDateTime(p.createdAt)}
-                    </TableCell>
-                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                      <Button asChild size="sm" variant="outline" className="rounded-lg gap-1">
-                        <Link href={`/admin/payouts/${p.id}`}>
-                          Open
-                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </Card>
 

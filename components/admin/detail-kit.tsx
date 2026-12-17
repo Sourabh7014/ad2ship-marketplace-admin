@@ -26,17 +26,17 @@ export function SectionCard({
   contentClassName?: string;
 }) {
   return (
-    <Card className={cn("border-border/80 bg-card py-5 shadow-xs gap-4", className)}>
-      <CardHeader className="px-5 flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
+    <Card className={cn("border-border bg-card py-4 sm:py-5 gap-4", className)}>
+      <CardHeader className="px-4 sm:px-5 flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
         <div className="space-y-1 min-w-0">
-          <CardTitle className="text-base font-semibold">{title}</CardTitle>
+          <CardTitle className="text-base font-semibold tracking-tight text-foreground">{title}</CardTitle>
           {description && (
-            <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
+            <p className="text-[13px] text-muted-foreground leading-relaxed">{description}</p>
           )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </CardHeader>
-      <CardContent className={cn("px-5", contentClassName)}>{children}</CardContent>
+      <CardContent className={cn("px-4 sm:px-5", contentClassName)}>{children}</CardContent>
     </Card>
   );
 }
@@ -70,11 +70,11 @@ export function DetailGrid({
           key={item.label}
           className={cn("min-w-0 space-y-0.5", item.wide && "sm:col-span-full")}
         >
-          <dt className="text-[11px] font-medium text-muted-foreground">{item.label}</dt>
+          <dt className="text-xs font-medium text-muted-foreground">{item.label}</dt>
           <dd
             className={cn(
-              "text-sm text-foreground wrap-anywhere",
-              item.mono && "font-mono text-xs"
+              "text-sm font-medium text-foreground wrap-anywhere",
+              item.mono && "font-mono text-[13px] font-normal"
             )}
           >
             {item.value === null || item.value === undefined || item.value === ""
@@ -169,7 +169,7 @@ export function HistoryCard({ logs }: { logs: AuditLog[] }) {
 
 export function BackLink({ href, label }: { href: string; label: string }) {
   return (
-    <Button asChild variant="outline" size="sm" className="gap-1.5 rounded-lg">
+    <Button asChild variant="outline" size="sm" className="h-9 gap-1.5 rounded-lg text-[13px] font-medium">
       <Link href={href}>
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         {label}
@@ -200,11 +200,11 @@ export function InvalidIdCard({
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-4">
       <BackLink href={backHref} label={backLabel} />
-      <Card className="border-rose-200 dark:border-rose-900/50">
+      <Card className="border-[var(--admin-danger-border)]">
         <CardContent className="py-10 text-center space-y-2">
-          <AlertTriangle className="h-8 w-8 text-rose-500 mx-auto" aria-hidden="true" />
-          <h2 className="text-base font-bold">Invalid {what} ID</h2>
-          <p className="text-xs text-muted-foreground">The ID in the link is not a valid UUID.</p>
+          <AlertTriangle className="h-8 w-8 text-[var(--admin-danger-fg)] mx-auto" aria-hidden="true" />
+          <h2 className="text-base font-semibold">Invalid {what} ID</h2>
+          <p className="text-[13px] text-muted-foreground">The ID in the link is not a valid UUID.</p>
         </CardContent>
       </Card>
     </div>

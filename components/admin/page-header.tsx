@@ -27,9 +27,14 @@ export function AdminPageHeader({
   className,
 }: AdminPageHeaderProps) {
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn("space-y-2.5", className)}>
       {backHref && (
-        <Button asChild variant="ghost" size="sm" className="-ml-2.5 h-8 gap-1.5 text-muted-foreground hover:text-foreground">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="-ml-2 h-8 px-2 gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+        >
           <Link href={backHref}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {backLabel}
@@ -39,15 +44,15 @@ export function AdminPageHeader({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div className="space-y-1 min-w-0">
           {eyebrow && (
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+            <p className="text-xs font-semibold text-primary tracking-tight">
               {eyebrow}
             </p>
           )}
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground text-balance">
+          <h1 className="text-2xl sm:text-[26px] font-semibold tracking-[-0.015em] leading-tight text-foreground text-balance">
             {title}
           </h1>
           {description && (
-            <p className="text-sm text-muted-foreground max-w-3xl leading-relaxed">
+            <p className="text-sm text-[var(--admin-body,var(--muted-foreground))] max-w-3xl leading-relaxed">
               {description}
             </p>
           )}

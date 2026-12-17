@@ -159,13 +159,12 @@ export function BrandsListView() {
 
       {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="py-0 overflow-hidden">
         {list.loading && !list.data ? (
           <ListSkeleton />
         ) : list.items.length === 0 ? (
           <ListEmpty icon={Award} title="No brands found" description="No brands match these filters." />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -185,14 +184,14 @@ export function BrandsListView() {
                     className="cursor-pointer"
                     onClick={() => router.push(`/admin/catalog/brands/${b.id}`)}
                   >
-                    <TableCell>
-                      <div className="font-semibold">{b.name}</div>
+                    <TableCell className="whitespace-normal">
+                      <div className="font-semibold text-foreground">{b.name}</div>
                       <div className="text-xs font-mono text-muted-foreground">{b.slug}</div>
                     </TableCell>
-                    <TableCell className="text-xs">
+                    <TableCell className="text-xs whitespace-normal">
                       {b.type === "PRIVATE_LABEL" ? (
                         <>
-                          <div className="font-medium">Private label</div>
+                          <div className="font-medium text-foreground">Private label</div>
                           <div className="text-muted-foreground">{b.ownerSeller?.displayName ?? "—"}</div>
                         </>
                       ) : (
@@ -205,8 +204,8 @@ export function BrandsListView() {
                         tone={getStatusTone(b.status)}
                       />
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{b.productCount}</TableCell>
-                    <TableCell className="text-right tabular-nums">{b.approvedSellerCount}</TableCell>
+                    <TableCell className="text-right tabular-nums font-medium">{b.productCount}</TableCell>
+                    <TableCell className="text-right tabular-nums font-medium">{b.approvedSellerCount}</TableCell>
                     <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
                       {formatDateTime(b.updatedAt)}
                     </TableCell>
@@ -222,7 +221,6 @@ export function BrandsListView() {
                 ))}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 

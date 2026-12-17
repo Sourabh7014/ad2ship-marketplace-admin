@@ -97,7 +97,7 @@ export function CustomersListView() {
         actions={<RefreshButton loading={list.loading} onClick={list.reload} />}
       />
 
-      <Card className="border-border/80 bg-card py-4 shadow-xs">
+      <Card className="border-border bg-card py-4">
         <CardContent className="px-4 sm:px-5 space-y-3">
           <FilterTabGroup
             options={TABS}
@@ -126,7 +126,7 @@ export function CustomersListView() {
 
       {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="border-border bg-card py-0 overflow-hidden">
         {list.loading && !list.data ? (
           <ListSkeleton />
         ) : list.items.length === 0 ? (
@@ -136,62 +136,60 @@ export function CustomersListView() {
             description={q || tab !== "ALL" ? "No customers match these filters." : "No customers yet."}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Contact</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Orders</TableHead>
-                  <TableHead className="text-right">Returns</TableHead>
-                  <TableHead>Last login</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Customer</TableHead>
+                <TableHead>Contact</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Orders</TableHead>
+                <TableHead className="text-right">Returns</TableHead>
+                <TableHead>Last login</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {list.items.map((c) => (
+                <TableRow
+                  key={c.id}
+                  className="cursor-pointer"
+                  onClick={() => router.push(`/admin/customers/${c.id}`)}
+                >
+                  <TableCell className="min-w-[160px] max-w-[240px] whitespace-normal">
+                    <div className="font-semibold text-foreground break-words">{c.name || "Unnamed customer"}</div>
+                    <div className="text-xs text-muted-foreground tabular-nums">Joined {formatDate(c.createdAt)}</div>
+                  </TableCell>
+                  <TableCell className="min-w-[180px] max-w-[240px] whitespace-normal text-xs">
+                    <div className="tabular-nums text-foreground">
+                      {c.phone || "—"}
+                      <Verified at={c.phoneVerifiedAt} />
+                    </div>
+                    <div className="text-muted-foreground wrap-anywhere">
+                      {c.email || "—"}
+                      <Verified at={c.emailVerifiedAt} />
+                    </div>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <StatusBadge label={c.statusLabel} tone={getStatusTone(c.status)} />
+                    {c.deletedAt && <div className="text-xs text-[var(--admin-danger-fg)] mt-1">Account deleted</div>}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{c.orderCount}</TableCell>
+                  <TableCell className="text-right tabular-nums">{c.returnCount}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                    {formatDateTime(c.lastLoginAt)}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <Button asChild size="sm" variant="outline" className="h-8 rounded-lg gap-1 text-xs font-medium">
+                      <Link href={`/admin/customers/${c.id}`}>
+                        Open
+                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {list.items.map((c) => (
-                  <TableRow
-                    key={c.id}
-                    className="cursor-pointer"
-                    onClick={() => router.push(`/admin/customers/${c.id}`)}
-                  >
-                    <TableCell>
-                      <div className="font-semibold">{c.name || "Unnamed customer"}</div>
-                      <div className="text-xs text-muted-foreground">Joined {formatDate(c.createdAt)}</div>
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      <div className="tabular-nums">
-                        {c.phone || "—"}
-                        <Verified at={c.phoneVerifiedAt} />
-                      </div>
-                      <div className="text-muted-foreground truncate max-w-[220px]">
-                        {c.email || "—"}
-                        <Verified at={c.emailVerifiedAt} />
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      <StatusBadge label={c.statusLabel} tone={getStatusTone(c.status)} />
-                      {c.deletedAt && <div className="text-rose-600 mt-0.5">Account deleted</div>}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{c.orderCount}</TableCell>
-                    <TableCell className="text-right tabular-nums">{c.returnCount}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
-                      {formatDateTime(c.lastLoginAt)}
-                    </TableCell>
-                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                      <Button asChild size="sm" variant="outline" className="rounded-lg gap-1">
-                        <Link href={`/admin/customers/${c.id}`}>
-                          Open
-                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </Card>
 

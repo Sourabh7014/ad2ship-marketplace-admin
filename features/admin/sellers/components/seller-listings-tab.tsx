@@ -144,120 +144,118 @@ export function SellerListingsTab({
             }
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead>SKU / Size</TableHead>
-                  <TableHead className="text-right">Price</TableHead>
-                  <TableHead className="text-right">Stock</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Updated</TableHead>
-                  {canManage && <TableHead className="text-right">Action</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {products.flatMap((p) => p.listings.map((l, i) => (
-                  <TableRow key={l.id}>
-                    {i === 0 && (
-                      <TableCell rowSpan={p.listings.length} className="max-w-[280px] align-top">
-                        <Link
-                          href={`/admin/catalog/products/${p.id}`}
-                          className="font-semibold text-foreground hover:text-primary hover:underline line-clamp-2 whitespace-normal"
-                        >
-                          {l.product.title}
-                        </Link>
-                        <div className="text-xs text-muted-foreground">
-                          {l.product.brandName}
-                          {l.product.baseColour ? ` · ${l.product.baseColour}` : ""}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {p.listings.length} {p.listings.length === 1 ? "size" : "sizes"}
-                        </div>
-                      </TableCell>
-                    )}
-                    <TableCell>
-                      <div className="font-mono text-xs">{l.sellerSku}</div>
-                      <div className="text-xs text-muted-foreground">
-                        Size {l.variant.size} · {l.variant.variantCode}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      <div className="font-semibold">{formatMoney(l.sellingPrice)}</div>
-                      <div className="text-xs text-muted-foreground">
-                        MRP {formatMoney(l.mrp)}
-                        {l.discountPercent ? ` · ${l.discountPercent}% off` : ""}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      <div
-                        className="font-semibold"
-                        title={l.stock
-                          .map((s) => `${s.warehouseName} (${s.warehouseCode}): ${s.available} available of ${s.onHand}`)
-                          .join("\n")}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Product</TableHead>
+                <TableHead>SKU / Size</TableHead>
+                <TableHead className="text-right">Price</TableHead>
+                <TableHead className="text-right">Stock</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Updated</TableHead>
+                {canManage && <TableHead className="text-right">Action</TableHead>}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {products.flatMap((p) => p.listings.map((l, i) => (
+                <TableRow key={l.id}>
+                  {i === 0 && (
+                    <TableCell rowSpan={p.listings.length} className="min-w-[200px] max-w-[280px] align-top whitespace-normal">
+                      <Link
+                        href={`/admin/catalog/products/${p.id}`}
+                        className="font-semibold text-foreground hover:text-primary hover:underline break-words"
                       >
-                        {l.available}
-                        <span className="text-muted-foreground font-normal"> / {l.onHand}</span>
+                        {l.product.title}
+                      </Link>
+                      <div className="text-xs text-muted-foreground">
+                        {l.product.brandName}
+                        {l.product.baseColour ? ` · ${l.product.baseColour}` : ""}
                       </div>
-                      <div className="text-[11px] text-muted-foreground">
-                        available / on hand
+                      <div className="text-xs text-muted-foreground">
+                        {p.listings.length} {p.listings.length === 1 ? "size" : "sizes"}
                       </div>
                     </TableCell>
-                    <TableCell className="max-w-[220px]">
-                      <StatusBadge
-                        label={l.listingStatusLabel}
-                        tone={getStatusTone(l.listingStatus)}
-                      />
-                      {l.blockedReason && (
-                        <div
-                          className="mt-1 text-xs text-muted-foreground truncate"
-                          title={l.blockedReason}
+                  )}
+                  <TableCell className="whitespace-nowrap">
+                    <div className="font-mono text-xs">{l.sellerSku}</div>
+                    <div className="text-xs text-muted-foreground">
+                      Size {l.variant.size} · {l.variant.variantCode}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums whitespace-nowrap">
+                    <div className="font-semibold">{formatMoney(l.sellingPrice)}</div>
+                    <div className="text-xs text-muted-foreground">
+                      MRP {formatMoney(l.mrp)}
+                      {l.discountPercent ? ` · ${l.discountPercent}% off` : ""}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums whitespace-nowrap">
+                    <div
+                      className="font-semibold"
+                      title={l.stock
+                        .map((s) => `${s.warehouseName} (${s.warehouseCode}): ${s.available} available of ${s.onHand}`)
+                        .join("\n")}
+                    >
+                      {l.available}
+                      <span className="text-muted-foreground font-normal"> / {l.onHand}</span>
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      available / on hand
+                    </div>
+                  </TableCell>
+                  <TableCell className="max-w-[240px] whitespace-normal">
+                    <StatusBadge
+                      label={l.listingStatusLabel}
+                      tone={getStatusTone(l.listingStatus)}
+                    />
+                    {l.blockedReason && (
+                      <div
+                        className="mt-1 text-xs text-muted-foreground break-words"
+                        title={l.blockedReason}
+                      >
+                        {l.blockedReason}
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                    {formatDateTime(l.updatedAt)}
+                  </TableCell>
+                  {canManage && (
+                    <TableCell className="text-right whitespace-nowrap">
+                      {l.listingStatus === "BLOCKED" ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={unblockingId === l.id}
+                          onClick={() => handleUnblock(l)}
+                          className="h-8 rounded-lg gap-1 text-xs font-medium"
                         >
-                          {l.blockedReason}
-                        </div>
+                          {unblockingId === l.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          Unblock
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setBlockTarget(l)}
+                          className="h-8 rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
+                        >
+                          <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+                          Block
+                        </Button>
                       )}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
-                      {formatDateTime(l.updatedAt)}
-                    </TableCell>
-                    {canManage && (
-                      <TableCell className="text-right">
-                        {l.listingStatus === "BLOCKED" ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            disabled={unblockingId === l.id}
-                            onClick={() => handleUnblock(l)}
-                            className="rounded-lg gap-1 text-xs"
-                          >
-                            {unblockingId === l.id ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                            ) : (
-                              <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
-                            Unblock
-                          </Button>
-                        ) : (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setBlockTarget(l)}
-                            className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
-                          >
-                            <Ban className="h-3.5 w-3.5" aria-hidden="true" />
-                            Block
-                          </Button>
-                        )}
-                      </TableCell>
-                    )}
-                  </TableRow>
-                )))}
-              </TableBody>
-            </Table>
-          </div>
+                  )}
+                </TableRow>
+              )))}
+            </TableBody>
+          </Table>
         )}
       </Card>
 

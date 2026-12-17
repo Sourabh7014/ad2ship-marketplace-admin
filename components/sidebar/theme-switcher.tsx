@@ -31,8 +31,8 @@ export function ThemeSwitcher() {
       className={cn(
         "relative inline-flex h-8 w-[52px] shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         isDark
-          ? "border-primary/50 bg-primary/15"
-          : "border-amber-300/90 bg-amber-50"
+          ? "border-primary/65 bg-primary/20"
+          : "border-amber-600/45 bg-amber-50"
       )}
     >
       {/* Track icons */}

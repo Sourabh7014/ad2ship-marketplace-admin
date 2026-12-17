@@ -70,16 +70,16 @@ export default function AdminProfilePage() {
         }
       />
 
-      <Card className="border-border/80 bg-card py-5 shadow-xs">
+      <Card className="py-5">
         <CardContent className="px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <Avatar className="size-12 rounded-xl border border-primary/20 bg-primary/10">
-              <AvatarFallback className="rounded-xl bg-primary text-primary-foreground text-sm font-bold">
+              <AvatarFallback className="rounded-xl bg-primary text-primary-foreground text-sm font-semibold">
                 {getInitials(user?.name)}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <p className="text-base font-bold text-foreground truncate">
+              <p className="text-base font-semibold text-foreground truncate">
                 {user?.name || "Administrator"}
               </p>
               <p className="text-xs text-muted-foreground truncate">
@@ -88,14 +88,14 @@ export default function AdminProfilePage() {
             </div>
           </div>
           {user?.role && (
-            <span className="self-start sm:self-auto rounded-full bg-primary/10 text-primary border border-primary/20 px-3 py-1 text-xs font-semibold">
+            <span className="self-start sm:self-auto rounded-full bg-[var(--admin-accent-soft)] text-[var(--admin-accent-fg)] border border-primary/20 px-3 py-1 text-xs font-semibold">
               {user.role}
             </span>
           )}
         </CardContent>
       </Card>
 
-      <Card className="border-border/80 bg-card py-5 shadow-xs">
+      <Card className="py-5">
         <CardHeader className="px-5">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             <UserIcon className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -132,7 +132,7 @@ export default function AdminProfilePage() {
         </CardContent>
       </Card>
 
-      <Card className="border-border/80 bg-card py-5 shadow-xs">
+      <Card className="py-5">
         <CardHeader className="px-5">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             <Shield className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -141,7 +141,7 @@ export default function AdminProfilePage() {
         </CardHeader>
         <CardContent className="px-5 space-y-4">
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <p className="text-xs font-semibold text-muted-foreground">
               Assigned Roles
             </p>
             <div className="flex flex-wrap gap-2">
@@ -153,7 +153,7 @@ export default function AdminProfilePage() {
                 roles.map((r) => (
                   <span
                     key={r}
-                    className="rounded-full bg-primary/10 text-primary border border-primary/20 px-3 py-1 text-xs font-semibold"
+                    className="rounded-full bg-[var(--admin-accent-soft)] text-[var(--admin-accent-fg)] border border-primary/20 px-3 py-1 text-xs font-semibold"
                   >
                     {r}
                   </span>
@@ -163,11 +163,11 @@ export default function AdminProfilePage() {
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <p className="text-xs font-semibold text-muted-foreground">
               Granted Permissions
             </p>
             {superAdmin ? (
-              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <p className="text-xs font-semibold text-[var(--admin-success-fg)]">
                 SUPER_ADMIN access — all Seller KYC, Warehouse Same-Day, and Catalog permissions granted.
               </p>
             ) : permissions.length === 0 ? (
@@ -179,7 +179,7 @@ export default function AdminProfilePage() {
                 {permissions.map((perm) => (
                   <code
                     key={perm}
-                    className="rounded-lg border border-border bg-muted/50 px-2.5 py-1 text-xs font-mono text-foreground"
+                    className="rounded-lg border border-border bg-[var(--admin-surface-subtle)] px-2.5 py-1 text-xs font-mono text-foreground"
                   >
                     {perm}
                   </code>

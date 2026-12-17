@@ -113,9 +113,9 @@ export function ReturnsListView() {
         actions={<RefreshButton loading={list.loading} onClick={list.reload} />}
       />
 
-      <Card className="border-border/80 bg-card py-4 shadow-xs">
+      <Card className="border-border bg-card py-4">
         <CardContent className="px-4 sm:px-5">
-          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3">
+          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2.5">
             <SearchInput
               value={search}
               onChange={(v) => {
@@ -159,7 +159,7 @@ export function ReturnsListView() {
                 className="w-full lg:w-[240px]"
               />
             )}
-            <div className="flex items-center gap-3 lg:ml-auto">
+            <div className="flex items-center gap-3 lg:ml-auto min-h-9">
               {hasFilters && (
                 <Button
                   type="button"
@@ -174,7 +174,7 @@ export function ReturnsListView() {
                     setUserId("");
                     setPage(1);
                   }}
-                  className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                  className="h-8 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                 >
                   Clear filters
                 </Button>
@@ -187,7 +187,7 @@ export function ReturnsListView() {
 
       {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="border-border bg-card py-0 overflow-hidden">
         {list.loading && !list.data ? (
           <ListSkeleton />
         ) : list.items.length === 0 ? (
@@ -197,61 +197,61 @@ export function ReturnsListView() {
             description={hasFilters ? "No returns match these filters." : "No return requests yet."}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Return</TableHead>
-                  <TableHead>Item</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Seller</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Return</TableHead>
+                <TableHead>Item</TableHead>
+                <TableHead>Customer</TableHead>
+                <TableHead>Seller</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {list.items.map((r) => (
+                <TableRow
+                  key={r.id}
+                  className="cursor-pointer"
+                  onClick={() => router.push(`/admin/returns/${r.id}`)}
+                >
+                  <TableCell className="whitespace-nowrap">
+                    <div className="font-mono font-semibold text-sm text-foreground">{r.returnNumber}</div>
+                    <div className="text-xs text-muted-foreground tabular-nums">
+                      {r.typeLabel} · {formatDateTime(r.createdAt)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="min-w-[200px] max-w-[300px] whitespace-normal">
+                    <div className="font-medium text-foreground break-words">
+                      {r.orderItem.productTitle}
+                    </div>
+                    <div className="text-xs text-muted-foreground tabular-nums">
+                      Order {r.orderItem.order.orderNumber} · Qty {r.quantity} ·{" "}
+                      {formatMoney(r.orderItem.lineTotal)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="min-w-[140px] max-w-[210px] whitespace-normal">
+                    <div className="font-medium text-foreground break-words">{r.user?.name || "—"}</div>
+                    <div className="text-xs text-muted-foreground tabular-nums">{r.user?.phone}</div>
+                  </TableCell>
+                  <TableCell className="min-w-[130px] max-w-[200px] whitespace-normal text-[13px] text-[var(--admin-body)] break-words">
+                    {r.seller.displayName}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <StatusBadge label={r.statusLabel} tone={getStatusTone(r.status)} />
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <Button asChild size="sm" variant="outline" className="h-8 rounded-lg gap-1 text-xs font-medium">
+                      <Link href={`/admin/returns/${r.id}`}>
+                        {r.status === "REQUESTED" ? "Review" : "Open"}
+                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {list.items.map((r) => (
-                  <TableRow
-                    key={r.id}
-                    className="cursor-pointer"
-                    onClick={() => router.push(`/admin/returns/${r.id}`)}
-                  >
-                    <TableCell>
-                      <div className="font-mono font-semibold text-sm">{r.returnNumber}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {r.typeLabel} · {formatDateTime(r.createdAt)}
-                      </div>
-                    </TableCell>
-                    <TableCell className="max-w-[280px]">
-                      <div className="font-medium whitespace-normal line-clamp-2">
-                        {r.orderItem.productTitle}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        Order {r.orderItem.order.orderNumber} · Qty {r.quantity} ·{" "}
-                        {formatMoney(r.orderItem.lineTotal)}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      <div className="font-medium">{r.user?.name || "—"}</div>
-                      <div className="text-muted-foreground tabular-nums">{r.user?.phone}</div>
-                    </TableCell>
-                    <TableCell className="text-xs">{r.seller.displayName}</TableCell>
-                    <TableCell>
-                      <StatusBadge label={r.statusLabel} tone={getStatusTone(r.status)} />
-                    </TableCell>
-                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                      <Button asChild size="sm" variant="outline" className="rounded-lg gap-1">
-                        <Link href={`/admin/returns/${r.id}`}>
-                          {r.status === "REQUESTED" ? "Review" : "Open"}
-                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </Card>
 

@@ -430,7 +430,7 @@ export function HomepageImageField({
                   size="sm"
                   variant="ghost"
                   onClick={() => abortRef.current?.abort()}
-                  className="h-8 text-xs text-rose-600"
+                  className="h-8 text-xs text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                 >
                   Cancel
                 </Button>
@@ -442,14 +442,14 @@ export function HomepageImageField({
         {uploading && (
           <div className="space-y-1">
             <Progress value={progress} className="h-1.5" />
-            <p className="text-[11px] text-muted-foreground tabular-nums">
+            <p className="text-xs text-muted-foreground tabular-nums">
               Uploading... {progress}%
             </p>
           </div>
         )}
 
         {uploadError && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 dark:border-rose-900/50 bg-rose-50/80 dark:bg-rose-950/30 px-2.5 py-2 text-xs text-rose-700 dark:text-rose-300">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--admin-danger-border)] bg-[var(--admin-danger-bg)] px-2.5 py-2 text-xs text-[var(--admin-danger-fg)]">
             <span className="flex items-center gap-1.5 min-w-0">
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="break-words">{uploadError}</span>
@@ -460,7 +460,7 @@ export function HomepageImageField({
                 size="sm"
                 variant="outline"
                 onClick={() => void startUpload(lastFile)}
-                className="h-7 px-2 text-[11px] gap-1 border-rose-300"
+                className="h-7 px-2 text-xs gap-1 border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)]"
               >
                 <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 Retry
@@ -471,7 +471,7 @@ export function HomepageImageField({
       </div>
 
       {error ? (
-        <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>
+        <p className="text-xs font-medium text-[var(--admin-danger-fg)]">{error}</p>
       ) : hint ? (
         <p className="text-[11px] text-muted-foreground leading-relaxed">{hint}</p>
       ) : null}
@@ -632,7 +632,7 @@ export function HomepageOptionPicker({
               Searching...
             </div>
           ) : loadError ? (
-            <div className="px-3 py-3 text-xs text-rose-600 dark:text-rose-400 space-y-1">
+            <div className="px-3 py-3 text-xs text-[var(--admin-danger-fg)] space-y-1">
               <p className="font-medium">Could not load options</p>
               <p className="text-[11px]">{loadError.message}</p>
             </div>
@@ -773,14 +773,14 @@ export function InspectorField({
       {label ? (
         <Label htmlFor={name} className="text-xs font-semibold">
           {label}
-          {required ? <span className="text-rose-500"> *</span> : null}
+          {required ? <span className="text-[var(--admin-danger-fg)]"> *</span> : null}
         </Label>
       ) : null}
       {children}
       {error ? (
-        <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>
+        <p className="text-xs font-medium text-[var(--admin-danger-fg)]">{error}</p>
       ) : hint ? (
-        <p className="text-[11px] text-muted-foreground leading-relaxed">{hint}</p>
+        <p className="text-xs text-muted-foreground leading-relaxed">{hint}</p>
       ) : null}
     </div>
   );

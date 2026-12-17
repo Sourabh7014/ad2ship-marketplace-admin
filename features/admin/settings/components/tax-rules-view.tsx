@@ -102,13 +102,12 @@ export function TaxRulesView() {
 
       {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="py-0 overflow-hidden">
         {list.loading && !list.data ? (
           <ListSkeleton />
         ) : list.items.length === 0 ? (
           <ListEmpty icon={ReceiptText} title="No GST rules" description="No rules match this filter." />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -147,7 +146,6 @@ export function TaxRulesView() {
                 ))}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 

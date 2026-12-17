@@ -331,7 +331,6 @@ function ImpactTab({ coupon }: { coupon: Coupon }) {
         <ListEmpty icon={Package} title="No items" description="No live item matches this coupon." />
       ) : (
         <div className="space-y-3">
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -348,7 +347,7 @@ function ImpactTab({ coupon }: { coupon: Coupon }) {
               <TableBody>
                 {data.items.map((i) => (
                   <TableRow key={i.listingId}>
-                    <TableCell className="max-w-[280px]">
+                    <TableCell className="max-w-[280px] whitespace-normal">
                       <div className="font-medium whitespace-normal">{i.title}</div>
                       <div className="text-xs text-muted-foreground whitespace-normal">
                         {i.sellerName} · {i.size} · {i.sku}
@@ -369,7 +368,6 @@ function ImpactTab({ coupon }: { coupon: Coupon }) {
                 ))}
               </TableBody>
             </Table>
-          </div>
           <AdminPaginationBar
             meta={query.data!.meta}
             link={query.data!.link}
@@ -422,7 +420,6 @@ function AgreementsTab({ coupon, canManage }: { coupon: Coupon; canManage: boole
         <ListEmpty icon={Handshake} title="No agreements" />
       ) : (
         <div className="space-y-3">
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -440,8 +437,8 @@ function AgreementsTab({ coupon, canManage }: { coupon: Coupon; canManage: boole
               <TableBody>
                 {list.items.map((a) => (
                   <TableRow key={a.id}>
-                    <TableCell className="font-medium">{a.seller.name}</TableCell>
-                    <TableCell className="max-w-[240px]">
+                    <TableCell className="font-medium whitespace-normal">{a.seller.name}</TableCell>
+                    <TableCell className="max-w-[240px] whitespace-normal">
                       <StatusBadge label={humanizeEnum(a.status)} tone={AGREEMENT_TONE[a.status]} />
                       {a.reason && (
                         <div className="mt-1 text-xs text-muted-foreground whitespace-normal">{a.reason}</div>
@@ -473,7 +470,6 @@ function AgreementsTab({ coupon, canManage }: { coupon: Coupon; canManage: boole
                 ))}
               </TableBody>
             </Table>
-          </div>
           <AdminPaginationBar
             meta={list.meta}
             link={list.link}
@@ -505,7 +501,6 @@ function BudgetTab({ coupon }: { coupon: Coupon }) {
       ) : budgets.length === 0 ? (
         <ListEmpty icon={ReceiptText} title="Nothing spent yet" description="Amounts appear with the first order." />
       ) : (
-        <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -521,7 +516,7 @@ function BudgetTab({ coupon }: { coupon: Coupon }) {
             <TableBody>
               {budgets.map((b) => (
                 <TableRow key={b.id}>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-medium whitespace-normal">
                     {b.seller?.name ?? b.label}
                     {b.kind === "SELLER" && <div className="text-xs text-muted-foreground">Agreed limit</div>}
                   </TableCell>
@@ -539,7 +534,6 @@ function BudgetTab({ coupon }: { coupon: Coupon }) {
               ))}
             </TableBody>
           </Table>
-        </div>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
         {coupon.funders
@@ -570,7 +564,6 @@ function UsesTab({ coupon }: { coupon: Coupon }) {
         <ListEmpty icon={ReceiptText} title="Not used yet" />
       ) : (
         <div className="space-y-3">
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -586,14 +579,14 @@ function UsesTab({ coupon }: { coupon: Coupon }) {
                 {list.items.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell>
-                      <Link href={`/admin/orders/${r.order.id}`} className="font-mono text-xs hover:underline">
+                      <Link href={`/admin/orders/${r.order.id}`} className="font-mono text-xs text-primary hover:underline">
                         {r.order.orderNumber}
                       </Link>
                       <div className="text-xs text-muted-foreground">
                         {r.order.statusLabel} · version {r.couponVersion}
                       </div>
                     </TableCell>
-                    <TableCell>{r.user.name ?? "—"}</TableCell>
+                    <TableCell className="whitespace-normal">{r.user.name ?? "—"}</TableCell>
                     <TableCell className="text-right tabular-nums">{formatMoney(r.discountAmount)}</TableCell>
                     <TableCell className="text-right tabular-nums">{formatMoney(r.reversedAmount)}</TableCell>
                     <TableCell>
@@ -604,7 +597,6 @@ function UsesTab({ coupon }: { coupon: Coupon }) {
                 ))}
               </TableBody>
             </Table>
-          </div>
           <AdminPaginationBar
             meta={list.meta}
             link={list.link}

@@ -88,7 +88,7 @@ export function RefundsTable({ refunds }: { refunds: Refund[] }) {
     return <p className="text-xs text-muted-foreground">No refunds.</p>;
   }
   return (
-    <div className="overflow-x-auto rounded-lg border border-border/80">
+    <div className="rounded-lg border border-border overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>
@@ -112,7 +112,7 @@ export function RefundsTable({ refunds }: { refunds: Refund[] }) {
               <TableCell>
                 <StatusBadge label={r.statusLabel} tone={getStatusTone(r.status)} />
                 {r.failureReason && (
-                  <div className="text-[11px] text-rose-600 dark:text-rose-400 mt-0.5">
+                  <div className="text-xs text-[var(--admin-danger-fg,#B91C1C)] mt-0.5">
                     {r.failureReason}
                   </div>
                 )}

@@ -283,7 +283,7 @@ export function HomeActionBuilder({
             </p>
           )}
           {fieldErrors["action.targetId"] && (
-            <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
               {fieldErrors["action.targetId"]}
             </p>
           )}
@@ -294,7 +294,7 @@ export function HomeActionBuilder({
       {currentType === "HOME_SECTION" && (
         <div className="space-y-1.5">
           <Label className="text-xs font-medium">
-            Product Section <span className="text-rose-500">*</span>
+            Product Section <span className="text-[var(--admin-danger-fg)]">*</span>
           </Label>
           {productSections.length > 0 ? (
             <Select
@@ -335,13 +335,13 @@ export function HomeActionBuilder({
             />
           )}
           {missingSectionWarning && (
-            <p className="flex items-start gap-1.5 text-[11px] text-amber-700 dark:text-amber-300">
+            <p className="flex items-start gap-1.5 text-xs text-[var(--admin-warning-fg)]">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
               This section key is missing or hidden on this homepage; publishing may block if shoppers cannot reach it.
             </p>
           )}
           {fieldErrors["action.sectionKey"] && (
-            <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
               {fieldErrors["action.sectionKey"]}
             </p>
           )}
@@ -352,7 +352,7 @@ export function HomeActionBuilder({
       {currentType === "EXTERNAL_URL" && (
         <div className="space-y-1.5">
           <Label className="text-xs font-medium">
-            Approved HTTPS URL <span className="text-rose-500">*</span>
+            Approved HTTPS URL <span className="text-[var(--admin-danger-fg)]">*</span>
           </Label>
           <Input
             type="url"
@@ -363,12 +363,12 @@ export function HomeActionBuilder({
             onChange={(e) => value && onChange({ ...value, url: e.target.value })}
             className="h-9 text-xs font-mono rounded-lg"
           />
-          <p className="text-[11px] text-muted-foreground flex items-start gap-1.5">
+          <p className="text-xs text-muted-foreground flex items-start gap-1.5">
             <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-0.5 text-muted-foreground" aria-hidden="true" />
             HTTPS only, without credentials. Backend validates approved domains (HOME_LINK_HOSTS).
           </p>
           {fieldErrors["action.url"] && (
-            <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
               {fieldErrors["action.url"]}
             </p>
           )}
@@ -737,12 +737,12 @@ export function HomeActionBuilder({
           )}
 
           {fieldErrors["action.filters.maxPrice"] && (
-            <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
               {fieldErrors["action.filters.maxPrice"]}
             </p>
           )}
           {fieldErrors["action.filters.minDiscount"] && (
-            <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
               {fieldErrors["action.filters.minDiscount"]}
             </p>
           )}
@@ -750,7 +750,7 @@ export function HomeActionBuilder({
       )}
 
       {actionError && (
-        <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+        <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
           {actionError}
         </p>
       )}

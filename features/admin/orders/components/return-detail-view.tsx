@@ -94,20 +94,20 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
 
       {query.error && <ErrorBanner error={query.error} onRetry={query.reload} />}
 
-      <Card className="border-border/80 bg-card py-5 shadow-xs">
-        <CardContent className="px-5">
+      <Card className="border-border bg-card py-4 sm:py-5">
+        <CardContent className="px-4 sm:px-5">
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             <div className="space-y-2 min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight font-mono">
+                <h1 className="text-xl sm:text-2xl font-semibold tracking-tight font-mono text-foreground">
                   {ret.returnNumber}
                 </h1>
                 <StatusBadge label={ret.statusLabel} tone={getStatusTone(ret.status)} />
-                <span className="text-xs rounded-full border border-border px-2 py-0.5 text-muted-foreground">
+                <span className="text-xs rounded-full border border-border bg-[var(--admin-surface-subtle)] px-2.5 py-0.5 text-[var(--admin-body)] font-medium">
                   {ret.typeLabel}
                 </span>
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground tabular-nums">
                 <span>Requested: {formatDateTime(ret.createdAt)}</span>
                 {ret.decidedAt && <span>Decided: {formatDateTime(ret.decidedAt)}</span>}
                 {ret.completedAt && <span>Completed: {formatDateTime(ret.completedAt)}</span>}
@@ -120,7 +120,7 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
                     type="button"
                     variant="outline"
                     onClick={() => setDialog("reject")}
-                    className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 rounded-lg gap-1.5"
+                    className="h-9 border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] rounded-lg gap-1.5 text-[13px]"
                   >
                     <XCircle className="h-4 w-4" aria-hidden="true" />
                     Reject
@@ -128,7 +128,7 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
                   <Button
                     type="button"
                     onClick={() => setDialog("approve")}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg gap-1.5"
+                    className="h-9 bg-[#146C36] hover:bg-[#10572B] text-white rounded-lg gap-1.5 text-[13px]"
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     Approve
@@ -141,7 +141,7 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
                     type="button"
                     variant="outline"
                     onClick={() => setDialog("qc-fail")}
-                    className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 rounded-lg gap-1.5"
+                    className="h-9 border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] rounded-lg gap-1.5 text-[13px]"
                   >
                     <XCircle className="h-4 w-4" aria-hidden="true" />
                     QC failed
@@ -149,7 +149,7 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
                   <Button
                     type="button"
                     onClick={() => setDialog("qc-pass")}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg gap-1.5"
+                    className="h-9 bg-[#146C36] hover:bg-[#10572B] text-white rounded-lg gap-1.5 text-[13px]"
                   >
                     <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
                     QC passed
@@ -161,7 +161,7 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
                   type="button"
                   variant="outline"
                   onClick={() => setDialog("cancel")}
-                  className="rounded-lg gap-1.5"
+                  className="h-9 rounded-lg gap-1.5 text-[13px]"
                 >
                   <Ban className="h-4 w-4" aria-hidden="true" />
                   Cancel request

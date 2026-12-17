@@ -228,7 +228,6 @@ export function CampaignsView() {
             description="No merchandising campaigns match the current filters."
           />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -249,9 +248,9 @@ export function CampaignsView() {
                     className="cursor-pointer"
                     onClick={() => setSelectedId(c.id)}
                   >
-                    <TableCell className="max-w-[240px]">
+                    <TableCell className="max-w-[240px] whitespace-normal">
                       <div className="min-w-0">
-                        <p className="font-semibold text-sm text-foreground truncate">
+                        <p className="font-semibold text-sm text-foreground line-clamp-2 wrap-anywhere">
                           {c.name}
                         </p>
                         {c.isLive && (
@@ -270,11 +269,11 @@ export function CampaignsView() {
                     <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                       {formatDeliveryScope(c.deliveryTypes)}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell className="text-xs text-muted-foreground tabular-nums">
                       {c.minDiscountPercent !== null ? `${c.minDiscountPercent}%+` : "Any"}
                     </TableCell>
-                    <TableCell className="text-xs font-mono">{c.priority}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                    <TableCell className="text-xs font-mono tabular-nums">{c.priority}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap tabular-nums">
                       {formatIstDateTime(c.startsAt, false)} – {formatIstDateTime(c.endsAt, false)}
                     </TableCell>
                     <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
@@ -307,7 +306,6 @@ export function CampaignsView() {
                 ))}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 
@@ -487,7 +485,7 @@ function CampaignDetailPanel({
             size="sm"
             variant="outline"
             onClick={onDelete}
-            className="gap-1.5 rounded-lg text-rose-600 hover:text-rose-700 ml-auto"
+            className="gap-1.5 rounded-lg border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] sm:ml-auto"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Delete

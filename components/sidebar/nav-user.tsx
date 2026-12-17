@@ -163,7 +163,7 @@ export function NavUser({
 
         <DropdownMenuContent
           onMouseEnter={() => setOpen(true)}
-          className="w-60 rounded-xl bg-popover/95 backdrop-blur-xl border border-border shadow-xl p-1.5 z-50"
+          className="w-60 rounded-xl bg-popover border border-border shadow-md p-1.5 z-50"
           side={isMobile ? "bottom" : "right"}
           align="end"
           sideOffset={10}

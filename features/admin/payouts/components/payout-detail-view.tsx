@@ -113,9 +113,9 @@ export function PayoutDetailView({ payoutId }: { payoutId: string }) {
                 </h1>
                 <StatusBadge label={payout.statusLabel} tone={getStatusTone(payout.status)} />
               </div>
-              <p className="text-3xl font-bold tabular-nums">{formatMoney(payout.amount)}</p>
+              <p className="text-[28px] font-semibold leading-none tracking-tight tabular-nums text-foreground">{formatMoney(payout.amount)}</p>
               {payout.failureReason && (
-                <p className="text-xs text-rose-600 dark:text-rose-400 wrap-anywhere">
+                <p className="text-xs text-[var(--admin-danger-fg)] wrap-anywhere">
                   {payout.failureReason}
                 </p>
               )}
@@ -138,14 +138,14 @@ export function PayoutDetailView({ payoutId }: { payoutId: string }) {
                   type="button"
                   variant="outline"
                   onClick={() => setDialog("failed")}
-                  className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 rounded-lg gap-1.5"
+                  className="h-9 border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] rounded-lg gap-1.5 text-[13px]"
                 >
                   <XCircle className="h-4 w-4" aria-hidden="true" />
                   Mark failed
                 </Button>
               )}
               {can("initiate") && (
-                <Button type="button" onClick={() => setDialog("initiate")} className="rounded-lg gap-1.5">
+                <Button type="button" onClick={() => setDialog("initiate")} className="h-9 rounded-lg gap-1.5 text-[13px]">
                   <Send className="h-4 w-4" aria-hidden="true" />
                   Initiate
                 </Button>
@@ -154,7 +154,7 @@ export function PayoutDetailView({ payoutId }: { payoutId: string }) {
                 <Button
                   type="button"
                   onClick={() => setDialog("paid")}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg gap-1.5"
+                  className="h-9 bg-[#146C36] hover:bg-[#10572B] text-white rounded-lg gap-1.5 text-[13px]"
                 >
                   <CheckCheck className="h-4 w-4" aria-hidden="true" />
                   Mark paid
@@ -205,45 +205,43 @@ export function PayoutDetailView({ payoutId }: { payoutId: string }) {
         {payout.ledgerEntries.length === 0 ? (
           <p className="px-5 text-xs text-muted-foreground">No ledger entries.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="pl-5">Date</TableHead>
-                  <TableHead>Entry</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="pr-5">Note</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-5">Date</TableHead>
+                <TableHead>Entry</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead className="pr-5">Note</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {payout.ledgerEntries.map((e) => (
+                <TableRow key={e.id}>
+                  <TableCell className="pl-5 text-xs tabular-nums whitespace-nowrap">
+                    {formatDateTime(e.createdAt)}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {e.entryTypeLabel}
+                    <span className="text-xs text-muted-foreground"> · {e.directionLabel}</span>
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      "text-right tabular-nums font-semibold whitespace-nowrap",
+                      e.direction === "CREDIT"
+                        ? "text-[var(--admin-success-fg)]"
+                        : "text-[var(--admin-danger-fg)]"
+                    )}
+                  >
+                    {e.direction === "DEBIT" ? "−" : "+"}
+                    {formatMoney(e.amount)}
+                  </TableCell>
+                  <TableCell className="pr-5 text-xs text-muted-foreground whitespace-normal wrap-anywhere">
+                    {e.note || "—"}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {payout.ledgerEntries.map((e) => (
-                  <TableRow key={e.id}>
-                    <TableCell className="pl-5 text-xs tabular-nums whitespace-nowrap">
-                      {formatDateTime(e.createdAt)}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {e.entryTypeLabel}
-                      <span className="text-xs text-muted-foreground"> · {e.directionLabel}</span>
-                    </TableCell>
-                    <TableCell
-                      className={cn(
-                        "text-right tabular-nums font-semibold",
-                        e.direction === "CREDIT"
-                          ? "text-emerald-700 dark:text-emerald-400"
-                          : "text-rose-700 dark:text-rose-400"
-                      )}
-                    >
-                      {e.direction === "DEBIT" ? "−" : "+"}
-                      {formatMoney(e.amount)}
-                    </TableCell>
-                    <TableCell className="pr-5 text-xs text-muted-foreground whitespace-normal wrap-anywhere">
-                      {e.note || "—"}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </SectionCard>
 

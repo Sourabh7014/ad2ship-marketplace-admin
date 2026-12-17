@@ -265,7 +265,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                   variant="outline"
                   size="sm"
                   onClick={() => setDialog("delete")}
-                  className="gap-1.5 rounded-lg text-rose-600 hover:text-rose-700 dark:text-rose-400"
+                  className="gap-1.5 rounded-lg border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Delete
@@ -362,39 +362,39 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60">
               <div>
-                <span className="text-zinc-400 block">HSN Code</span>
-                <span className="font-mono font-semibold">{product.hsnCode || "—"}</span>
+                <span className="text-muted-foreground block">HSN Code</span>
+                <span className="font-mono font-semibold text-foreground">{product.hsnCode || "—"}</span>
               </div>
               <div>
-                <span className="text-zinc-400 block">Country of Origin</span>
-                <span className="font-semibold">{product.countryOfOrigin || "—"}</span>
+                <span className="text-muted-foreground block">Country of Origin</span>
+                <span className="font-semibold text-foreground">{product.countryOfOrigin || "—"}</span>
               </div>
               <div>
-                <span className="text-zinc-400 block">Brand Style Code</span>
-                <span className="font-mono font-semibold">
+                <span className="text-muted-foreground block">Brand Style Code</span>
+                <span className="font-mono font-semibold text-foreground">
                   {product.brandStyleCode || "—"}
                 </span>
               </div>
               <div>
-                <span className="text-zinc-400 block">Style Group Code</span>
-                <span className="font-mono font-semibold">
+                <span className="text-muted-foreground block">Style Group Code</span>
+                <span className="font-mono font-semibold text-foreground">
                   {product.styleGroupCode || "—"}
                 </span>
               </div>
-              <div className="col-span-2">
-                <span className="text-zinc-400 block">Manufacturer Details</span>
-                <span className="font-medium">{product.manufacturerDetails || "—"}</span>
+              <div className="sm:col-span-2">
+                <span className="text-muted-foreground block">Manufacturer Details</span>
+                <span className="font-medium text-foreground break-words">{product.manufacturerDetails || "—"}</span>
               </div>
               {product.packerDetails && (
-                <div className="col-span-2">
-                  <span className="text-zinc-400 block">Packer Details</span>
-                  <span className="font-medium">{product.packerDetails}</span>
+                <div className="sm:col-span-2">
+                  <span className="text-muted-foreground block">Packer Details</span>
+                  <span className="font-medium text-foreground break-words">{product.packerDetails}</span>
                 </div>
               )}
               {product.importerDetails && (
-                <div className="col-span-2">
-                  <span className="text-zinc-400 block">Importer Details</span>
-                  <span className="font-medium">{product.importerDetails}</span>
+                <div className="sm:col-span-2">
+                  <span className="text-muted-foreground block">Importer Details</span>
+                  <span className="font-medium text-foreground break-words">{product.importerDetails}</span>
                 </div>
               )}
             </div>
@@ -410,8 +410,8 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-4 text-xs">
             <div>
-              <span className="text-zinc-400 block">Returnable</span>
-              <span className="font-semibold">
+              <span className="text-muted-foreground block">Returnable</span>
+              <span className="font-semibold text-foreground">
                 {product.isReturnable === null
                   ? "—"
                   : product.isReturnable
@@ -420,8 +420,8 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 block">Exchangeable</span>
-              <span className="font-semibold">
+              <span className="text-muted-foreground block">Exchangeable</span>
+              <span className="font-semibold text-foreground">
                 {product.isExchangeable === null
                   ? "—"
                   : product.isExchangeable
@@ -430,24 +430,24 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 block">Return Window</span>
-              <span className="font-semibold">
+              <span className="text-muted-foreground block">Return Window</span>
+              <span className="font-semibold text-foreground">
                 {product.returnWindowDays !== null
                   ? `${product.returnWindowDays} days`
                   : "—"}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 block">Package Weight</span>
-              <span className="font-semibold">
+              <span className="text-muted-foreground block">Package Weight</span>
+              <span className="font-semibold text-foreground">
                 {product.packageWeightGrams !== null
                   ? `${product.packageWeightGrams} g`
                   : "—"}
               </span>
             </div>
             <div className="col-span-2">
-              <span className="text-zinc-400 block">Dimensions (L × B × H)</span>
-              <span className="font-semibold">
+              <span className="text-muted-foreground block">Dimensions (L × B × H)</span>
+              <span className="font-semibold text-foreground">
                 {product.packageLengthCm ?? "—"} × {product.packageBreadthCm ?? "—"} ×{" "}
                 {product.packageHeightCm ?? "—"} cm
               </span>
@@ -463,7 +463,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
         <CardContent>
           {sortedAttrDefs.length === 0 &&
           Object.keys(product.attributes || {}).length === 0 ? (
-            <p className="text-sm text-zinc-500">No attributes configured.</p>
+            <p className="text-sm text-muted-foreground">No attributes configured.</p>
           ) : (
             <Table>
               <TableHeader>
@@ -491,17 +491,17 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                       <TableCell className="font-mono text-xs">{def.code}</TableCell>
                       <TableCell>
                         <span
-                          className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                          className={`text-xs font-medium px-2 py-0.5 rounded-full border ${
                             def.isMandatory
-                              ? "bg-amber-500/12 text-amber-700 dark:text-amber-300"
-                              : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500"
+                              ? "bg-[var(--admin-warning-bg)] text-[var(--admin-warning-fg)] border-[var(--admin-warning-border)]"
+                              : "bg-[var(--admin-neutral-bg)] text-[var(--admin-neutral-fg)] border-[var(--admin-neutral-border)]"
                           }`}
                         >
                           {def.isMandatory ? "Mandatory" : "Optional"} · {def.inputTypeLabel}
                         </span>
                       </TableCell>
-                      <TableCell className="font-medium">{displayVal}</TableCell>
-                      <TableCell className="text-xs text-zinc-500 max-w-[260px] whitespace-normal">
+                      <TableCell className="font-medium whitespace-normal">{displayVal}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground max-w-[260px] whitespace-normal wrap-anywhere">
                         {def.allowedValues.length > 0
                           ? def.allowedValues.join(", ")
                           : "Free input"}

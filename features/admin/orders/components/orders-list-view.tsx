@@ -130,7 +130,7 @@ export function OrdersListView() {
   const resetPage = () => setPage(1);
 
   return (
-    <div className="p-4 sm:p-6 space-y-5 max-w-[1600px] mx-auto">
+    <div className="p-3 sm:p-5 lg:p-6 space-y-4 sm:space-y-5 max-w-[1600px] mx-auto">
       <AdminPageHeader
         eyebrow="Orders"
         title="Orders"
@@ -138,9 +138,9 @@ export function OrdersListView() {
         actions={<RefreshButton loading={list.loading} onClick={list.reload} />}
       />
 
-      <Card className="border-border/80 bg-card py-4 shadow-xs">
+      <Card className="border-border bg-card py-4">
         <CardContent className="px-4 sm:px-5 space-y-3">
-          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3">
+          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2.5">
             <SearchInput
               value={search}
               onChange={(v) => {
@@ -180,9 +180,9 @@ export function OrdersListView() {
               ariaLabel="Filter by payment method"
             />
           </div>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3 pt-0.5">
             <div className="space-y-1">
-              <Label htmlFor="orders-from" className="text-[11px] text-muted-foreground">
+              <Label htmlFor="orders-from" className="text-xs font-medium text-muted-foreground">
                 Placed from
               </Label>
               <Input
@@ -194,11 +194,11 @@ export function OrdersListView() {
                   setFrom(e.target.value);
                   resetPage();
                 }}
-                className="h-9 w-full sm:w-[160px] rounded-lg text-xs"
+                className="h-9 w-full sm:w-[160px] rounded-lg text-[13px] tabular-nums"
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="orders-to" className="text-[11px] text-muted-foreground">
+              <Label htmlFor="orders-to" className="text-xs font-medium text-muted-foreground">
                 Placed to
               </Label>
               <Input
@@ -210,13 +210,16 @@ export function OrdersListView() {
                   setTo(e.target.value);
                   resetPage();
                 }}
-                className="h-9 w-full sm:w-[160px] rounded-lg text-xs"
+                className="h-9 w-full sm:w-[160px] rounded-lg text-[13px] tabular-nums"
               />
             </div>
             {canPickSeller && (
               <div className="space-y-1 w-full sm:w-[260px]">
-                <Label className="text-[11px] text-muted-foreground">Seller</Label>
+                <Label htmlFor="orders-seller-picker" className="text-xs font-medium text-muted-foreground">
+                  Seller
+                </Label>
                 <SellerPicker
+                  id="orders-seller-picker"
                   value={seller}
                   onChange={(next) => {
                     setSeller(next);
@@ -227,7 +230,7 @@ export function OrdersListView() {
                 />
               </div>
             )}
-            <div className="flex items-center gap-3 sm:ml-auto">
+            <div className="flex items-center gap-3 sm:ml-auto min-h-9">
               {hasFilters && (
                 <Button
                   type="button"
@@ -245,7 +248,7 @@ export function OrdersListView() {
                     setUserId("");
                     resetPage();
                   }}
-                  className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                  className="h-8 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                 >
                   Clear filters
                 </Button>
@@ -254,9 +257,9 @@ export function OrdersListView() {
             </div>
           </div>
           {userId && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               Showing one customer&apos;s orders.{" "}
-              <Link href={`/admin/customers/${userId}`} className="text-primary hover:underline">
+              <Link href={`/admin/customers/${userId}`} className="text-primary font-medium hover:underline">
                 Open customer
               </Link>
             </p>
@@ -264,7 +267,7 @@ export function OrdersListView() {
         </CardContent>
       </Card>
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="border-border bg-card py-0 overflow-hidden">
         {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
         {!list.data || (list.error && list.items.length === 0) ? (
           list.loading && <ListSkeleton />
@@ -275,83 +278,89 @@ export function OrdersListView() {
             description={hasFilters ? "No orders match these filters." : "No orders have been placed yet."}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
-                  <TableHead>Payment</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Seller parts</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {list.items.map((o) => (
-                  <TableRow
-                    key={o.id}
-                    className="cursor-pointer"
-                    onClick={() => router.push(`/admin/orders/${o.id}`)}
-                  >
-                    <TableCell>
-                      <div className="font-semibold font-mono text-sm">{o.orderNumber}</div>
-                      <div className="text-xs text-muted-foreground tabular-nums">
-                        {formatDateTime(o.placedAt || o.createdAt)}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      <div className="font-medium text-foreground">{o.user?.name || "—"}</div>
-                      <div className="text-muted-foreground tabular-nums">{o.user?.phone}</div>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      <div className="font-semibold">{formatMoney(o.grandTotal)}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {o.itemCount} item{o.itemCount === 1 ? "" : "s"}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-xs font-medium">{o.paymentMethodLabel}</div>
-                      <StatusBadge
-                        label={o.paymentStatusLabel}
-                        tone={getStatusTone(o.paymentStatus)}
-                        className="mt-0.5"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge label={o.statusLabel} tone={getStatusTone(o.status)} />
-                    </TableCell>
-                    <TableCell className="max-w-[260px]">
-                      <div className="flex flex-col gap-1">
-                        {o.fulfillments.slice(0, 3).map((f) => (
-                          <div key={f.id} className="flex items-center gap-1.5 text-xs min-w-0">
-                            <StatusBadge label={f.statusLabel} tone={getStatusTone(f.status)} />
-                            <span className="truncate text-muted-foreground">
-                              {f.sellerName || f.fulfillmentNumber}
-                            </span>
-                          </div>
-                        ))}
-                        {o.fulfillments.length > 3 && (
-                          <span className="text-[11px] text-muted-foreground">
-                            +{o.fulfillments.length - 3} more
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order</TableHead>
+                <TableHead>Customer</TableHead>
+                <TableHead className="text-right">Total</TableHead>
+                <TableHead>Payment</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Seller parts</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {list.items.map((o) => (
+                <TableRow
+                  key={o.id}
+                  className="cursor-pointer align-middle"
+                  onClick={() => router.push(`/admin/orders/${o.id}`)}
+                >
+                  <TableCell className="whitespace-nowrap">
+                    <div className="font-semibold font-mono text-sm text-foreground">{o.orderNumber}</div>
+                    <div className="text-xs text-muted-foreground tabular-nums">
+                      {formatDateTime(o.placedAt || o.createdAt)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="min-w-[160px] max-w-[230px] whitespace-normal">
+                    <div className="text-sm font-medium text-foreground break-words">
+                      {o.user?.name || "—"}
+                    </div>
+                    <div className="text-xs text-muted-foreground tabular-nums">
+                      {o.user?.phone}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums whitespace-nowrap">
+                    <div className="text-sm font-semibold text-foreground">
+                      {formatMoney(o.grandTotal)}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {o.itemCount} item{o.itemCount === 1 ? "" : "s"}
+                    </div>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <div className="text-xs font-medium text-[var(--admin-body)]">
+                      {o.paymentMethodLabel}
+                    </div>
+                    <StatusBadge
+                      label={o.paymentStatusLabel}
+                      tone={getStatusTone(o.paymentStatus)}
+                      className="mt-1"
+                    />
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <StatusBadge label={o.statusLabel} tone={getStatusTone(o.status)} />
+                  </TableCell>
+                  <TableCell className="min-w-[210px] max-w-[280px] whitespace-normal">
+                    <div className="flex flex-col gap-1.5">
+                      {o.fulfillments.slice(0, 3).map((f) => (
+                        <div key={f.id} className="flex items-center gap-1.5 text-xs min-w-0">
+                          <StatusBadge label={f.statusLabel} tone={getStatusTone(f.status)} />
+                          <span className="min-w-0 break-words text-[var(--admin-body)]">
+                            {f.sellerName || f.fulfillmentNumber}
                           </span>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                      <Button asChild size="sm" variant="outline" className="rounded-lg gap-1">
-                        <Link href={`/admin/orders/${o.id}`}>
-                          Open
-                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                        </div>
+                      ))}
+                      {o.fulfillments.length > 3 && (
+                        <span className="text-xs text-muted-foreground">
+                          +{o.fulfillments.length - 3} more
+                        </span>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <Button asChild size="sm" variant="outline" className="h-8 rounded-lg gap-1 text-xs font-medium">
+                      <Link href={`/admin/orders/${o.id}`}>
+                        Open
+                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </Card>
 

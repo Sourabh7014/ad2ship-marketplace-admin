@@ -17,20 +17,20 @@ export default function AdminError({
   }, [error]);
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-6">
-      <div className="text-center max-w-md">
-        <h1 className="text-lg font-bold text-foreground mb-2">
+    <div className="min-h-[70vh] flex items-center justify-center px-6" data-admin-surface="true">
+      <div className="text-center max-w-md rounded-xl border border-border bg-card p-6 shadow-[var(--admin-card-shadow)]">
+        <h1 className="text-lg font-semibold text-foreground mb-2">
           Something went wrong on this page
         </h1>
         <p className="text-sm text-muted-foreground leading-relaxed mb-6">
           This specific page failed to load — the rest of the management panel is operating normally.
         </p>
 
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onClick={reset}
-            className="h-10 px-5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors cursor-pointer"
+            className="h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors cursor-pointer"
           >
             Try Again
           </button>
@@ -39,20 +39,20 @@ export default function AdminError({
           */}
           <a
             href="/admin/dashboard"
-            className="h-10 px-5 rounded-lg border border-border text-foreground text-sm font-semibold flex items-center hover:bg-muted transition-colors"
+            className="h-9 px-4 rounded-lg border border-input bg-card text-foreground text-sm font-medium flex items-center hover:bg-muted transition-colors"
           >
             Go to Dashboard
           </a>
         </div>
 
         {error?.message && (
-          <div className="mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 text-xs font-mono text-left overflow-auto max-h-40 border border-rose-200 dark:border-rose-900/50">
+          <div className="mt-4 p-3 rounded-xl bg-[var(--admin-danger-bg)] text-[var(--admin-danger-fg)] text-xs font-mono text-left overflow-auto max-h-40 border border-[var(--admin-danger-border)]">
             <strong>Error:</strong> {error.message}
           </div>
         )}
 
         {error.digest && (
-          <p className="mt-4 text-[11px] text-muted-foreground font-mono">
+          <p className="mt-4 text-xs text-muted-foreground font-mono">
             Reference: {error.digest}
           </p>
         )}

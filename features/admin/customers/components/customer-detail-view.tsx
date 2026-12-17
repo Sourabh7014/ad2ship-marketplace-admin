@@ -114,7 +114,7 @@ export function CustomerDetailView({ customerId }: { customerId: string }) {
                   <Button
                     type="button"
                     onClick={() => setDialog("unblock")}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg gap-1.5"
+                    className="h-9 bg-[#146C36] hover:bg-[#10572B] text-white rounded-lg gap-1.5 text-[13px]"
                   >
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     Unblock
@@ -124,7 +124,7 @@ export function CustomerDetailView({ customerId }: { customerId: string }) {
                     type="button"
                     variant="outline"
                     onClick={() => setDialog("block")}
-                    className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 rounded-lg gap-1.5"
+                    className="h-9 border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] rounded-lg gap-1.5 text-[13px]"
                   >
                     <Ban className="h-4 w-4" aria-hidden="true" />
                     Block customer
@@ -209,44 +209,42 @@ export function CustomerDetailView({ customerId }: { customerId: string }) {
         {customer.recentOrders.length === 0 ? (
           <p className="px-5 text-xs text-muted-foreground">No orders yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="pl-5">Order</TableHead>
-                  <TableHead>Placed</TableHead>
-                  <TableHead>Payment</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right pr-5">Total</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-5">Order</TableHead>
+                <TableHead>Placed</TableHead>
+                <TableHead>Payment</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right pr-5">Total</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {customer.recentOrders.map((o) => (
+                <TableRow key={o.id}>
+                  <TableCell className="pl-5 font-mono text-sm">
+                    {canOpenOrders ? (
+                      <Link href={`/admin/orders/${o.id}`} className="text-primary hover:underline font-medium">
+                        {o.orderNumber}
+                      </Link>
+                    ) : (
+                      o.orderNumber
+                    )}
+                  </TableCell>
+                  <TableCell className="text-xs tabular-nums whitespace-nowrap">{formatDateTime(o.createdAt)}</TableCell>
+                  <TableCell className="text-xs whitespace-nowrap">
+                    {humanizeEnum(o.paymentMethod)} · {humanizeEnum(o.paymentStatus)}
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge label={o.statusLabel} tone={getStatusTone(o.status)} />
+                  </TableCell>
+                  <TableCell className="text-right pr-5 tabular-nums font-semibold">
+                    {formatMoney(o.grandTotal)}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {customer.recentOrders.map((o) => (
-                  <TableRow key={o.id}>
-                    <TableCell className="pl-5 font-mono text-sm">
-                      {canOpenOrders ? (
-                        <Link href={`/admin/orders/${o.id}`} className="text-primary hover:underline">
-                          {o.orderNumber}
-                        </Link>
-                      ) : (
-                        o.orderNumber
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs tabular-nums">{formatDateTime(o.createdAt)}</TableCell>
-                    <TableCell className="text-xs">
-                      {humanizeEnum(o.paymentMethod)} · {humanizeEnum(o.paymentStatus)}
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge label={o.statusLabel} tone={getStatusTone(o.status)} />
-                    </TableCell>
-                    <TableCell className="text-right pr-5 tabular-nums font-semibold">
-                      {formatMoney(o.grandTotal)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </SectionCard>
 

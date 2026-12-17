@@ -172,7 +172,7 @@ function SameDayDecisionForm({
       {apiError && <ErrorBanner error={apiError} />}
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-semibold">Decision</Label>
+        <Label className="text-[13px] font-medium text-foreground">Decision</Label>
         <div className="grid grid-cols-3 gap-2">
           {(
             [
@@ -180,19 +180,19 @@ function SameDayDecisionForm({
                 value: "APPROVE",
                 label: "Approve",
                 allowed: canApproveStatus,
-                activeClass: "bg-emerald-600 text-white border-emerald-600",
+                activeClass: "bg-[#146C36] text-white border-[#146C36]",
               },
               {
                 value: "REJECT",
                 label: "Reject",
                 allowed: canRejectStatus,
-                activeClass: "bg-rose-600 text-white border-rose-600",
+                activeClass: "bg-[#B91C1C] text-white border-[#B91C1C]",
               },
               {
                 value: "SUSPEND",
                 label: "Suspend",
                 allowed: canSuspendStatus,
-                activeClass: "bg-amber-600 text-white border-amber-600",
+                activeClass: "bg-[#8A5300] text-white border-[#8A5300]",
               },
             ] as const
           ).map((opt) => (
@@ -205,10 +205,10 @@ function SameDayDecisionForm({
                 setFieldErrors({});
                 setApiError(null);
               }}
-              className={`h-9 rounded-xl text-xs font-bold border transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`h-9 rounded-lg text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 decision === opt.value
                   ? opt.activeClass
-                  : "bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300"
+                  : "bg-[var(--admin-surface-subtle)] border-input/75 text-foreground hover:bg-muted"
               }`}
             >
               {opt.label}
@@ -219,24 +219,24 @@ function SameDayDecisionForm({
 
       {decision === "APPROVE" && (
         <>
-          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3 space-y-1.5 text-xs">
-            <p className="font-bold text-zinc-800 dark:text-zinc-200">
+          <div className="rounded-xl border border-border bg-[var(--admin-surface-subtle)] p-3 space-y-1.5 text-xs">
+            <p className="font-semibold text-foreground">
               Approval Preconditions
             </p>
             <div className="grid sm:grid-cols-2 gap-1.5">
               <div className="flex items-center gap-1.5">
                 {isWarehouseActive ? (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--admin-success-fg)] shrink-0" />
                 ) : (
-                  <AlertTriangle className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                  <AlertTriangle className="h-3.5 w-3.5 text-[var(--admin-danger-fg)] shrink-0" />
                 )}
                 <span>Warehouse Status: {warehouse.statusLabel}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 {isSellerApproved ? (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--admin-success-fg)] shrink-0" />
                 ) : (
-                  <AlertTriangle className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                  <AlertTriangle className="h-3.5 w-3.5 text-[var(--admin-danger-fg)] shrink-0" />
                 )}
                 <span>
                   Seller: {warehouse.seller?.onboardingStatusLabel || "Unknown"}
@@ -244,16 +244,16 @@ function SameDayDecisionForm({
               </div>
               <div className="flex items-center gap-1.5">
                 {hasCoords ? (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--admin-success-fg)] shrink-0" />
                 ) : (
-                  <AlertTriangle className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                  <AlertTriangle className="h-3.5 w-3.5 text-[var(--admin-danger-fg)] shrink-0" />
                 )}
                 <span>
                   Location: {hasCoords ? "Coordinates set" : "Missing lat/lng"}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>
                   Hours: {warehouse.openTime} – {warehouse.closeTime}
                 </span>
@@ -263,7 +263,7 @@ function SameDayDecisionForm({
 
           <div className="grid sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="sd-cutoff" className="text-xs font-semibold">
+              <Label htmlFor="sd-cutoff" className="text-[13px] font-medium text-foreground">
                 Cutoff (HH:MM)
               </Label>
               <Input
@@ -276,18 +276,18 @@ function SameDayDecisionForm({
                 placeholder={warehouse.sameDay.cutoff || "14:00"}
                 aria-invalid={Boolean(fieldErrors.cutoff)}
               />
-              <p className="text-[10px] text-zinc-400">
+              <p className="text-xs text-muted-foreground">
                 Between {warehouse.openTime} &amp; {warehouse.closeTime}
               </p>
               {fieldErrors.cutoff && (
-                <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
                   {fieldErrors.cutoff}
                 </p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sd-capacity" className="text-xs font-semibold">
+              <Label htmlFor="sd-capacity" className="text-[13px] font-medium text-foreground">
                 Daily Capacity
               </Label>
               <Input
@@ -303,16 +303,16 @@ function SameDayDecisionForm({
                 placeholder="1 - 10000"
                 aria-invalid={Boolean(fieldErrors.dailyCapacity)}
               />
-              <p className="text-[10px] text-zinc-400">Orders per day</p>
+              <p className="text-xs text-muted-foreground">Orders per day</p>
               {fieldErrors.dailyCapacity && (
-                <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
                   {fieldErrors.dailyCapacity}
                 </p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sd-handling" className="text-xs font-semibold">
+              <Label htmlFor="sd-handling" className="text-[13px] font-medium text-foreground">
                 Handling (mins)
               </Label>
               <Input
@@ -328,9 +328,9 @@ function SameDayDecisionForm({
                 placeholder="15 - 480"
                 aria-invalid={Boolean(fieldErrors.handlingMinutes)}
               />
-              <p className="text-[10px] text-zinc-400">Packing time</p>
+              <p className="text-xs text-muted-foreground">Packing time</p>
               {fieldErrors.handlingMinutes && (
-                <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
                   {fieldErrors.handlingMinutes}
                 </p>
               )}
@@ -341,15 +341,15 @@ function SameDayDecisionForm({
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="sd-reason" className="text-xs font-semibold">
+          <Label htmlFor="sd-reason" className="text-[13px] font-medium text-foreground">
             Reason{" "}
             {decision === "APPROVE" ? (
-              <span className="text-zinc-400 font-normal">(Optional note)</span>
+              <span className="text-muted-foreground font-normal">(Optional note)</span>
             ) : (
-              <span className="text-rose-500">*</span>
+              <span className="text-[var(--admin-danger-fg)]">*</span>
             )}
           </Label>
-          <span className="text-[11px] text-zinc-400">{reason.length}/500</span>
+          <span className="text-xs text-muted-foreground tabular-nums">{reason.length}/500</span>
         </div>
         <Textarea
           id="sd-reason"
@@ -368,13 +368,13 @@ function SameDayDecisionForm({
           aria-invalid={Boolean(fieldErrors.reason)}
         />
         {fieldErrors.reason && (
-          <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
             {fieldErrors.reason}
           </p>
         )}
       </div>
 
-      <DialogFooter className="gap-2">
+      <DialogFooter className="gap-2 pt-3 border-t border-border">
         <Button
           type="button"
           variant="outline"
@@ -388,10 +388,10 @@ function SameDayDecisionForm({
           disabled={submitting}
           className={
             decision === "APPROVE"
-              ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+              ? "bg-[#146C36] hover:bg-[#10572B] text-white"
               : decision === "SUSPEND"
-                ? "bg-amber-600 hover:bg-amber-700 text-white"
-                : "bg-rose-600 hover:bg-rose-700 text-white"
+                ? "bg-[#8A5300] hover:bg-[#6E4200] text-white"
+                : "bg-[#B91C1C] hover:bg-[#991B1B] text-white"
           }
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}

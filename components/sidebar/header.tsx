@@ -65,6 +65,7 @@ export default function Header() {
   );
 
   const isSeller = pathname.startsWith("/seller") || pathname.startsWith("/logistics");
+  const isAdminSurface = pathname.startsWith("/admin");
   const moduleName = getModuleTitle(pathname);
   const fullTitle = getPageTitle(pathname);
 
@@ -111,9 +112,14 @@ export default function Header() {
 
   return (
     <header
-      className="flex h-16 shrink-0 items-center justify-between gap-3 bg-card/85 backdrop-blur-xl text-foreground border-b border-border shadow-2xs sticky top-0 z-30 transition-[width,height] ease-linear select-none px-4 sm:px-6"
+      data-admin-surface={isAdminSurface ? "true" : undefined}
+      className={
+        isAdminSurface
+          ? "flex h-16 shrink-0 items-center justify-between gap-3 bg-card text-foreground border-b border-border sticky top-0 z-30 transition-colors ease-linear select-none px-4 sm:px-6"
+          : "flex h-16 shrink-0 items-center justify-between gap-3 bg-card/85 backdrop-blur-xl text-foreground border-b border-border shadow-2xs sticky top-0 z-30 transition-[width,height] ease-linear select-none px-4 sm:px-6"
+      }
     >
-      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <SidebarTrigger
           variant="ghost"
           className="size-9 md:size-8 text-muted-foreground hover:bg-muted hover:text-foreground rounded-lg transition-colors cursor-pointer shrink-0"
@@ -122,8 +128,8 @@ export default function Header() {
           orientation="vertical"
           className="h-4 bg-border shrink-0"
         />
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="text-sm sm:text-base font-bold tracking-tight text-foreground truncate">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-sm sm:text-[15px] font-semibold tracking-tight text-foreground truncate">
             {moduleName}
           </span>
           <span

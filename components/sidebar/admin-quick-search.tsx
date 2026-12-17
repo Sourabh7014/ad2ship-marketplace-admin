@@ -360,7 +360,7 @@ export function AdminQuickSearch() {
         size="icon"
         aria-label="Search sellers and products"
         onClick={() => setMobileOpen(true)}
-        className="md:hidden size-9 rounded-lg border-border text-muted-foreground hover:text-foreground"
+        className="md:hidden size-9 rounded-lg border-input bg-card text-muted-foreground hover:text-foreground"
       >
         <Search className="h-4 w-4" aria-hidden="true" />
       </Button>
@@ -391,7 +391,7 @@ export function AdminQuickSearch() {
               ? "Search homepage, banners, collections..."
               : "Search sellers, products, homepage..."
           }
-          className="w-full h-9 pl-9 pr-14 bg-muted/60 border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:border-primary focus-visible:bg-background transition-all rounded-lg text-sm"
+          className="w-full h-9 pl-9 pr-14 bg-muted/65 border-input/75 text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:border-primary focus-visible:bg-card transition-colors rounded-lg text-sm"
         />
         {query ? (
           <button

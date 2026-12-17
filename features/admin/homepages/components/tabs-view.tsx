@@ -386,7 +386,7 @@ export function TabsView() {
                           type="button"
                           size="icon"
                           variant="outline"
-                          className="h-8 w-8 text-rose-600 hover:text-rose-700"
+                          className="h-8 w-8 border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                           onClick={() => removeRow(idx)}
                           aria-label={`Remove ${row.label || row.key || "tab"}`}
                         >
@@ -439,7 +439,7 @@ export function TabsView() {
                         placeholder="e.g. WOMEN_ETHNIC"
                         className="font-mono text-xs"
                       />
-                      {keyErr && <p className="text-xs text-rose-600">{keyErr}</p>}
+                      {keyErr && <p className="text-xs font-medium text-[var(--admin-danger-fg)]">{keyErr}</p>}
                       {!keyErr && row.isExisting && !isAll && row.keyLocked && (
                         <p className="text-[11px] text-muted-foreground">
                           Key locked so sections referencing it are not orphaned.
@@ -459,7 +459,7 @@ export function TabsView() {
                         onChange={(e) => updateRow(idx, { label: e.target.value })}
                         placeholder="e.g. Women"
                       />
-                      {labelErr && <p className="text-xs text-rose-600">{labelErr}</p>}
+                      {labelErr && <p className="text-xs font-medium text-[var(--admin-danger-fg)]">{labelErr}</p>}
                     </div>
 
                     <div className="space-y-1.5">
@@ -534,7 +534,7 @@ export function TabsView() {
                           );
                         })}
                       </div>
-                      {filterErr && <p className="text-xs text-rose-600 pt-1">{filterErr}</p>}
+                      {filterErr && <p className="text-xs font-medium text-[var(--admin-danger-fg)] pt-1">{filterErr}</p>}
                     </div>
                   )}
                 </CardContent>

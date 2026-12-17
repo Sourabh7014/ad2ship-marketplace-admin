@@ -101,7 +101,7 @@ export function Profile({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          className="w-60 rounded-xl bg-popover/95 backdrop-blur-xl border border-border shadow-xl p-1.5"
+          className="w-60 rounded-xl bg-popover border border-border shadow-md p-1.5"
           side="bottom"
           align="end"
           sideOffset={8}

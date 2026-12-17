@@ -95,7 +95,7 @@ export function EntityPicker({
             aria-expanded={open}
             disabled={disabled}
             className={cn(
-              "w-full justify-between font-normal h-9 rounded-lg px-3",
+              "w-full justify-between font-normal h-9 rounded-lg px-3 border-input bg-card text-[13px]",
               clearable && value && "pr-14",
               !value && "text-muted-foreground"
             )}
@@ -142,7 +142,7 @@ export function EntityPicker({
               Searching…
             </div>
           ) : failed ? (
-            <p className="px-3 py-3 text-xs text-rose-600 dark:text-rose-400">
+            <p className="px-3 py-3 text-xs text-[var(--admin-danger-fg,#B91C1C)]">
               Could not load options.
             </p>
           ) : items.length === 0 ? (
@@ -163,7 +163,7 @@ export function EntityPicker({
                   }}
                   className={cn(
                     "flex w-full items-start gap-2 rounded-md px-2.5 py-2 text-left text-sm cursor-pointer hover:bg-muted focus-visible:bg-muted focus-visible:outline-none",
-                    selected && "bg-muted"
+                    selected && "bg-[var(--sidebar-accent)] text-[var(--sidebar-accent-foreground)]"
                   )}
                 >
                   <Check

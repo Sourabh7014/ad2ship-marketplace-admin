@@ -290,7 +290,6 @@ export function VersionsView({ platform }: { platform: HomePlatform }) {
             description={`Create a draft in the ${platform === "APP" ? "App" : "Website"} editor to begin building versions.`}
           />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -313,30 +312,30 @@ export function VersionsView({ platform }: { platform: HomePlatform }) {
                     <TableRow key={v.id}>
                       <TableCell className="whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm">v{v.number}</span>
+                          <span className="font-semibold text-sm tabular-nums">v{v.number}</span>
                           <PlatformBadge platform={v.platform} />
                         </div>
-                        <p className="text-[11px] text-muted-foreground font-mono">
+                        <p className="text-xs text-muted-foreground font-mono tabular-nums">
                           rev {v.revision}
                         </p>
                       </TableCell>
                       <TableCell>
                         <VersionStateBadge state={v.state} />
                       </TableCell>
-                      <TableCell className="text-xs whitespace-nowrap">
+                      <TableCell className="text-xs whitespace-nowrap tabular-nums">
                         {v.publishAt ? formatIstDateTime(v.publishAt) : "—"}
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
+                      <TableCell className="text-xs text-muted-foreground whitespace-normal">
                         <p>Created: {v.createdBy?.name || "—"}</p>
                         {v.publishedBy && <p>Published: {v.publishedBy.name}</p>}
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap tabular-nums">
                         <p>Created: {formatIstDateTime(v.createdAt, false)}</p>
                         <p>Updated: {formatIstDateTime(v.updatedAt, false)}</p>
                       </TableCell>
-                      <TableCell className="max-w-[240px] text-xs text-muted-foreground">
+                      <TableCell className="max-w-[240px] text-xs text-muted-foreground whitespace-normal">
                         {v.note ? (
-                          <span className="line-clamp-2">{v.note}</span>
+                          <span className="line-clamp-2 wrap-anywhere">{v.note}</span>
                         ) : (
                           <span className="italic opacity-70">No note</span>
                         )}
@@ -396,7 +395,6 @@ export function VersionsView({ platform }: { platform: HomePlatform }) {
                 })}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 

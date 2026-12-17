@@ -137,7 +137,7 @@ export function SizeGroupsView() {
                         title={g.categoryCount > 0 ? "Remove it from its categories first" : undefined}
                         onClick={() => setDialog({ kind: "delete", group: g })}
                         aria-label={`Delete ${g.name}`}
-                        className="h-8 w-8 p-0 text-rose-600 hover:text-rose-700"
+                        className="h-8 w-8 p-0 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </Button>

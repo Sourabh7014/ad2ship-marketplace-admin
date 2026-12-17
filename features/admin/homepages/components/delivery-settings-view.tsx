@@ -275,7 +275,7 @@ export function DeliverySettingsView() {
                     <p className="text-[11px] text-muted-foreground">
                       0–10,00,000 rupees (max 2 decimals). Blank = unset (null); 0 = ₹0 threshold.
                     </p>
-                    {minErr && <p className="text-xs text-rose-600">{minErr}</p>}
+                    {minErr && <p className="text-xs font-medium text-[var(--admin-danger-fg)]">{minErr}</p>}
                   </div>
 
                   <div className="space-y-1.5">
@@ -299,7 +299,7 @@ export function DeliverySettingsView() {
                     <p className="text-[11px] text-muted-foreground">
                       Used by homepage badges and checkout threshold prompts.
                     </p>
-                    {freeErr && <p className="text-xs text-rose-600">{freeErr}</p>}
+                    {freeErr && <p className="text-xs font-medium text-[var(--admin-danger-fg)]">{freeErr}</p>}
                   </div>
 
                   <div className="space-y-1.5">
@@ -322,7 +322,7 @@ export function DeliverySettingsView() {
                       <span>Leave blank to clear custom message.</span>
                       <span>{row.message.length}/120</span>
                     </div>
-                    {msgErr && <p className="text-xs text-rose-600">{msgErr}</p>}
+                    {msgErr && <p className="text-xs font-medium text-[var(--admin-danger-fg)]">{msgErr}</p>}
                   </div>
                 </CardContent>
               </Card>

@@ -91,13 +91,12 @@ export function StatutoryRatesView() {
 
       {query.error && <ErrorBanner error={query.error} onRetry={query.reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="py-0 overflow-hidden">
         {query.loading && !query.data ? (
           <ListSkeleton rows={4} />
         ) : rates.length === 0 ? (
           <ListEmpty icon={Landmark} title="No rates" description="No TCS or TDS rate has been set." />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -135,7 +134,7 @@ export function StatutoryRatesView() {
                           variant="ghost"
                           onClick={() => setDialog({ kind: "delete", rate: r })}
                           aria-label={`Delete upcoming ${r.codeLabel} rate`}
-                          className="h-8 w-8 p-0 text-rose-600 hover:text-rose-700"
+                          className="h-8 w-8 p-0 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
@@ -147,7 +146,6 @@ export function StatutoryRatesView() {
                 ))}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 

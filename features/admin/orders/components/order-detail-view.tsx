@@ -121,7 +121,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
   const canCancelOrder = order.status !== "CANCELLED" && order.status !== "COMPLETED";
 
   return (
-    <div className="p-4 sm:p-6 space-y-5 max-w-[1500px] mx-auto">
+    <div className="p-3 sm:p-5 lg:p-6 space-y-5 max-w-[1500px] mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink href="/admin/orders" label="Back to Orders" />
         <RefreshButton loading={query.loading} onClick={query.reload} label="Reload" />
@@ -129,12 +129,12 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
 
       {query.error && <ErrorBanner error={query.error} onRetry={query.reload} />}
 
-      <Card className="border-border/80 bg-card py-5 shadow-xs">
-        <CardContent className="px-5 space-y-4">
+      <Card className="border-border bg-card py-4 sm:py-5">
+        <CardContent className="px-4 sm:px-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             <div className="space-y-2 min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight font-mono">
+                <h1 className="text-xl sm:text-2xl font-semibold tracking-tight font-mono text-foreground">
                   {order.orderNumber}
                 </h1>
                 <StatusBadge label={order.statusLabel} tone={getStatusTone(order.status)} />
@@ -143,7 +143,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
                   tone={getStatusTone(order.paymentStatus)}
                 />
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground tabular-nums">
                 <span>Placed: {formatDateTime(order.placedAt || order.createdAt)}</span>
                 <span>
                   {order.itemCount} item{order.itemCount === 1 ? "" : "s"}
@@ -151,7 +151,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
                 {order.cancelledAt && <span>Cancelled: {formatDateTime(order.cancelledAt)}</span>}
               </div>
               {order.cancelReason && (
-                <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs wrap-anywhere">
+                <p className="rounded-lg border border-border bg-[var(--admin-surface-subtle)] px-3 py-2 text-[13px] wrap-anywhere">
                   <span className="font-semibold">Cancel reason: </span>
                   {order.cancelReason}
                 </p>
@@ -162,7 +162,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
                 type="button"
                 variant="outline"
                 onClick={() => setDialog({ kind: "note" })}
-                className="rounded-lg gap-1.5"
+                className="h-9 rounded-lg gap-1.5 text-[13px]"
               >
                 <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
                 Add note
@@ -173,7 +173,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
                 disabled={refundable <= 0}
                 title={refundable <= 0 ? "Nothing left to refund" : undefined}
                 onClick={() => setDialog({ kind: "refund" })}
-                className="rounded-lg gap-1.5"
+                className="h-9 rounded-lg gap-1.5 text-[13px]"
               >
                 <ReceiptIndianRupee className="h-4 w-4" aria-hidden="true" />
                 Refund
@@ -183,7 +183,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
                   type="button"
                   variant="outline"
                   onClick={() => setDialog({ kind: "cancel" })}
-                  className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 rounded-lg gap-1.5"
+                  className="h-9 border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] rounded-lg gap-1.5 text-[13px]"
                 >
                   <Ban className="h-4 w-4" aria-hidden="true" />
                   Cancel order
@@ -268,72 +268,70 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
       </div>
 
       <SectionCard title={`Items (${order.items.length})`} contentClassName="px-0">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-5">Product</TableHead>
-                <TableHead>Seller</TableHead>
-                <TableHead className="text-right">Qty</TableHead>
-                <TableHead className="text-right">Unit price</TableHead>
-                <TableHead className="text-right">GST</TableHead>
-                <TableHead className="text-right">Line total</TableHead>
-                <TableHead className="pr-5">Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {order.items.map((it) => (
-                <TableRow key={it.id}>
-                  <TableCell className="pl-5 max-w-[300px]">
-                    <div className="font-medium whitespace-normal line-clamp-2">{it.productTitle}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {[it.brandName, it.size && `Size ${it.size}`, it.colour].filter(Boolean).join(" · ")}
-                    </div>
-                    <div className="text-[11px] font-mono text-muted-foreground">
-                      {it.sellerSku}
-                      {it.hsnCode ? ` · HSN ${it.hsnCode}` : ""}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    <Link href={`/admin/sellers/${it.seller.id}`} className="text-primary hover:underline">
-                      {it.seller.displayName}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{it.quantity}</TableCell>
-                  <TableCell className="text-right tabular-nums text-xs">
-                    <div className="font-medium text-sm">{formatMoney(it.unitSellingPrice)}</div>
-                    <div className="text-muted-foreground">MRP {formatMoney(it.mrp)}</div>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums text-xs text-muted-foreground">
-                    <div>{formatPercent(it.gstRatePercent)}</div>
-                    <div>
-                      {toAmount(it.igstAmount)
-                        ? `IGST ${formatMoney(it.igstAmount)}`
-                        : `C+S ${formatMoney((toAmount(it.cgstAmount) ?? 0) + (toAmount(it.sgstAmount) ?? 0))}`}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums font-semibold">
-                    {formatMoney(it.lineTotal)}
-                  </TableCell>
-                  <TableCell className="pr-5">
-                    <StatusBadge label={it.statusLabel} tone={getStatusTone(it.status)} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-            <TableFooter>
-              <TableRow>
-                <TableCell colSpan={5} className="pl-5 text-right text-xs">
-                  Grand total
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="pl-5">Product</TableHead>
+              <TableHead>Seller</TableHead>
+              <TableHead className="text-right">Qty</TableHead>
+              <TableHead className="text-right">Unit price</TableHead>
+              <TableHead className="text-right">GST</TableHead>
+              <TableHead className="text-right">Line total</TableHead>
+              <TableHead className="pr-5">Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {order.items.map((it) => (
+              <TableRow key={it.id}>
+                <TableCell className="pl-5 min-w-[220px] max-w-[320px] whitespace-normal">
+                  <div className="font-medium text-foreground break-words">{it.productTitle}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {[it.brandName, it.size && `Size ${it.size}`, it.colour].filter(Boolean).join(" · ")}
+                  </div>
+                  <div className="text-xs font-mono text-muted-foreground">
+                    {it.sellerSku}
+                    {it.hsnCode ? ` · HSN ${it.hsnCode}` : ""}
+                  </div>
                 </TableCell>
-                <TableCell className="text-right tabular-nums font-bold">
-                  {formatMoney(order.grandTotal)}
+                <TableCell className="text-[13px] whitespace-normal min-w-[140px]">
+                  <Link href={`/admin/sellers/${it.seller.id}`} className="text-primary hover:underline font-medium">
+                    {it.seller.displayName}
+                  </Link>
                 </TableCell>
-                <TableCell className="pr-5" />
+                <TableCell className="text-right tabular-nums">{it.quantity}</TableCell>
+                <TableCell className="text-right tabular-nums text-xs">
+                  <div className="font-medium text-sm text-foreground">{formatMoney(it.unitSellingPrice)}</div>
+                  <div className="text-muted-foreground">MRP {formatMoney(it.mrp)}</div>
+                </TableCell>
+                <TableCell className="text-right tabular-nums text-xs text-muted-foreground">
+                  <div>{formatPercent(it.gstRatePercent)}</div>
+                  <div>
+                    {toAmount(it.igstAmount)
+                      ? `IGST ${formatMoney(it.igstAmount)}`
+                      : `C+S ${formatMoney((toAmount(it.cgstAmount) ?? 0) + (toAmount(it.sgstAmount) ?? 0))}`}
+                  </div>
+                </TableCell>
+                <TableCell className="text-right tabular-nums font-semibold">
+                  {formatMoney(it.lineTotal)}
+                </TableCell>
+                <TableCell className="pr-5">
+                  <StatusBadge label={it.statusLabel} tone={getStatusTone(it.status)} />
+                </TableCell>
               </TableRow>
-            </TableFooter>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+          <TableFooter>
+            <TableRow>
+              <TableCell colSpan={5} className="pl-5 text-right text-xs font-medium text-muted-foreground">
+                Grand total
+              </TableCell>
+              <TableCell className="text-right tabular-nums font-bold">
+                {formatMoney(order.grandTotal)}
+              </TableCell>
+              <TableCell className="pr-5" />
+            </TableRow>
+          </TableFooter>
+        </Table>
       </SectionCard>
 
       <div className="space-y-3">
@@ -385,7 +383,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
                       : `Created ${formatDateTime(p.createdAt)}`}
                   </div>
                   {p.failureReason && (
-                    <div className="text-rose-600 dark:text-rose-400">{p.failureReason}</div>
+                    <div className="text-[var(--admin-danger-fg,#B91C1C)]">{p.failureReason}</div>
                   )}
                 </li>
               ))}
@@ -519,17 +517,17 @@ function FulfillmentCard({ part, onCancel }: { part: FulfillmentOrder; onCancel:
   ];
 
   return (
-    <Card className={cn("border-border/80 py-4 shadow-xs", part.slaBreached && "border-amber-300 dark:border-amber-800")}>
-      <CardContent className="px-5 space-y-3">
+    <Card className={cn("border-border py-4", part.slaBreached && "border-[var(--admin-warning-border)]")}>
+      <CardContent className="px-4 sm:px-5 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Store className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <span className="font-mono text-sm font-semibold">{part.fulfillmentNumber}</span>
           <StatusBadge label={part.statusLabel} tone={getStatusTone(part.status)} />
-          <span className="text-xs rounded-full border border-border px-2 py-0.5 text-muted-foreground">
+          <span className="text-xs rounded-full border border-border bg-[var(--admin-surface-subtle)] px-2.5 py-0.5 text-[var(--admin-body)]">
             {part.deliveryTypeLabel}
           </span>
           {part.slaBreached && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--admin-warning-fg)]">
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               SLA breached
             </span>
@@ -540,7 +538,7 @@ function FulfillmentCard({ part, onCancel }: { part: FulfillmentOrder; onCancel:
               size="sm"
               variant="outline"
               onClick={onCancel}
-              className="ml-auto rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
+              className="ml-auto rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
             >
               <Ban className="h-3.5 w-3.5" aria-hidden="true" />
               Cancel part

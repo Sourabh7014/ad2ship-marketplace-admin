@@ -398,7 +398,7 @@ export function HomepageCanvas({
               ) : (
                 <div className="space-y-2.5">
                   {!pinned && section.items.length > 0 && (
-                    <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-2.5 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
+                    <div className="rounded-lg border border-[var(--admin-danger-border)] bg-[var(--admin-danger-bg)] p-2.5 text-xs text-[var(--admin-danger-fg)] flex items-start gap-2">
                       <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
                         Source <strong>{section.source}</strong> resolves products automatically
@@ -413,7 +413,7 @@ export function HomepageCanvas({
                       No items pinned yet ({formatRangeSummary(rule.items, "item")} required).
                     </div>
                   ) : (
-                    <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-1">
                       {section.items.map((item, idx) => (
                         <ItemVisualCard
                           key={item.id}
@@ -472,7 +472,7 @@ export function HomepageCanvas({
               )}
 
               {summary.errors.length > 0 && (
-                <div className="rounded-lg border border-rose-500/25 bg-rose-500/5 px-3 py-2 text-xs text-rose-700 dark:text-rose-300 space-y-0.5">
+                <div className="rounded-lg border border-[var(--admin-danger-border)] bg-[var(--admin-danger-bg)] px-3 py-2 text-xs text-[var(--admin-danger-fg)] space-y-0.5">
                   {summary.errors.map((err, idx) => (
                     <p key={idx}>• {err}</p>
                   ))}
@@ -542,7 +542,7 @@ function NamedSlotsGrid({
   const isHero = section.type === "HERO_WITH_SIDE_BANNERS";
 
   return (
-    <div className={cn("grid gap-3", isHero ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+    <div className={cn("grid gap-3", isHero ? "md:grid-cols-2 xl:grid-cols-1" : "md:grid-cols-2 xl:grid-cols-1")}>
       {rule.slots.map((slotRule) => {
         const slotItems = section.items.filter((i) => i.slot === slotRule.slot);
         const canAddSlot = canManage && slotItems.length < slotRule.count.max;
@@ -552,10 +552,10 @@ function NamedSlotsGrid({
           <div
             key={slotRule.slot}
             className={cn(
-              "rounded-lg border p-2.5 space-y-2",
-              missingMin ? "border-amber-500/40 bg-amber-500/5" : "border-border/80 bg-muted/20",
-              isHero && slotRule.slot === "MAIN" && "lg:col-span-2 lg:row-span-2",
-              !isHero && slotRule.slot === "MAIN" && "lg:col-span-2"
+              "rounded-lg border p-2.5 space-y-2 min-w-0",
+              missingMin ? "border-[var(--admin-warning-border)] bg-[var(--admin-warning-bg)]" : "border-border bg-[var(--admin-surface-subtle)]",
+              isHero && slotRule.slot === "MAIN" && "md:col-span-2 xl:col-span-1",
+              !isHero && slotRule.slot === "MAIN" && "md:col-span-2 xl:col-span-1"
             )}
           >
             <div className="flex items-center justify-between gap-2">
@@ -686,7 +686,7 @@ function CollectionGroupsGrid({
           {formatRangeSummary(childRange, "tile")}.
         </div>
       ) : (
-        <div className="grid gap-3 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
           {section.items.map((group, gIdx) => {
             const isGroupSelected =
               selection?.kind === "item" &&
@@ -761,7 +761,7 @@ function CollectionGroupsGrid({
                           type="button"
                           size="icon"
                           variant="ghost"
-                          className="h-6 w-6 text-rose-600"
+                          className="h-6 w-6 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                           disabled={mutationBusy}
                           onClick={() => onDeleteItem(group, false)}
                           aria-label={`Delete group ${group.title || gIdx + 1}`}
@@ -774,7 +774,7 @@ function CollectionGroupsGrid({
                 </div>
 
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className={cn(!childCountOk && "text-rose-600 font-medium")}>
+                  <span className={cn(!childCountOk && "text-[var(--admin-danger-fg)] font-medium")}>
                     Tiles: {group.children.length}/{childRange.max}
                   </span>
                   {canAddChild && (
@@ -917,14 +917,14 @@ function ItemVisualCard({
         }
       }}
       className={cn(
-        "group rounded-lg border bg-background/90 p-2 flex items-center gap-2.5 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        selected ? "border-primary ring-1 ring-primary/40" : "border-border/80 hover:border-border",
+        "group rounded-lg border bg-card p-2 flex items-center gap-2.5 min-w-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        selected ? "border-primary ring-1 ring-primary/40" : "border-border hover:border-foreground/30",
         isDragOver && "border-primary border-dashed bg-primary/5"
       )}
     >
       {canManage && (
         <GripVertical
-          className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0 cursor-grab"
+          className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0 cursor-grab"
           aria-hidden="true"
         />
       )}
@@ -946,7 +946,7 @@ function ItemVisualCard({
           )}
         >
           {sectionType === "COUPON_STRIP" ? (
-            <TicketPercent className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <TicketPercent className="h-4 w-4 text-[var(--admin-success-fg)]" aria-hidden="true" />
           ) : sectionType === "TRUST_STRIP" ? (
             <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
           ) : sectionType === "FEATURED_SELLERS" ? (
@@ -1014,7 +1014,7 @@ function ItemVisualCard({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6 text-rose-600 hover:text-rose-700"
+            className="h-6 w-6 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
             disabled={mutationBusy}
             onClick={onDelete}
             aria-label={`Remove ${title}`}

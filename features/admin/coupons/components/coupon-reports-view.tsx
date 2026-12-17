@@ -164,7 +164,6 @@ export function CouponReportsView() {
           <ListEmpty icon={BarChart3} title="No coupon was used" description="Try other dates." />
         ) : (
           <div className="space-y-3">
-            <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -183,8 +182,8 @@ export function CouponReportsView() {
                 <TableBody>
                   {rows.map((r) => (
                     <TableRow key={r.couponId}>
-                      <TableCell className="max-w-[240px]">
-                        <Link href={`/admin/coupons/${r.couponId}`} className="font-mono text-sm font-semibold hover:underline">
+                      <TableCell className="max-w-[240px] whitespace-normal">
+                        <Link href={`/admin/coupons/${r.couponId}`} className="font-mono text-sm font-semibold text-foreground hover:text-primary hover:underline">
                           {r.code}
                         </Link>
                         <div className="text-xs text-muted-foreground whitespace-normal">{r.title}</div>
@@ -204,7 +203,6 @@ export function CouponReportsView() {
                   ))}
                 </TableBody>
               </Table>
-            </div>
             <AdminPaginationBar
               meta={report.data!.meta}
               link={report.data!.link}
@@ -223,7 +221,7 @@ export function CouponReportsView() {
         ) : days.data.data.days.length === 0 ? (
           <p className="text-sm text-muted-foreground">No coupon was used on these days.</p>
         ) : (
-          <div className="overflow-x-auto max-h-96">
+          <div className="max-h-96 overflow-y-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -275,15 +273,15 @@ function Totals({ totals }: { totals: CouponReportTotals }) {
     <div className="space-y-2">
       <dl className="grid gap-3 grid-cols-2 sm:grid-cols-4 xl:grid-cols-7">
         {items.map((i) => (
-          <div key={i.label} className="rounded-xl border border-border/80 bg-card px-4 py-3 shadow-xs min-w-0">
-            <dt className="text-xs text-muted-foreground">{i.label}</dt>
-            <dd className="mt-1 text-lg font-semibold tabular-nums wrap-anywhere">{i.value}</dd>
-            {i.note && <dd className="text-[11px] text-muted-foreground">{i.note}</dd>}
+          <div key={i.label} className="rounded-xl border border-border bg-card px-4 py-3 shadow-[var(--admin-card-shadow)] min-w-0">
+            <dt className="text-xs font-medium text-muted-foreground">{i.label}</dt>
+            <dd className="mt-1 text-lg font-semibold tabular-nums wrap-anywhere text-foreground">{i.value}</dd>
+            {i.note && <dd className="text-xs text-muted-foreground">{i.note}</dd>}
           </div>
         ))}
       </dl>
       {!totals.isBalanced && (
-        <p className="text-sm text-rose-600 dark:text-rose-400">
+        <p className="text-sm font-medium text-[var(--admin-danger-fg)]">
           The funders&apos; parts do not add up to the discounts. Please tell the engineering team before using these numbers.
         </p>
       )}

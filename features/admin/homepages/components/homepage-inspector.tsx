@@ -669,7 +669,7 @@ function SectionInspectorForm({
             variant="outline"
             disabled={saving || mutationBusy}
             onClick={onDelete}
-            className="gap-1 text-rose-600 hover:text-rose-700 ml-auto"
+            className="gap-1 border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)] ml-auto"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Remove Section
@@ -1338,7 +1338,7 @@ function ItemInspectorForm({
               variant="outline"
               disabled={saving || mutationBusy}
               onClick={onDelete}
-              className="gap-1 text-rose-600 hover:text-rose-700 ml-auto"
+              className="gap-1 border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)] ml-auto"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Remove

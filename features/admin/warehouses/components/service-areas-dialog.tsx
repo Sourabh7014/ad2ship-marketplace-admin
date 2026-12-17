@@ -288,14 +288,14 @@ function ServiceAreasBody({
                 aria-invalid={Boolean(fieldErrors.tatHours)}
               />
               {fieldErrors.tatHours && (
-                <p className="text-xs text-rose-600">{fieldErrors.tatHours}</p>
+                <p className="text-xs text-[var(--admin-danger-fg)]">{fieldErrors.tatHours}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sa-partner" className="text-xs font-semibold">
+              <Label htmlFor="sa-partner" className="text-[13px] font-medium text-foreground">
                 Partner Code{" "}
-                <span className="text-zinc-400 font-normal">(Optional)</span>
+                <span className="text-muted-foreground font-normal">(Optional)</span>
               </Label>
               <Input
                 id="sa-partner"
@@ -310,13 +310,13 @@ function ServiceAreasBody({
                 aria-invalid={Boolean(fieldErrors.partnerCode)}
               />
               {fieldErrors.partnerCode && (
-                <p className="text-xs text-rose-600">{fieldErrors.partnerCode}</p>
+                <p className="text-xs text-[var(--admin-danger-fg)]">{fieldErrors.partnerCode}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">COD Allowed</Label>
-              <div className="flex items-center gap-2.5 h-9 px-3 rounded-md border border-input bg-background">
+              <Label className="text-[13px] font-medium text-foreground">COD Allowed</Label>
+              <div className="flex items-center gap-2.5 h-9 px-3 rounded-lg border border-input bg-card">
                 <Switch
                   checked={codAllowed}
                   disabled={sameDayLocked}
@@ -330,9 +330,9 @@ function ServiceAreasBody({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="sa-cost" className="text-xs font-semibold">
+            <Label htmlFor="sa-cost" className="text-[13px] font-medium text-foreground">
               Shipment cost (₹){" "}
-              <span className="text-zinc-400 font-normal">(Optional)</span>
+              <span className="text-muted-foreground font-normal">(Optional)</span>
             </Label>
             <Input
               id="sa-cost"
@@ -347,9 +347,9 @@ function ServiceAreasBody({
               aria-invalid={Boolean(fieldErrors.fulfillmentCost)}
             />
             {fieldErrors.fulfillmentCost ? (
-              <p className="text-xs text-rose-600">{fieldErrors.fulfillmentCost}</p>
+              <p className="text-xs text-[var(--admin-danger-fg)]">{fieldErrors.fulfillmentCost}</p>
             ) : (
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-xs text-muted-foreground">
                 What one shipment from here costs Ad2Ship. Checkout prefers the cheaper
                 warehouse when two deliver equally fast. Customers never see it.
               </p>
@@ -358,10 +358,10 @@ function ServiceAreasBody({
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="sa-pincodes" className="text-xs font-semibold">
-                6-Digit Pincodes <span className="text-rose-500">*</span>
+              <Label htmlFor="sa-pincodes" className="text-[13px] font-medium text-foreground">
+                6-Digit Pincodes <span className="text-[var(--admin-danger-fg)]">*</span>
               </Label>
-              <span className="text-[11px] text-zinc-500">
+              <span className="text-xs text-muted-foreground tabular-nums">
                 Valid unique: <strong>{parsed.valid.length}</strong> / 5000
               </span>
             </div>
@@ -379,7 +379,7 @@ function ServiceAreasBody({
               aria-invalid={Boolean(fieldErrors.pincodes)}
             />
             {fieldErrors.pincodes && (
-              <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+              <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
                 {fieldErrors.pincodes}
               </p>
             )}
@@ -387,21 +387,21 @@ function ServiceAreasBody({
 
           {parsed.valid.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[11px] font-semibold text-zinc-500">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Preview ({parsed.valid.length} pincode
                 {parsed.valid.length === 1 ? "" : "s"})
               </p>
-              <div className="max-h-32 overflow-y-auto flex flex-wrap gap-1.5 p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40">
+              <div className="max-h-32 overflow-y-auto flex flex-wrap gap-1.5 p-2.5 rounded-xl border border-border bg-[var(--admin-surface-subtle)]">
                 {parsed.valid.slice(0, 120).map((pin) => (
                   <span
                     key={pin}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 font-mono text-[11px]"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-card border border-border font-mono text-xs text-foreground"
                   >
                     {pin}
                   </span>
                 ))}
                 {parsed.valid.length > 120 && (
-                  <span className="text-[11px] text-zinc-500 px-2 py-0.5">
+                  <span className="text-xs text-muted-foreground px-2 py-0.5">
                     +{parsed.valid.length - 120} more
                   </span>
                 )}

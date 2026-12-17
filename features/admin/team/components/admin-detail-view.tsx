@@ -99,7 +99,7 @@ export function AdminDetailView({ adminId }: { adminId: string }) {
                   disabled={isSelf}
                   title={isSelf ? "You cannot deactivate yourself" : undefined}
                   onClick={() => setDialog("deactivate")}
-                  className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 rounded-lg gap-1.5"
+                  className="border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] rounded-lg gap-1.5"
                 >
                   <PowerOff className="h-4 w-4" aria-hidden="true" />
                   Deactivate
@@ -108,7 +108,7 @@ export function AdminDetailView({ adminId }: { adminId: string }) {
                 <Button
                   type="button"
                   onClick={() => setDialog("activate")}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg gap-1.5"
+                  className="bg-[#146C36] hover:bg-[#10572B] text-white rounded-lg gap-1.5"
                 >
                   <Power className="h-4 w-4" aria-hidden="true" />
                   Activate

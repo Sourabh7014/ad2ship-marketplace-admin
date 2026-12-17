@@ -168,13 +168,12 @@ export function CommissionRulesView() {
 
       {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="py-0 overflow-hidden">
         {list.loading && !list.data ? (
           <ListSkeleton />
         ) : list.items.length === 0 ? (
           <ListEmpty icon={Percent} title="No rules" description="No commission rules match this filter." />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -190,13 +189,13 @@ export function CommissionRulesView() {
               <TableBody>
                 {list.items.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell className="max-w-[280px]">
-                      <div className="text-xs font-semibold text-muted-foreground">{r.scopeLabel}</div>
-                      <div className="font-medium whitespace-normal">
+                    <TableCell className="max-w-[280px] whitespace-normal">
+                      <div className="text-xs font-medium text-muted-foreground">{r.scopeLabel}</div>
+                      <div className="font-medium text-foreground whitespace-normal">
                         {r.scope === "DEFAULT" ? "Every sale" : r.target?.name ?? "—"}
                       </div>
                       {r.target?.path && (
-                        <div className="text-[11px] text-muted-foreground whitespace-normal">{r.target.path}</div>
+                        <div className="text-xs text-muted-foreground whitespace-normal">{r.target.path}</div>
                       )}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
@@ -225,7 +224,6 @@ export function CommissionRulesView() {
                 ))}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 
@@ -315,7 +313,7 @@ export function RuleActions({
           variant="ghost"
           onClick={onDelete}
           aria-label="Delete rule"
-          className="h-8 w-8 p-0 text-rose-600 hover:text-rose-700"
+          className="h-8 w-8 p-0 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>

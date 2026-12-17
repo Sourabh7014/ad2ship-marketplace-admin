@@ -5,6 +5,7 @@ import type {
   CollectionType,
   HomeActionFilters,
   HomeActionInput,
+  HomeCouponView,
   HomeActionType,
   HomeDraftItem,
   HomeDraftSection,
@@ -324,8 +325,17 @@ export function platformToPath(platform: HomePlatform): HomePlatformPath {
   return platform === "APP" ? "app" : "web";
 }
 
+export function rewardHeadline(
+  offer: Pick<HomeCouponView, "title" | "buyQuantity" | "rewardQuantity" | "repeatLimit">
+): string {
+  const { buyQuantity, rewardQuantity, repeatLimit } = offer;
+  if (!buyQuantity || !rewardQuantity) return offer.title;
+  const limit = repeatLimit == null ? "" : ` · Up to ${repeatLimit} per order`;
+  return `Buy ${buyQuantity} Get ${rewardQuantity}${limit}`;
+}
+
 export function isKnownSectionType(type: string): type is HomeSectionType {
-  return type in SECTION_UI_META;
+  return Object.prototype.hasOwnProperty.call(SECTION_UI_META, type);
 }
 
 export function getSectionUiMeta(type: string): SectionUiMeta | null {

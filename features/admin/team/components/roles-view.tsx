@@ -123,7 +123,7 @@ export function RolesView() {
                         title={r.adminCount > 0 ? "Move its admins to another role first" : undefined}
                         onClick={() => setDialog({ kind: "delete", role: r })}
                         aria-label={`Delete ${r.name}`}
-                        className="h-8 w-8 p-0 text-rose-600 hover:text-rose-700"
+                        className="h-8 w-8 p-0 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </Button>
@@ -138,7 +138,7 @@ export function RolesView() {
                       <code
                         key={code}
                         title={describe.get(code) ?? undefined}
-                        className="rounded-md border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-mono"
+                        className="rounded-md border border-border bg-[var(--admin-surface-subtle)] px-2 py-0.5 text-xs font-mono text-foreground"
                       >
                         {code}
                       </code>

@@ -231,15 +231,15 @@ export function PublishDraftDialog({
           </div>
 
           {(clientBlockerCount > 0 || warningCount > 0) && (
-            <div className="rounded-xl border border-border bg-muted/30 p-3 text-xs space-y-1">
+            <div className="rounded-xl border border-border bg-[var(--admin-surface-subtle)] p-3 text-xs space-y-1">
               {clientBlockerCount > 0 && (
-                <p className="font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                <p className="font-medium text-[var(--admin-danger-fg)] flex items-center gap-1.5">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {clientBlockerCount} validation issue{clientBlockerCount === 1 ? "" : "s"} detected — server will block release until resolved.
                 </p>
               )}
               {warningCount > 0 && (
-                <p className="text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                <p className="text-[var(--admin-warning-fg)] flex items-center gap-1.5">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {warningCount} preview warning{warningCount === 1 ? "" : "s"} — shoppers may not see affected items.
                 </p>
@@ -404,7 +404,7 @@ export function ScheduleDraftDialog({
               }}
             />
             {fieldErrors.publishAt && (
-              <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+              <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
                 {fieldErrors.publishAt}
               </p>
             )}

@@ -112,7 +112,7 @@ export function RefundsView() {
         actions={<RefreshButton loading={list.loading} onClick={list.reload} />}
       />
 
-      <Card className="border-border/80 bg-card py-4 shadow-xs">
+      <Card className="border-border bg-card py-4">
         <CardContent className="px-4 sm:px-5 space-y-3">
           <FilterTabGroup
             options={TABS}
@@ -125,7 +125,7 @@ export function RefundsView() {
           />
           <div className="flex flex-wrap items-center gap-3">
             {orderId && (
-              <span className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-2.5 py-1 text-xs">
+              <span className="inline-flex items-center gap-2 rounded-lg border border-border bg-[var(--admin-surface-subtle)] px-2.5 py-1 text-xs">
                 One order only
                 <button
                   type="button"
@@ -133,7 +133,7 @@ export function RefundsView() {
                     setOrderId("");
                     setPage(1);
                   }}
-                  className="text-primary hover:underline cursor-pointer"
+                  className="text-primary font-medium hover:underline cursor-pointer"
                 >
                   Show all
                 </button>
@@ -148,7 +148,7 @@ export function RefundsView() {
 
       {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="border-border bg-card py-0 overflow-hidden">
         {list.loading && !list.data ? (
           <ListSkeleton />
         ) : list.items.length === 0 ? (
@@ -160,128 +160,126 @@ export function RefundsView() {
             }
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Refund</TableHead>
-                  <TableHead>Order / Customer</TableHead>
-                  <TableHead>For</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Refund</TableHead>
+                <TableHead>Order / Customer</TableHead>
+                <TableHead>For</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {list.items.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell className="min-w-[170px] max-w-[240px] whitespace-normal">
+                    <div className="text-xs text-muted-foreground tabular-nums">{formatDateTime(r.createdAt)}</div>
+                    <div className="text-[13px] text-foreground break-words mt-0.5" title={r.reason || ""}>
+                      {r.reason || "—"}
+                    </div>
+                  </TableCell>
+                  <TableCell className="min-w-[190px] max-w-[260px] whitespace-normal">
+                    {canOpenOrders ? (
+                      <Link
+                        href={`/admin/orders/${r.order.id}`}
+                        className="font-mono font-semibold text-sm text-primary hover:underline"
+                      >
+                        {r.order.orderNumber}
+                      </Link>
+                    ) : (
+                      <span className="font-mono font-semibold text-sm text-foreground">{r.order.orderNumber}</span>
+                    )}
+                    <div className="text-xs text-[var(--admin-body)] break-words">
+                      {r.order.customer?.name || "—"} · <span className="tabular-nums">{r.order.customer?.phone}</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground tabular-nums">
+                      {r.order.paymentMethod} · {r.order.paymentStatusLabel} · total{" "}
+                      {formatMoney(r.order.grandTotal)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="min-w-[170px] max-w-[240px] whitespace-normal text-xs">
+                    {r.orderItem ? (
+                      <div className="text-[13px] text-foreground break-words">
+                        {r.orderItem.productTitle}
+                        {r.orderItem.size ? ` (${r.orderItem.size})` : ""}
+                      </div>
+                    ) : (
+                      <div className="text-[13px] text-foreground">Whole order</div>
+                    )}
+                    {r.returnRequest && (
+                      <Link
+                        href={`/admin/returns/${r.returnRequest.id}`}
+                        className="text-primary hover:underline font-mono inline-block mt-0.5"
+                      >
+                        {r.returnRequest.returnNumber}
+                      </Link>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums whitespace-nowrap">
+                    <div className="text-sm font-semibold text-foreground">{formatMoney(r.amount)}</div>
+                    <div className="text-xs text-muted-foreground">{r.modeLabel}</div>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <StatusBadge label={r.statusLabel} tone={getStatusTone(r.status)} />
+                    {r.processedAt && (
+                      <div className="text-xs text-muted-foreground mt-1 tabular-nums">
+                        {formatDateTime(r.processedAt)}
+                      </div>
+                    )}
+                    {r.gatewayRefundId && (
+                      <div className="text-xs font-mono text-muted-foreground">{r.gatewayRefundId}</div>
+                    )}
+                    {r.failureReason && (
+                      <div className="text-xs text-[var(--admin-danger-fg)] mt-0.5 whitespace-normal max-w-[220px]">{r.failureReason}</div>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="flex flex-wrap justify-end gap-1.5">
+                      {r.status === "PENDING" && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => setAction({ kind: "approve", refund: r })}
+                          className="h-8 rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Approve
+                        </Button>
+                      )}
+                      {r.status === "PROCESSING" && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => setAction({ kind: "processed", refund: r })}
+                          className="h-8 rounded-lg gap-1 text-xs"
+                        >
+                          <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          Mark processed
+                        </Button>
+                      )}
+                      {(r.status === "PENDING" || r.status === "PROCESSING") && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setAction({ kind: "failed", refund: r })}
+                          className="h-8 rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
+                        >
+                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          Failed
+                        </Button>
+                      )}
+                      {(r.status === "PROCESSED" || r.status === "FAILED") && (
+                        <span className="text-xs text-muted-foreground">Closed</span>
+                      )}
+                    </div>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {list.items.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell className="text-xs max-w-[220px]">
-                      <div className="tabular-nums">{formatDateTime(r.createdAt)}</div>
-                      <div className="text-muted-foreground whitespace-normal line-clamp-2" title={r.reason || ""}>
-                        {r.reason || "—"}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      {canOpenOrders ? (
-                        <Link
-                          href={`/admin/orders/${r.order.id}`}
-                          className="font-mono font-semibold text-primary hover:underline"
-                        >
-                          {r.order.orderNumber}
-                        </Link>
-                      ) : (
-                        <span className="font-mono font-semibold">{r.order.orderNumber}</span>
-                      )}
-                      <div className="text-muted-foreground">
-                        {r.order.customer?.name || "—"} · {r.order.customer?.phone}
-                      </div>
-                      <div className="text-muted-foreground">
-                        {r.order.paymentMethod} · {r.order.paymentStatusLabel} · total{" "}
-                        {formatMoney(r.order.grandTotal)}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-xs max-w-[220px]">
-                      {r.orderItem ? (
-                        <div className="whitespace-normal line-clamp-2">
-                          {r.orderItem.productTitle}
-                          {r.orderItem.size ? ` (${r.orderItem.size})` : ""}
-                        </div>
-                      ) : (
-                        <div>Whole order</div>
-                      )}
-                      {r.returnRequest && (
-                        <Link
-                          href={`/admin/returns/${r.returnRequest.id}`}
-                          className="text-primary hover:underline font-mono"
-                        >
-                          {r.returnRequest.returnNumber}
-                        </Link>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      <div className="font-semibold">{formatMoney(r.amount)}</div>
-                      <div className="text-xs text-muted-foreground">{r.modeLabel}</div>
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      <StatusBadge label={r.statusLabel} tone={getStatusTone(r.status)} />
-                      {r.processedAt && (
-                        <div className="text-muted-foreground mt-0.5 tabular-nums">
-                          {formatDateTime(r.processedAt)}
-                        </div>
-                      )}
-                      {r.gatewayRefundId && (
-                        <div className="font-mono text-muted-foreground">{r.gatewayRefundId}</div>
-                      )}
-                      {r.failureReason && (
-                        <div className="text-rose-600 dark:text-rose-400">{r.failureReason}</div>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex flex-wrap justify-end gap-1.5">
-                        {r.status === "PENDING" && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            onClick={() => setAction({ kind: "approve", refund: r })}
-                            className="rounded-lg gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            Approve
-                          </Button>
-                        )}
-                        {r.status === "PROCESSING" && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            onClick={() => setAction({ kind: "processed", refund: r })}
-                            className="rounded-lg gap-1 text-xs"
-                          >
-                            <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                            Mark processed
-                          </Button>
-                        )}
-                        {(r.status === "PENDING" || r.status === "PROCESSING") && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setAction({ kind: "failed", refund: r })}
-                            className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
-                          >
-                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                            Failed
-                          </Button>
-                        )}
-                        {(r.status === "PROCESSED" || r.status === "FAILED") && (
-                          <span className="text-xs text-muted-foreground">Closed</span>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </Card>
 

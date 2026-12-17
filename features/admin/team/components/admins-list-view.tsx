@@ -136,13 +136,12 @@ export function AdminsListView() {
 
       {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="py-0 overflow-hidden">
         {list.loading && !list.data ? (
           <ListSkeleton />
         ) : list.items.length === 0 ? (
           <ListEmpty icon={UserCog} title="No admins found" description="No admins match these filters." />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -161,18 +160,18 @@ export function AdminsListView() {
                     className="cursor-pointer"
                     onClick={() => router.push(`/admin/team/admins/${a.id}`)}
                   >
-                    <TableCell>
-                      <div className="font-semibold">
+                    <TableCell className="whitespace-normal">
+                      <div className="font-semibold text-foreground">
                         {a.name}
-                        {a.id === user?.id && <span className="ml-1.5 text-xs text-muted-foreground">(you)</span>}
+                        {a.id === user?.id && <span className="ml-1.5 text-xs font-normal text-muted-foreground">(you)</span>}
                       </div>
-                      <div className="text-xs text-muted-foreground">{a.email}</div>
+                      <div className="text-xs text-muted-foreground wrap-anywhere">{a.email}</div>
                     </TableCell>
-                    <TableCell className="text-xs tabular-nums">
+                    <TableCell className="text-xs tabular-nums whitespace-nowrap">
                       {a.mobile ? `${a.countryCode ?? ""} ${a.mobile}`.trim() : "—"}
                     </TableCell>
-                    <TableCell className="text-xs">
-                      <div className="font-medium">{a.role?.name ?? "—"}</div>
+                    <TableCell className="text-xs whitespace-normal">
+                      <div className="font-medium text-foreground">{a.role?.name ?? "—"}</div>
                       <div className="font-mono text-muted-foreground">{a.role?.code}</div>
                     </TableCell>
                     <TableCell>
@@ -193,7 +192,6 @@ export function AdminsListView() {
                 ))}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 

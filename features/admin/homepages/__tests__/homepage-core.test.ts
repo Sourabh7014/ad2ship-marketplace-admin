@@ -10,6 +10,8 @@ import {
 } from "../homepage-dates";
 import {
   MAX_HOME_SECTIONS,
+  isKnownSectionType,
+  rewardHeadline,
   allowsSectionCampaign,
   findSectionRule,
   getRulesForPlatform,
@@ -156,6 +158,30 @@ const SAMPLE_RULES: HomeSectionTypeRule[] = [
     maxItemLimit: null,
   },
 ];
+
+describe("Shopper preview", () => {
+  it("uses only supplied quantities and repeat limits for reward offers", () => {
+    const offer = { title: "Weekend offer", buyQuantity: 3, rewardQuantity: 2 };
+    assert.equal(rewardHeadline(offer), "Buy 3 Get 2");
+    assert.equal(rewardHeadline({ ...offer, repeatLimit: 4 }), "Buy 3 Get 2 · Up to 4 per order");
+    assert.equal(rewardHeadline({ ...offer, rewardQuantity: null }), offer.title);
+    assert.equal(rewardHeadline({ ...offer, buyQuantity: null }), offer.title);
+  });
+
+  it("skips unsupported shopper section names", () => {
+    assert.ok(isKnownSectionType("COUPON_STRIP"));
+    assert.equal(isKnownSectionType("FUTURE_TYPE"), false);
+    assert.equal(isKnownSectionType("constructor"), false);
+  });
+
+  it("decrements and expires campaigns against the server clock", () => {
+    const end = "2026-12-16T10:02:00Z";
+    const start = "2026-12-16T10:00:00Z";
+    assert.equal(formatCampaignCountdown(end, start, 60_000), "1m left");
+    assert.equal(formatCampaignCountdown(end, start, 120_000), null);
+    assert.equal(formatCampaignCountdown(end, null, 0), null);
+  });
+});
 
 describe("IST dates & countdowns", () => {
   it("converts UTC ISO timestamps into IST datetime-local strings and back with +05:30", () => {

@@ -444,7 +444,7 @@ export function CollectionFormDialog({
                             variant="ghost"
                             aria-label={`Remove ${p.title}`}
                             onClick={() => removePinnedProduct(p.id)}
-                            className="h-7 w-7 p-0 text-rose-600 hover:text-rose-700"
+                            className="h-7 w-7 p-0 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -672,7 +672,7 @@ export function CollectionFormDialog({
                               delete nextAttrs[code];
                               updateRule({ attributes: nextAttrs });
                             }}
-                            className="text-muted-foreground hover:text-rose-600"
+                            className="text-muted-foreground hover:text-[var(--admin-danger-fg)]"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>

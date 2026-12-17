@@ -41,11 +41,12 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
   return (
     <Sidebar
       collapsible="icon"
+      data-admin-sidebar="true"
       className="bg-sidebar text-sidebar-foreground border-r border-sidebar-border"
       {...props}
     >
       {/* ── Header with Brand Logo ── */}
-      <SidebarHeader className="h-16 justify-center border-b border-sidebar-border/70 px-3">
+      <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-3">
         <Link
           href="/admin/dashboard"
           aria-label="Ad2Ship Admin Dashboard"
@@ -83,7 +84,7 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
       </SidebarContent>
 
       {/* ── Footer with User Profile & Dropdown ── */}
-      <SidebarFooter className="border-t border-sidebar-border/70 px-2.5 py-3">
+      <SidebarFooter className="border-t border-sidebar-border px-2.5 py-2.5">
         <NavUser user={user} />
       </SidebarFooter>
 

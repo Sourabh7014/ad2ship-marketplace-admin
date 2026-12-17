@@ -430,7 +430,7 @@ export function CategoriesView() {
                             variant="ghost"
                             onClick={() => setDialog({ kind: "delete-mapping", mapping: m })}
                             aria-label={`Remove ${m.sizeGroup.name}`}
-                            className="h-8 w-8 p-0 text-rose-600 hover:text-rose-700"
+                            className="h-8 w-8 p-0 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </Button>
@@ -551,7 +551,6 @@ function AttributesTable({
     return <p className="px-5 text-xs text-muted-foreground">No attributes defined on this category.</p>;
   }
   return (
-    <div className="overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow>
@@ -567,12 +566,12 @@ function AttributesTable({
             .sort((a, b) => a.sortOrder - b.sortOrder)
             .map((a) => (
               <TableRow key={a.id}>
-                <TableCell className="pl-5">
-                  <div className="font-medium">{a.label}</div>
-                  <div className="font-mono text-[11px] text-muted-foreground">{a.code}</div>
+                <TableCell className="pl-5 whitespace-normal">
+                  <div className="font-medium text-foreground">{a.label}</div>
+                  <div className="font-mono text-xs text-muted-foreground">{a.code}</div>
                 </TableCell>
                 <TableCell className="text-xs">{a.inputTypeLabel}</TableCell>
-                <TableCell className="text-xs text-muted-foreground max-w-[260px] whitespace-normal">
+                <TableCell className="text-xs text-muted-foreground max-w-[260px] whitespace-normal wrap-anywhere">
                   {a.allowedValues.length ? a.allowedValues.join(", ") : "—"}
                 </TableCell>
                 <TableCell className="text-xs space-x-1">
@@ -598,7 +597,7 @@ function AttributesTable({
                       variant="ghost"
                       onClick={() => onDelete(a)}
                       aria-label={`Delete ${a.label}`}
-                      className="h-8 w-8 p-0 text-rose-600 hover:text-rose-700"
+                      className="h-8 w-8 p-0 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
@@ -608,6 +607,5 @@ function AttributesTable({
             ))}
         </TableBody>
       </Table>
-    </div>
   );
 }

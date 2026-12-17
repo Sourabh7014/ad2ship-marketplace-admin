@@ -41,7 +41,7 @@ export function SellerAccountActions({
           type="button"
           variant="outline"
           onClick={() => setDialog("restrict")}
-          className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 rounded-lg gap-1.5"
+          className="h-9 border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] rounded-lg gap-1.5 text-[13px]"
         >
           {accountStatus === "ACTIVE" ? (
             <PauseCircle className="h-4 w-4" aria-hidden="true" />
@@ -55,7 +55,7 @@ export function SellerAccountActions({
         <Button
           type="button"
           onClick={() => setDialog("reactivate")}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg gap-1.5"
+          className="h-9 bg-[#146C36] hover:bg-[#10572B] text-white rounded-lg gap-1.5 text-[13px]"
         >
           <PlayCircle className="h-4 w-4" aria-hidden="true" />
           Reactivate

@@ -97,15 +97,15 @@ function VerifyDocumentForm({
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="doc-reason" className="text-xs font-semibold">
+          <Label htmlFor="doc-reason" className="text-[13px] font-medium text-foreground">
             {isReject ? "Rejection Reason" : "Verification Note"}{" "}
             {isReject ? (
-              <span className="text-rose-500">*</span>
+              <span className="text-[var(--admin-danger-fg)]">*</span>
             ) : (
-              <span className="text-zinc-400 font-normal">(Optional)</span>
+              <span className="text-muted-foreground font-normal">(Optional)</span>
             )}
           </Label>
-          <span className="text-[11px] text-zinc-400">{reason.length}/500</span>
+          <span className="text-xs text-muted-foreground tabular-nums">{reason.length}/500</span>
         </div>
         <Textarea
           id="doc-reason"
@@ -124,18 +124,18 @@ function VerifyDocumentForm({
           aria-invalid={Boolean(fieldErrors.reason)}
         />
         {fieldErrors.reason && (
-          <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
             {fieldErrors.reason}
           </p>
         )}
         {isReject && (
-          <p className="text-[11px] text-zinc-500">
+          <p className="text-xs text-muted-foreground">
             The seller will see this rejection reason when re-uploading.
           </p>
         )}
       </div>
 
-      <DialogFooter className="gap-2">
+      <DialogFooter className="gap-2 pt-3 border-t border-border">
         <Button
           type="button"
           variant="outline"
@@ -149,8 +149,8 @@ function VerifyDocumentForm({
           disabled={submitting}
           className={
             isReject
-              ? "bg-rose-600 hover:bg-rose-700 text-white"
-              : "bg-emerald-600 hover:bg-emerald-700 text-white"
+              ? "bg-[#B91C1C] hover:bg-[#991B1B] text-white"
+              : "bg-[#146C36] hover:bg-[#10572B] text-white"
           }
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -280,18 +280,18 @@ function VerifyBankForm({
       {apiError && <ErrorBanner error={apiError} />}
 
       {!isReject && (
-        <div className="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/70 dark:bg-blue-950/25 px-3.5 py-2.5 text-xs text-blue-800 dark:text-blue-300">
+        <div className="rounded-xl border border-[var(--admin-info-border)] bg-[var(--admin-info-bg)] px-3.5 py-2.5 text-xs text-[var(--admin-info-fg)]">
           Verifying makes this the seller&apos;s primary payout account. If it replaces an earlier primary account, a safety cooling-off period (default 48 hours) applies before payouts move.
         </div>
       )}
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="bank-name-at-bank" className="text-xs font-semibold">
+          <Label htmlFor="bank-name-at-bank" className="text-[13px] font-medium text-foreground">
             Account Holder Name at Bank{" "}
-            <span className="text-zinc-400 font-normal">(Optional)</span>
+            <span className="text-muted-foreground font-normal">(Optional)</span>
           </Label>
-          <span className="text-[11px] text-zinc-400">
+          <span className="text-xs text-muted-foreground tabular-nums">
             {nameAtBank.length}/200
           </span>
         </div>
@@ -307,7 +307,7 @@ function VerifyBankForm({
           aria-invalid={Boolean(fieldErrors.nameAtBank)}
         />
         {fieldErrors.nameAtBank && (
-          <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
             {fieldErrors.nameAtBank}
           </p>
         )}
@@ -315,15 +315,15 @@ function VerifyBankForm({
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="bank-reason" className="text-xs font-semibold">
+          <Label htmlFor="bank-reason" className="text-[13px] font-medium text-foreground">
             {isReject ? "Rejection Reason" : "Verification Note"}{" "}
             {isReject ? (
-              <span className="text-rose-500">*</span>
+              <span className="text-[var(--admin-danger-fg)]">*</span>
             ) : (
-              <span className="text-zinc-400 font-normal">(Optional)</span>
+              <span className="text-muted-foreground font-normal">(Optional)</span>
             )}
           </Label>
-          <span className="text-[11px] text-zinc-400">{reason.length}/500</span>
+          <span className="text-xs text-muted-foreground tabular-nums">{reason.length}/500</span>
         </div>
         <Textarea
           id="bank-reason"
@@ -342,13 +342,13 @@ function VerifyBankForm({
           aria-invalid={Boolean(fieldErrors.reason)}
         />
         {fieldErrors.reason && (
-          <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
             {fieldErrors.reason}
           </p>
         )}
       </div>
 
-      <DialogFooter className="gap-2">
+      <DialogFooter className="gap-2 pt-3 border-t border-border">
         <Button
           type="button"
           variant="outline"
@@ -362,8 +362,8 @@ function VerifyBankForm({
           disabled={submitting}
           className={
             isReject
-              ? "bg-rose-600 hover:bg-rose-700 text-white"
-              : "bg-emerald-600 hover:bg-emerald-700 text-white"
+              ? "bg-[#B91C1C] hover:bg-[#991B1B] text-white"
+              : "bg-[#146C36] hover:bg-[#10572B] text-white"
           }
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -498,11 +498,11 @@ function VerifyGstForm({
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="gst-legal-name" className="text-xs font-semibold">
+          <Label htmlFor="gst-legal-name" className="text-[13px] font-medium text-foreground">
             Legal Name as per GST Portal{" "}
-            <span className="text-zinc-400 font-normal">(Optional)</span>
+            <span className="text-muted-foreground font-normal">(Optional)</span>
           </Label>
-          <span className="text-[11px] text-zinc-400">
+          <span className="text-xs text-muted-foreground tabular-nums">
             {legalNameAsPerGst.length}/200
           </span>
         </div>
@@ -517,11 +517,11 @@ function VerifyGstForm({
           placeholder="Legal name verified on GST portal"
           aria-invalid={Boolean(fieldErrors.legalNameAsPerGst)}
         />
-        <p className="text-[11px] text-zinc-500">
+        <p className="text-xs text-muted-foreground">
           When sent, this replaces the saved legal name on this GST record.
         </p>
         {fieldErrors.legalNameAsPerGst && (
-          <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
             {fieldErrors.legalNameAsPerGst}
           </p>
         )}
@@ -529,15 +529,15 @@ function VerifyGstForm({
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="gst-reason" className="text-xs font-semibold">
+          <Label htmlFor="gst-reason" className="text-[13px] font-medium text-foreground">
             {isReject ? "Rejection Reason" : "Verification Note"}{" "}
             {isReject ? (
-              <span className="text-rose-500">*</span>
+              <span className="text-[var(--admin-danger-fg)]">*</span>
             ) : (
-              <span className="text-zinc-400 font-normal">(Optional)</span>
+              <span className="text-muted-foreground font-normal">(Optional)</span>
             )}
           </Label>
-          <span className="text-[11px] text-zinc-400">{reason.length}/500</span>
+          <span className="text-xs text-muted-foreground tabular-nums">{reason.length}/500</span>
         </div>
         <Textarea
           id="gst-reason"
@@ -556,13 +556,13 @@ function VerifyGstForm({
           aria-invalid={Boolean(fieldErrors.reason)}
         />
         {fieldErrors.reason && (
-          <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
             {fieldErrors.reason}
           </p>
         )}
       </div>
 
-      <DialogFooter className="gap-2">
+      <DialogFooter className="gap-2 pt-3 border-t border-border">
         <Button
           type="button"
           variant="outline"
@@ -576,8 +576,8 @@ function VerifyGstForm({
           disabled={submitting}
           className={
             isReject
-              ? "bg-rose-600 hover:bg-rose-700 text-white"
-              : "bg-emerald-600 hover:bg-emerald-700 text-white"
+              ? "bg-[#B91C1C] hover:bg-[#991B1B] text-white"
+              : "bg-[#146C36] hover:bg-[#10572B] text-white"
           }
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -698,15 +698,15 @@ function DecideCategoryForm({
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="cat-reason" className="text-xs font-semibold">
+          <Label htmlFor="cat-reason" className="text-[13px] font-medium text-foreground">
             {isReject ? "Rejection Reason" : "Approval Note"}{" "}
             {isReject ? (
-              <span className="text-rose-500">*</span>
+              <span className="text-[var(--admin-danger-fg)]">*</span>
             ) : (
-              <span className="text-zinc-400 font-normal">(Optional)</span>
+              <span className="text-muted-foreground font-normal">(Optional)</span>
             )}
           </Label>
-          <span className="text-[11px] text-zinc-400">{reason.length}/500</span>
+          <span className="text-xs text-muted-foreground tabular-nums">{reason.length}/500</span>
         </div>
         <Textarea
           id="cat-reason"
@@ -725,13 +725,13 @@ function DecideCategoryForm({
           aria-invalid={Boolean(fieldErrors.reason)}
         />
         {fieldErrors.reason && (
-          <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
             {fieldErrors.reason}
           </p>
         )}
       </div>
 
-      <DialogFooter className="gap-2">
+      <DialogFooter className="gap-2 pt-3 border-t border-border">
         <Button
           type="button"
           variant="outline"
@@ -745,8 +745,8 @@ function DecideCategoryForm({
           disabled={submitting}
           className={
             isReject
-              ? "bg-rose-600 hover:bg-rose-700 text-white"
-              : "bg-emerald-600 hover:bg-emerald-700 text-white"
+              ? "bg-[#B91C1C] hover:bg-[#991B1B] text-white"
+              : "bg-[#146C36] hover:bg-[#10572B] text-white"
           }
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}

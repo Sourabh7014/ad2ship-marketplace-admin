@@ -244,7 +244,6 @@ export function BannersView() {
             description="No banners match the current filters."
           />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -263,7 +262,7 @@ export function BannersView() {
                     className="cursor-pointer"
                     onClick={() => setSelectedId(b.id)}
                   >
-                    <TableCell className="max-w-[320px]">
+                    <TableCell className="max-w-[320px] whitespace-normal">
                       <div className="flex items-center gap-3">
                         <HomepageMediaThumb
                           srcPath={b.image?.fileUrl || homepagesAdminService.getMediaFilePath(b.image.id)}
@@ -271,7 +270,7 @@ export function BannersView() {
                           className="h-11 w-20 rounded-md object-cover shrink-0 border border-border bg-muted"
                         />
                         <div className="min-w-0">
-                          <p className="font-semibold text-sm text-foreground truncate">
+                          <p className="font-semibold text-sm text-foreground line-clamp-2 wrap-anywhere">
                             {b.name}
                           </p>
                           <p className="text-xs text-muted-foreground truncate">
@@ -295,7 +294,7 @@ export function BannersView() {
                         <span className="text-xs text-muted-foreground">Not live</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap tabular-nums">
                       {b.startsAt || b.endsAt
                         ? `${formatIstDateTime(b.startsAt, false)} – ${formatIstDateTime(b.endsAt, false)}`
                         : "Always"}
@@ -340,7 +339,7 @@ export function BannersView() {
                               variant="ghost"
                               aria-label={`Delete ${b.name}`}
                               onClick={() => setDeleteBanner(b)}
-                              className="h-8 px-2 text-xs text-rose-600 hover:text-rose-700"
+                              className="h-8 px-2 text-xs text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </Button>
@@ -352,7 +351,6 @@ export function BannersView() {
                 ))}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 
@@ -586,7 +584,7 @@ function BannerDetailContent({
             size="sm"
             variant="outline"
             onClick={onDelete}
-            className="gap-1.5 rounded-lg text-rose-600 hover:text-rose-700 ml-auto"
+            className="gap-1.5 rounded-lg border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] sm:ml-auto"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Delete

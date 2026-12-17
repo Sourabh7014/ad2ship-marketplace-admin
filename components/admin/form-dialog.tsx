@@ -33,9 +33,9 @@ export type FormDialogTone = "default" | "approve" | "danger" | "warning";
 
 const TONE_CLASSES: Record<FormDialogTone, string> = {
   default: "",
-  approve: "bg-emerald-600 hover:bg-emerald-700 text-white",
-  danger: "bg-rose-600 hover:bg-rose-700 text-white",
-  warning: "bg-amber-600 hover:bg-amber-700 text-white",
+  approve: "bg-[#146C36] hover:bg-[#10572B] text-white",
+  danger: "bg-[#B91C1C] hover:bg-[#991B1B] text-white",
+  warning: "bg-[#8A5300] hover:bg-[#6E4200] text-white",
 };
 
 const SIZE_CLASSES = {
@@ -129,14 +129,14 @@ export function FormDialog({
             {apiError && <ErrorBanner error={apiError} />}
 
             {notice && (
-              <div className="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/70 dark:bg-blue-950/25 px-3.5 py-2.5 text-xs text-blue-800 dark:text-blue-300 leading-relaxed">
+              <div className="rounded-xl border border-[var(--admin-info-border,#B8D9EE)] bg-[var(--admin-info-bg,#F0F7FC)] px-3.5 py-2.5 text-xs text-[var(--admin-info-fg,#0369A1)] leading-relaxed">
                 {notice}
               </div>
             )}
 
             {children}
 
-            <DialogFooter className="gap-2 pt-1">
+            <DialogFooter className="gap-2 pt-3 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
@@ -186,17 +186,17 @@ export function FormField({
 
   return (
     <div className={cn("space-y-1.5 min-w-0", className)}>
-      <Label htmlFor={name} className="text-xs font-semibold">
+      <Label htmlFor={name} className="text-[13px] font-medium text-foreground">
         {label}
         {required ? (
-          <span className="text-rose-500"> *</span>
+          <span className="text-[var(--admin-danger-fg,#B91C1C)]"> *</span>
         ) : null}
       </Label>
       {children}
       {error ? (
-        <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>
+        <p className="text-xs font-medium text-[var(--admin-danger-fg,#B91C1C)]">{error}</p>
       ) : hint ? (
-        <p className="text-[11px] text-muted-foreground leading-relaxed">{hint}</p>
+        <p className="text-xs text-muted-foreground leading-relaxed">{hint}</p>
       ) : null}
     </div>
   );
@@ -224,16 +224,16 @@ export function SwitchField({
   const id = React.useId();
 
   return (
-    <div className="flex items-start justify-between gap-3 rounded-lg border border-border/80 px-3 py-2.5">
+    <div className="flex items-start justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5">
       <div className="space-y-0.5 min-w-0">
-        <Label htmlFor={id} className="text-xs font-semibold">
+        <Label htmlFor={id} className="text-[13px] font-medium text-foreground">
           {label}
         </Label>
         {description && (
-          <p className="text-[11px] text-muted-foreground leading-relaxed">{description}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
         )}
         {error && (
-          <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>
+          <p className="text-xs font-medium text-[var(--admin-danger-fg,#B91C1C)]">{error}</p>
         )}
       </div>
       <Switch

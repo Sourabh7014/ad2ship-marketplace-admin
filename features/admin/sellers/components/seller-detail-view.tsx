@@ -447,7 +447,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                     type="button"
                     variant="outline"
                     onClick={() => setRejectOpen(true)}
-                    className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 rounded-lg gap-1.5"
+                    className="border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] rounded-lg gap-1.5"
                   >
                     <XCircle className="h-4 w-4" aria-hidden="true" />
                     Reject
@@ -463,7 +463,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                           ? `Resolve ${approvalBlockers.length} blocker(s) before approving`
                           : "Approve seller"
                     }
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg gap-1.5"
+                    className="bg-[#146C36] hover:bg-[#10572B] text-white rounded-lg gap-1.5"
                   >
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     Approve Seller
@@ -479,18 +479,18 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
             <div className="grid gap-3 md:grid-cols-2">
               {(approvalBlockers.length > 0 ||
                 (canApprove && status === "SUBMITTED")) && (
-                <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 p-3.5 space-y-1.5 min-w-0">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                <div className="rounded-xl border border-[var(--admin-warning-border)] bg-[var(--admin-warning-bg)] p-3.5 space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--admin-warning-fg)]">
                     <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     Approval Blockers ({approvalBlockers.length})
                   </div>
                   {status === "SUBMITTED" && (
-                    <p className="text-xs text-amber-700 dark:text-amber-400">
+                    <p className="text-xs text-[var(--admin-warning-fg)]">
                       Click <strong>Start Review</strong> before final approval.
                     </p>
                   )}
                   {approvalBlockers.length > 0 && (
-                    <ul className="list-disc list-inside text-xs text-amber-800 dark:text-amber-300 space-y-0.5 wrap-anywhere">
+                    <ul className="list-disc list-inside text-xs text-[var(--admin-warning-fg)] space-y-0.5 wrap-anywhere">
                       {approvalBlockers.map((b, i) => (
                         <li key={i}>{b}</li>
                       ))}
@@ -500,12 +500,12 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
               )}
 
               {missingDocuments.length > 0 && (
-                <div className="rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/70 dark:bg-rose-950/20 p-3.5 space-y-1.5 min-w-0">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-rose-800 dark:text-rose-300">
+                <div className="rounded-xl border border-[var(--admin-danger-border)] bg-[var(--admin-danger-bg)] p-3.5 space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--admin-danger-fg)]">
                     <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
                     Missing / Rejected Required Documents ({missingDocuments.length})
                   </div>
-                  <ul className="space-y-1 text-xs text-rose-700 dark:text-rose-300 wrap-anywhere">
+                  <ul className="space-y-1 text-xs text-[var(--admin-danger-fg)] wrap-anywhere">
                     {missingDocuments.map((md, i) => (
                       <li key={`${md.documentType}-${i}`}>
                         <span className="font-semibold">{md.label}:</span>{" "}
@@ -522,7 +522,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
       </Card>
 
       <Tabs defaultValue="documents" className="space-y-4">
-        <TabsList className="flex w-full justify-start gap-1 overflow-x-auto scrollbar-none h-auto bg-muted/70 border border-border/60 p-1.5 rounded-xl">
+        <TabsList className="flex w-full justify-start gap-1 overflow-x-auto scrollbar-none h-auto bg-card border border-border p-1.5 rounded-xl shadow-[var(--admin-card-shadow)]">
           <TabsTrigger value="overview" className="shrink-0 rounded-lg text-xs font-semibold gap-1.5">
             <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
             Overview
@@ -693,18 +693,18 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
 
         <TabsContent value="documents" className="space-y-5">
           {!isDocAndGstOpen && canReview && (
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-4 py-2.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <div className="rounded-xl border border-border bg-[var(--admin-surface-subtle)] px-4 py-2.5 text-xs text-muted-foreground">
               Document verification is open only while the seller is <strong>SUBMITTED</strong> or <strong>UNDER_REVIEW</strong>.
             </div>
           )}
 
           <div className="space-y-3">
-            <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+            <h2 className="text-sm font-semibold text-foreground">
               Current Documents ({documents.current.length})
             </h2>
             {documents.current.length === 0 ? (
               <Card>
-                <CardContent className="py-8 text-center text-sm text-zinc-500">
+                <CardContent className="py-8 text-center text-sm text-muted-foreground">
                   No documents uploaded yet.
                 </CardContent>
               </Card>
@@ -718,14 +718,14 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                         <div className="flex items-start justify-between gap-3">
                           <div className="space-y-0.5 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h3 className="text-sm font-bold">
+                              <h3 className="text-sm font-semibold text-foreground">
                                 {doc.documentTypeLabel}
                               </h3>
-                              <span className="text-[11px] font-mono text-zinc-400">
+                              <span className="text-xs font-mono text-muted-foreground">
                                 v{doc.version}
                               </span>
                             </div>
-                            <p className="text-xs text-zinc-500 font-mono">
+                            <p className="text-xs text-muted-foreground font-mono break-all">
                               {doc.documentNumber || doc.documentType}
                             </p>
                           </div>
@@ -735,7 +735,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                           />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 text-xs text-zinc-500">
+                        <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                           <span>MIME: {doc.fileMime || "—"}</span>
                           <span>Size: {formatFileSize(doc.fileSizeBytes)}</span>
                           <span>Uploaded: {formatDate(doc.createdAt)}</span>
@@ -745,7 +745,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                         </div>
 
                         {doc.rejectionReason && (
-                          <div className="rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+                          <div className="rounded-lg bg-[var(--admin-danger-bg)] border border-[var(--admin-danger-border)] px-3 py-2 text-xs text-[var(--admin-danger-fg)]">
                             <strong>Rejection Reason:</strong> {doc.rejectionReason}
                           </div>
                         )}
@@ -756,7 +756,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                             size="sm"
                             variant="outline"
                             onClick={() => setPreviewDoc(doc)}
-                            className="rounded-xl gap-1.5 text-xs"
+                            className="rounded-lg gap-1.5 text-xs"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             View File
@@ -771,7 +771,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                                 onClick={() =>
                                   setDocModal({ doc, mode: "VERIFIED" })
                                 }
-                                className="rounded-xl gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                                className="rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                               >
                                 <CheckCircle2 className="h-3.5 w-3.5" />
                                 Verify
@@ -784,7 +784,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                                 onClick={() =>
                                   setDocModal({ doc, mode: "REJECTED" })
                                 }
-                                className="rounded-xl gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300"
+                                className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                               >
                                 <XCircle className="h-3.5 w-3.5" />
                                 Reject
@@ -802,18 +802,18 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
 
           {documents.history.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold text-zinc-600 dark:text-zinc-400">
+              <h2 className="text-sm font-semibold text-foreground">
                 Previous Document Versions ({documents.history.length} · Read-Only)
               </h2>
               <div className="grid gap-3 md:grid-cols-2">
                 {documents.history.map((doc) => (
-                  <Card key={doc.id} className="py-3 opacity-85">
+                  <Card key={doc.id} className="py-3 opacity-90">
                     <CardContent className="flex items-center justify-between gap-3">
                       <div className="min-w-0 space-y-0.5">
-                        <p className="text-xs font-bold">
+                        <p className="text-xs font-semibold text-foreground">
                           {doc.documentTypeLabel} · v{doc.version} (Superseded)
                         </p>
-                        <p className="text-[11px] text-zinc-500">
+                        <p className="text-xs text-muted-foreground">
                           {formatDateTime(doc.createdAt)} · {doc.verificationStatusLabel}
                         </p>
                       </div>
@@ -822,7 +822,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                         size="sm"
                         variant="outline"
                         onClick={() => setPreviewDoc(doc)}
-                        className="rounded-xl gap-1 text-xs shrink-0"
+                        className="rounded-lg gap-1 text-xs shrink-0"
                       >
                         <Eye className="h-3.5 w-3.5" /> View
                       </Button>
@@ -836,14 +836,14 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
 
         <TabsContent value="gst" className="space-y-4">
           {!isDocAndGstOpen && canReview && (
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-4 py-2.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <div className="rounded-xl border border-border bg-[var(--admin-surface-subtle)] px-4 py-2.5 text-xs text-muted-foreground">
               GST checks are open only while the seller is <strong>SUBMITTED</strong> or <strong>UNDER_REVIEW</strong>.
             </div>
           )}
 
           {gstRegistrations.length === 0 ? (
             <Card>
-              <CardContent className="py-8 text-center text-sm text-zinc-500">
+              <CardContent className="py-8 text-center text-sm text-muted-foreground">
                 No GST registrations submitted.
               </CardContent>
             </Card>
@@ -853,9 +853,9 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                 <Card key={gst.id} className="py-4">
                   <CardContent className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="text-sm font-bold">{gst.typeLabel}</h3>
-                        <p className="text-xs font-mono text-zinc-600 dark:text-zinc-400 mt-0.5">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-semibold text-foreground">{gst.typeLabel}</h3>
+                        <p className="text-xs font-mono text-muted-foreground mt-0.5 break-all">
                           {gst.gstin
                             ? `GSTIN: ${gst.gstin}`
                             : gst.enrolmentId
@@ -869,45 +869,45 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div>
-                        <span className="text-zinc-400 block">State</span>
-                        <span className="font-medium">
+                    <div className="grid grid-cols-2 gap-2.5 text-xs">
+                      <div className="min-w-0">
+                        <span className="text-muted-foreground block">State</span>
+                        <span className="font-medium text-foreground">
                           {gst.stateName || gst.stateCode} ({gst.stateCode})
                         </span>
                       </div>
-                      <div>
-                        <span className="text-zinc-400 block">Verified At</span>
-                        <span className="font-medium">
+                      <div className="min-w-0">
+                        <span className="text-muted-foreground block">Verified At</span>
+                        <span className="font-medium text-foreground">
                           {formatDateTime(gst.verifiedAt)}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-zinc-400 block">Legal Name (GST)</span>
-                        <span className="font-medium">
+                      <div className="min-w-0">
+                        <span className="text-muted-foreground block">Legal Name (GST)</span>
+                        <span className="font-medium text-foreground break-words">
                           {gst.legalNameAsPerGst || "—"}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-zinc-400 block">Trade Name</span>
-                        <span className="font-medium">{gst.tradeName || "—"}</span>
+                      <div className="min-w-0">
+                        <span className="text-muted-foreground block">Trade Name</span>
+                        <span className="font-medium text-foreground break-words">{gst.tradeName || "—"}</span>
                       </div>
                     </div>
 
                     {gst.rejectionReason && (
-                      <div className="rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+                      <div className="rounded-lg bg-[var(--admin-danger-bg)] border border-[var(--admin-danger-border)] px-3 py-2 text-xs text-[var(--admin-danger-fg)]">
                         <strong>Rejection Reason:</strong> {gst.rejectionReason}
                       </div>
                     )}
 
                     {canReview && (
-                      <div className="flex items-center gap-2 pt-1">
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
                         <Button
                           type="button"
                           size="sm"
                           disabled={!isDocAndGstOpen}
                           onClick={() => setGstModal({ gst, mode: "VERIFIED" })}
-                          className="rounded-xl gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                          className="rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Verify GST
@@ -918,7 +918,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                           variant="outline"
                           disabled={!isDocAndGstOpen}
                           onClick={() => setGstModal({ gst, mode: "REJECTED" })}
-                          className="rounded-xl gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300"
+                          className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                         >
                           <XCircle className="h-3.5 w-3.5" />
                           Reject
@@ -935,7 +935,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
         <TabsContent value="bank" className="space-y-4">
           {bankAccounts.length === 0 ? (
             <Card>
-              <CardContent className="py-8 text-center text-sm text-zinc-500">
+              <CardContent className="py-8 text-center text-sm text-muted-foreground">
                 No bank accounts added.
               </CardContent>
             </Card>
@@ -951,21 +951,21 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                   <Card key={bank.id} className="py-4">
                     <CardContent className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
+                        <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-sm font-bold">{bank.bankName}</h3>
+                            <h3 className="text-sm font-semibold text-foreground">{bank.bankName}</h3>
                             {bank.isPrimary && (
-                              <span className="rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 px-2 py-0.5 text-[10px] font-bold">
+                              <span className="rounded-full bg-[var(--admin-info-bg)] text-[var(--admin-info-fg)] border border-[var(--admin-info-border)] px-2 py-0.5 text-[11px] font-semibold">
                                 Primary
                               </span>
                             )}
                             {isReplaced && (
-                              <span className="rounded-full bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700 px-2 py-0.5 text-[10px] font-bold">
+                              <span className="rounded-full bg-[var(--admin-neutral-bg)] text-[var(--admin-neutral-fg)] border border-[var(--admin-neutral-border)] px-2 py-0.5 text-[11px] font-semibold">
                                 Replaced
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-zinc-500 mt-0.5">
+                          <p className="text-xs text-muted-foreground mt-0.5">
                             {bank.beneficiaryName} · {bank.accountTypeLabel}
                           </p>
                         </div>
@@ -976,9 +976,9 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                       </div>
 
                       {bank.sameAccountUsedBySellerIds.length > 0 && (
-                        <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-900 dark:text-amber-200 space-y-1">
-                          <p className="font-bold flex items-center gap-1.5">
-                            <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                        <div className="rounded-xl border border-[var(--admin-warning-border)] bg-[var(--admin-warning-bg)] p-3 text-xs text-[var(--admin-warning-fg)] space-y-1">
+                          <p className="font-semibold flex items-center gap-1.5">
+                            <AlertTriangle className="h-3.5 w-3.5 text-[var(--admin-warning-fg)] shrink-0" />
                             Duplicate Bank Account Detected
                           </p>
                           <p>
@@ -998,31 +998,31 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                         </div>
                       )}
 
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div>
-                          <span className="text-zinc-400 block">Account Number</span>
-                          <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                      <div className="grid grid-cols-2 gap-2.5 text-xs">
+                        <div className="min-w-0">
+                          <span className="text-muted-foreground block">Account Number</span>
+                          <span className="font-mono font-semibold text-foreground break-all">
                             {revealed ? revealed.accountNumber : bank.accountNumberMasked}
                           </span>
                         </div>
-                        <div>
-                          <span className="text-zinc-400 block">IFSC Code</span>
-                          <span className="font-mono font-semibold">
+                        <div className="min-w-0">
+                          <span className="text-muted-foreground block">IFSC Code</span>
+                          <span className="font-mono font-semibold text-foreground">
                             {revealed ? revealed.ifscCode : bank.ifscCode}
                           </span>
                         </div>
-                        <div>
-                          <span className="text-zinc-400 block">Name at Bank</span>
-                          <span className="font-medium">
+                        <div className="min-w-0">
+                          <span className="text-muted-foreground block">Name at Bank</span>
+                          <span className="font-medium text-foreground break-words">
                             {bank.nameAtBank || "—"}
                             {bank.nameMatchScore !== null
                               ? ` (Match: ${bank.nameMatchScore}%)`
                               : ""}
                           </span>
                         </div>
-                        <div>
-                          <span className="text-zinc-400 block">Payouts Enabled From</span>
-                          <span className="font-medium">
+                        <div className="min-w-0">
+                          <span className="text-muted-foreground block">Payouts Enabled From</span>
+                          <span className="font-medium text-foreground">
                             {bank.payoutsEnabledFrom
                               ? formatDateTime(bank.payoutsEnabledFrom)
                               : "Immediate / N/A"}
@@ -1031,13 +1031,13 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                       </div>
 
                       {revealed && (
-                        <div className="rounded-lg border border-blue-200 dark:border-blue-900/50 bg-blue-50/70 dark:bg-blue-950/25 px-3 py-2 text-[11px] text-blue-800 dark:text-blue-300">
+                        <div className="rounded-lg border border-[var(--admin-info-border)] bg-[var(--admin-info-bg)] px-3 py-2 text-xs text-[var(--admin-info-fg)]">
                           Full account revealed for <strong>{revealed.beneficiaryName}</strong>. This access has been recorded in the audit history.
                         </div>
                       )}
 
                       {bank.rejectionReason && (
-                        <div className="rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+                        <div className="rounded-lg bg-[var(--admin-danger-bg)] border border-[var(--admin-danger-border)] px-3 py-2 text-xs text-[var(--admin-danger-fg)]">
                           <strong>Rejection Reason:</strong> {bank.rejectionReason}
                         </div>
                       )}
@@ -1050,7 +1050,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                             variant="outline"
                             disabled={revealingBankId === bank.id}
                             onClick={() => handleRevealBank(bank.id)}
-                            className="rounded-xl gap-1.5 text-xs"
+                            className="rounded-lg gap-1.5 text-xs"
                           >
                             {revealingBankId === bank.id ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1069,7 +1069,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                             onClick={() =>
                               setBankModal({ bank, mode: "VERIFIED" })
                             }
-                            className="rounded-xl gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                            className="rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Verify
@@ -1082,7 +1082,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                             onClick={() =>
                               setBankModal({ bank, mode: "REJECTED" })
                             }
-                            className="rounded-xl gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300"
+                            className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                           >
                             <XCircle className="h-3.5 w-3.5" />
                             Reject
@@ -1100,7 +1100,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
         <TabsContent value="categories" className="space-y-4">
           {categories.length === 0 ? (
             <Card>
-              <CardContent className="py-8 text-center text-sm text-zinc-500">
+              <CardContent className="py-8 text-center text-sm text-muted-foreground">
                 No seller categories requested.
               </CardContent>
             </Card>
@@ -1110,9 +1110,9 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                 <Card key={cat.id} className="py-4">
                   <CardContent className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="text-sm font-bold">{cat.name}</h3>
-                        <p className="text-[11px] text-zinc-500">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-semibold text-foreground break-words">{cat.name}</h3>
+                        <p className="text-xs text-muted-foreground break-all">
                           {cat.level} · {cat.slug}
                         </p>
                       </div>
@@ -1123,20 +1123,20 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                     </div>
 
                     {cat.decisionReason && (
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                      <p className="text-xs text-muted-foreground break-words">
                         <strong>Reason:</strong> {cat.decisionReason}
                       </p>
                     )}
 
                     {canReview && (
-                      <div className="flex items-center gap-2 pt-1">
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
                         <Button
                           type="button"
                           size="sm"
                           onClick={() =>
                             setCategoryModal({ category: cat, mode: "APPROVED" })
                           }
-                          className="rounded-xl gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                          className="rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Approve
@@ -1148,7 +1148,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                           onClick={() =>
                             setCategoryModal({ category: cat, mode: "REJECTED" })
                           }
-                          className="rounded-xl gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300"
+                          className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                         >
                           <XCircle className="h-3.5 w-3.5" />
                           Reject
@@ -1165,7 +1165,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
         <TabsContent value="warehouses" className="space-y-4">
           {warehouses.length === 0 ? (
             <Card>
-              <CardContent className="py-8 text-center text-sm text-zinc-500">
+              <CardContent className="py-8 text-center text-sm text-muted-foreground">
                 No warehouses configured by this seller.
               </CardContent>
             </Card>
@@ -1175,20 +1175,20 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                 <Card key={wh.id} className="py-4">
                   <CardContent className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-sm font-bold">{wh.warehouseName}</h3>
+                          <h3 className="text-sm font-semibold text-foreground">{wh.warehouseName}</h3>
                           {wh.isDefault && (
-                            <span className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-[10px] font-bold">
+                            <span className="rounded-full bg-[var(--admin-neutral-bg)] text-[var(--admin-neutral-fg)] border border-[var(--admin-neutral-border)] px-2 py-0.5 text-[11px] font-semibold">
                               Default
                             </span>
                           )}
                         </div>
-                        <p className="text-xs font-mono text-zinc-500">
+                        <p className="text-xs font-mono text-muted-foreground">
                           {wh.code} · {wh.typeLabel}
                         </p>
                       </div>
-                      <div className="flex flex-col items-end gap-1">
+                      <div className="flex flex-col items-end gap-1 shrink-0">
                         <StatusBadge
                           label={wh.statusLabel}
                           tone={getWarehouseStatusTone(wh.status)}
@@ -1200,17 +1200,17 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                       </div>
                     </div>
 
-                    <div className="text-xs text-zinc-600 dark:text-zinc-400 space-y-1">
+                    <div className="text-xs text-muted-foreground space-y-1">
                       <p className="flex items-start gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-zinc-400" />
-                        <span>
+                        <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-muted-foreground" />
+                        <span className="break-words">
                           {wh.addressLine1}
                           {wh.addressLine2 ? `, ${wh.addressLine2}` : ""}, {wh.city},{" "}
                           {wh.state} - {wh.pincode}
                         </span>
                       </p>
                       <p>
-                        Contact: <strong>{wh.contactPerson}</strong> ({wh.contactPhone})
+                        Contact: <strong className="text-foreground">{wh.contactPerson}</strong> ({wh.contactPhone})
                       </p>
                       <p>
                         Hours: {wh.openTime} – {wh.closeTime} · Off days:{" "}
@@ -1233,14 +1233,14 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                             type="button"
                             size="sm"
                             onClick={() => setApproveWarehouse(wh)}
-                            className="rounded-xl gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                            className="rounded-lg gap-1.5 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Approve
                           </Button>
                         )}
                       {canManageWarehouses && (
-                        <Button asChild size="sm" variant="outline" className="rounded-xl text-xs">
+                        <Button asChild size="sm" variant="outline" className="rounded-lg text-xs">
                           <Link href="/admin/warehouses">
                             Manage Same-Day &amp; Service Areas
                           </Link>
@@ -1282,7 +1282,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
             </CardHeader>
             <CardContent>
               {events.length === 0 ? (
-                <p className="text-sm text-zinc-500 py-4 text-center">
+                <p className="text-sm text-muted-foreground py-4 text-center">
                   No events recorded yet.
                 </p>
               ) : (
@@ -1290,33 +1290,33 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                   {events.map((ev) => (
                     <div
                       key={ev.id}
-                      className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 p-3.5 space-y-1.5"
+                      className="rounded-xl border border-border p-3.5 space-y-1.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                          <span className="text-xs font-semibold text-foreground">
                             {ev.eventLabel}
                           </span>
-                          <span className="text-[11px] font-mono text-zinc-400">
+                          <span className="text-xs font-mono text-muted-foreground">
                             {ev.eventType}
                           </span>
                           {(ev.fromStatus || ev.toStatus) && (
-                            <span className="text-[11px] bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-full font-semibold">
+                            <span className="text-xs bg-[var(--admin-neutral-bg)] text-[var(--admin-neutral-fg)] border border-[var(--admin-neutral-border)] px-2 py-0.5 rounded-full font-medium">
                               {ev.fromStatus || "—"} → {ev.toStatus || "—"}
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-zinc-400">
+                        <span className="text-xs text-muted-foreground">
                           {formatDateTime(ev.createdAt)}
                         </span>
                       </div>
                       {ev.reason && (
-                        <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                        <p className="text-xs text-muted-foreground break-words">
                           Reason: {ev.reason}
                         </p>
                       )}
                       {ev.actorId && (
-                        <p className="text-[11px] font-mono text-zinc-400">
+                        <p className="text-xs font-mono text-muted-foreground break-all">
                           Actor: {ev.actorId}
                         </p>
                       )}

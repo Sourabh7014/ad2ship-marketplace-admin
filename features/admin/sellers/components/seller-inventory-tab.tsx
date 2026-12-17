@@ -93,7 +93,7 @@ export function SellerInventoryTab({
 
       {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
 
-      <Card className="border-border/80 py-0 overflow-hidden shadow-xs">
+      <Card className="border-border py-0 overflow-hidden">
         {list.loading && !list.data ? (
           <ListSkeleton rows={5} />
         ) : list.items.length === 0 ? (
@@ -107,74 +107,72 @@ export function SellerInventoryTab({
             }
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Listing</TableHead>
-                  <TableHead>Warehouse</TableHead>
-                  <TableHead className="text-right">On hand</TableHead>
-                  <TableHead className="text-right">Reserved</TableHead>
-                  <TableHead className="text-right">Damaged</TableHead>
-                  <TableHead className="text-right">Safety</TableHead>
-                  <TableHead className="text-right">Available</TableHead>
-                  <TableHead>Updated</TableHead>
-                  <TableHead className="text-right">Movements</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {list.items.map((b) => (
-                  <TableRow key={b.id}>
-                    <TableCell className="max-w-[260px]">
-                      <div className="font-semibold text-foreground line-clamp-2 whitespace-normal">
-                        {b.listing.productTitle}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        <span className="font-mono">{b.listing.sellerSku}</span> · Size{" "}
-                        {b.listing.size}
-                      </div>
-                      <StatusBadge
-                        label={b.listing.listingStatusLabel}
-                        tone={getStatusTone(b.listing.listingStatus)}
-                        className="mt-1"
-                      />
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      <div className="font-medium text-foreground">{b.warehouse.name}</div>
-                      <div className="font-mono text-muted-foreground">{b.warehouse.code}</div>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{b.onHand}</TableCell>
-                    <TableCell className="text-right tabular-nums">{b.reserved}</TableCell>
-                    <TableCell className="text-right tabular-nums">{b.damaged}</TableCell>
-                    <TableCell className="text-right tabular-nums">{b.safetyStock}</TableCell>
-                    <TableCell
-                      className={cn(
-                        "text-right tabular-nums font-semibold",
-                        b.available <= 0 && "text-rose-600 dark:text-rose-400"
-                      )}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Listing</TableHead>
+                <TableHead>Warehouse</TableHead>
+                <TableHead className="text-right">On hand</TableHead>
+                <TableHead className="text-right">Reserved</TableHead>
+                <TableHead className="text-right">Damaged</TableHead>
+                <TableHead className="text-right">Safety</TableHead>
+                <TableHead className="text-right">Available</TableHead>
+                <TableHead>Updated</TableHead>
+                <TableHead className="text-right">Movements</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {list.items.map((b) => (
+                <TableRow key={b.id}>
+                  <TableCell className="min-w-[200px] max-w-[280px] whitespace-normal">
+                    <div className="font-semibold text-foreground break-words">
+                      {b.listing.productTitle}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      <span className="font-mono">{b.listing.sellerSku}</span> · Size{" "}
+                      {b.listing.size}
+                    </div>
+                    <StatusBadge
+                      label={b.listing.listingStatusLabel}
+                      tone={getStatusTone(b.listing.listingStatus)}
+                      className="mt-1"
+                    />
+                  </TableCell>
+                  <TableCell className="text-xs">
+                    <div className="font-medium text-foreground">{b.warehouse.name}</div>
+                    <div className="font-mono text-muted-foreground">{b.warehouse.code}</div>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{b.onHand}</TableCell>
+                  <TableCell className="text-right tabular-nums">{b.reserved}</TableCell>
+                  <TableCell className="text-right tabular-nums">{b.damaged}</TableCell>
+                  <TableCell className="text-right tabular-nums">{b.safetyStock}</TableCell>
+                  <TableCell
+                    className={cn(
+                      "text-right tabular-nums font-semibold",
+                      b.available <= 0 && "text-[var(--admin-danger-fg)]"
+                    )}
+                  >
+                    {b.available}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                    {formatDateTime(b.updatedAt)}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setMovementsFor(b)}
+                      className="h-8 rounded-lg gap-1 text-xs font-medium"
                     >
-                      {b.available}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
-                      {formatDateTime(b.updatedAt)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setMovementsFor(b)}
-                        className="rounded-lg gap-1 text-xs"
-                      >
-                        <History className="h-3.5 w-3.5" aria-hidden="true" />
-                        View
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                      <History className="h-3.5 w-3.5" aria-hidden="true" />
+                      View
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </Card>
 
@@ -215,7 +213,7 @@ function Delta({ value }: { value: number }) {
     <span
       className={cn(
         "font-semibold",
-        value > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+        value > 0 ? "text-[var(--admin-success-fg)]" : "text-[var(--admin-danger-fg)]"
       )}
     >
       {value > 0 ? `+${value}` : value}
@@ -237,7 +235,7 @@ function MovementsList({ sellerId, balanceId }: { sellerId: string; balanceId: s
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="rounded-lg border border-border overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>

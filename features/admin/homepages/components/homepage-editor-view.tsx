@@ -65,7 +65,7 @@ import type {
   HomeDraftGroupItem,
   HomeDraftItem,
   HomeDraftSection,
-  HomeDraftTab,
+  HomeTabSetting,
   HomeIssue,
   HomeOption,
   HomepagesOverviewResponse,
@@ -126,7 +126,7 @@ function HomepageEditorInner({ platform }: { platform: HomePlatform }) {
   const [loadError, setLoadError] = React.useState<AdminApiError | null>(null);
   const [overview, setOverview] = React.useState<HomepagesOverviewResponse | null>(null);
   const [draft, setDraft] = React.useState<HomeDraft | null>(null);
-  const [tabs, setTabs] = React.useState<HomeDraftTab[]>([]);
+  const [tabs, setTabs] = React.useState<HomeTabSetting[]>([]);
   const [couponOptionsById, setCouponOptionsById] = React.useState<Record<string, HomeOption>>({});
 
   // Workspace UI states
@@ -203,11 +203,7 @@ function HomepageEditorInner({ platform }: { platform: HomePlatform }) {
         setConflictBanner(null);
         setConflictLatestDraft(null);
 
-        if (tabsRes?.data?.tabs) {
-          setTabs(
-            tabsRes.data.tabs.map((t) => ({ id: t.id, key: t.key, label: t.label }))
-          );
-        }
+        setTabs(tabsRes?.data.tabs ?? []);
 
         const shouldPreserve = preserveSelOnLoadRef.current;
         preserveSelOnLoadRef.current = false;
@@ -286,18 +282,30 @@ function HomepageEditorInner({ platform }: { platform: HomePlatform }) {
   // Refresh overview status on focus
   React.useEffect(() => {
     if (!mounted || !canRead) return;
+    let request = 0;
     const onFocus = () => {
+      const current = ++request;
+      const isCurrent = () => current === request && activePlatformRef.current === platform;
       homepagesAdminService
         .overview()
         .then((res) => {
-          if (activePlatformRef.current === platform) {
-            setOverview(res.data);
-          }
+          if (isCurrent()) setOverview(res.data);
         })
         .catch(() => {});
+      if (platform === "APP") {
+        homepagesAdminService
+          .getTabs()
+          .then((res) => {
+            if (isCurrent()) setTabs(res.data.tabs);
+          })
+          .catch(() => {});
+      }
     };
     window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    return () => {
+      request++;
+      window.removeEventListener("focus", onFocus);
+    };
   }, [mounted, canRead, platform]);
 
   const guardUnsavedThen = (action: () => void) => {
@@ -744,7 +752,7 @@ function HomepageEditorInner({ platform }: { platform: HomePlatform }) {
                       type="button"
                       size="icon"
                       variant="ghost"
-                      className="h-6 w-6 text-rose-600"
+                      className="h-6 w-6 text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)] hover:text-[var(--admin-danger-fg)]"
                       disabled={mutationBusy}
                       onClick={() => setDeleteSectionTarget(s)}
                       aria-label={`Delete ${s.key}`}
@@ -802,11 +810,11 @@ function HomepageEditorInner({ platform }: { platform: HomePlatform }) {
       />
 
       {/* Sticky Workspace Header */}
-      <div className="sticky top-14 z-20 rounded-xl border border-border/90 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 px-4 py-3 shadow-xs space-y-2.5">
+      <div className="sticky top-16 z-20 rounded-xl border border-border bg-card px-4 py-2.5 shadow-[var(--admin-card-shadow)] space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <PlatformBadge platform={platform} />
-            <h1 className="text-base font-bold tracking-tight text-foreground">
+            <h1 className="text-base font-semibold tracking-tight text-foreground">
               {platform === "APP" ? "Flutter App Homepage Editor" : "Customer Website Homepage Editor"}
             </h1>
             {draft && (
@@ -832,14 +840,14 @@ function HomepageEditorInner({ platform }: { platform: HomePlatform }) {
             {draft && (
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium",
+                  "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium",
                   conflictBanner
-                    ? "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                    ? "border-[var(--admin-danger-border)] bg-[var(--admin-danger-bg)] text-[var(--admin-danger-fg)]"
                     : mutationBusy
-                      ? "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300"
+                      ? "border-[var(--admin-info-border)] bg-[var(--admin-info-bg)] text-[var(--admin-info-fg)]"
                       : dirtyTargetKey
-                        ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200"
-                        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                        ? "border-[var(--admin-warning-border)] bg-[var(--admin-warning-bg)] text-[var(--admin-warning-fg)]"
+                        : "border-[var(--admin-success-border)] bg-[var(--admin-success-bg)] text-[var(--admin-success-fg)]"
                 )}
               >
                 {conflictBanner ? (
@@ -1108,12 +1116,12 @@ function HomepageEditorInner({ platform }: { platform: HomePlatform }) {
         /* 3-Pane Studio Workspace (xl+), 1-2 col + Sheet drawers below xl */
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
           {/* Desktop Outline */}
-          <aside className="hidden xl:flex xl:col-span-3 flex-col rounded-xl border border-border/80 bg-card shadow-xs sticky top-44 max-h-[calc(100vh-12rem)] overflow-hidden">
+          <aside className="hidden xl:flex xl:col-span-3 flex-col rounded-xl border border-border bg-card shadow-[var(--admin-card-shadow)] sticky top-[13.5rem] 2xl:top-48 max-h-[calc(100vh-14.5rem)] 2xl:max-h-[calc(100vh-13rem)] overflow-hidden">
             {outlinePanel}
           </aside>
 
           {/* Center Canvas / Server Preview */}
-          <main className="xl:col-span-5 min-w-0">
+          <section aria-label="Draft layout workspace" className="xl:col-span-5 min-w-0">
             {centerTab === "canvas" ? (
               <HomepageCanvas
                 draft={draft}
@@ -1134,7 +1142,7 @@ function HomepageEditorInner({ platform }: { platform: HomePlatform }) {
               <ServerPreviewPane
                 draft={draft}
                 liveVersion={platformSummary?.live ?? null}
-                tabs={tabs}
+                tabs={tabs.filter((tab) => tab.isActive)}
                 dirtyTargetKey={dirtyTargetKey}
                 lastServerSyncAt={draft.updatedAt}
                 onIssuesUpdated={setServerIssues}
@@ -1148,10 +1156,10 @@ function HomepageEditorInner({ platform }: { platform: HomePlatform }) {
                 }}
               />
             )}
-          </main>
+          </section>
 
           {/* Desktop Right Inspector */}
-          <aside className="hidden xl:block xl:col-span-4 rounded-xl border border-border/80 bg-card shadow-xs sticky top-44 max-h-[calc(100vh-12rem)] overflow-y-auto">
+          <aside className="hidden xl:block xl:col-span-4 rounded-xl border border-border bg-card shadow-[var(--admin-card-shadow)] sticky top-[13.5rem] 2xl:top-48 max-h-[calc(100vh-14.5rem)] 2xl:max-h-[calc(100vh-13rem)] overflow-y-auto">
             {inspectorPanel}
           </aside>
         </div>

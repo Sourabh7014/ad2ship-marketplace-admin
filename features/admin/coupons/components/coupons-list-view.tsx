@@ -158,14 +158,13 @@ export function CouponsListView() {
         </CardContent>
       </Card>
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="py-0 overflow-hidden">
         {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
         {!list.data || (list.error && list.items.length === 0) ? (
           list.loading && <ListSkeleton />
         ) : list.items.length === 0 ? (
           <ListEmpty icon={TicketPercent} title="No coupons" description="No coupon matches this filter." />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -185,11 +184,11 @@ export function CouponsListView() {
                     className="cursor-pointer"
                     onClick={() => router.push(`/admin/coupons/${c.id}`)}
                   >
-                    <TableCell className="max-w-[280px]">
+                    <TableCell className="max-w-[280px] whitespace-normal">
                       <Link
                         href={`/admin/coupons/${c.id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="font-mono text-sm font-semibold hover:underline"
+                        className="font-mono text-sm font-semibold text-foreground hover:text-primary hover:underline"
                       >
                         {c.code}
                       </Link>
@@ -223,7 +222,6 @@ export function CouponsListView() {
                 ))}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 

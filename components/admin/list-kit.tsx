@@ -54,7 +54,7 @@ export function FilterSelect({
     >
       <SelectTrigger
         aria-label={ariaLabel}
-        className={cn("h-9 w-full sm:w-[180px] rounded-lg text-xs", className)}
+        className={cn("h-9 w-full sm:w-[180px] rounded-lg text-[13px] border-input", className)}
       >
         <SelectValue />
       </SelectTrigger>
@@ -99,7 +99,7 @@ export function SearchInput({
         maxLength={maxLength}
         aria-label={ariaLabel || placeholder}
         placeholder={placeholder}
-        className="pl-9 pr-9 rounded-lg h-9"
+        className="pl-9 pr-9 rounded-lg h-9 text-sm"
       />
       {value && (
         <button
@@ -131,7 +131,7 @@ export function RefreshButton({
       size="sm"
       onClick={onClick}
       disabled={loading}
-      className="gap-2 rounded-lg"
+      className="h-9 gap-2 rounded-lg px-3 text-[13px] font-medium"
     >
       <RefreshCw
         className={cn("h-3.5 w-3.5", loading && "animate-spin motion-reduce:animate-none")}
@@ -144,9 +144,16 @@ export function RefreshButton({
 
 export function ListSkeleton({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="p-6 space-y-3" aria-busy="true" aria-live="polite">
+    <div className="divide-y divide-border" aria-busy="true" aria-live="polite">
+      <div className="px-4 py-2.5 bg-[var(--admin-surface-subtle,var(--muted))]">
+        <Skeleton className="h-4 w-2/3 rounded-md" />
+      </div>
       {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton key={i} className="h-12 w-full rounded-xl" />
+        <div key={i} className="px-4 py-3 flex items-center gap-4">
+          <Skeleton className="h-4 w-28 rounded-md shrink-0" />
+          <Skeleton className="h-4 flex-1 rounded-md" />
+          <Skeleton className="h-5 w-20 rounded-full shrink-0" />
+        </div>
       ))}
     </div>
   );
@@ -180,7 +187,7 @@ export function ListEmpty({
 /** "Total matching: N" counter shown at the end of a filter bar. */
 export function TotalCount({ total, label = "Total" }: { total: number; label?: string }) {
   return (
-    <div className="text-xs text-muted-foreground font-medium whitespace-nowrap">
+    <div className="text-[13px] text-muted-foreground font-medium whitespace-nowrap">
       {label}:{" "}
       <span className="font-semibold text-foreground tabular-nums">{total}</span>
     </div>

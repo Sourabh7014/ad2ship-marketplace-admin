@@ -203,7 +203,7 @@ export function WarehousesView() {
   const error = settled?.key === requestKey ? settled.error : null;
 
   return (
-    <div className="p-4 sm:p-6 space-y-5 max-w-[1600px] mx-auto">
+    <div className="p-3 sm:p-5 lg:p-6 space-y-4 sm:space-y-5 max-w-[1600px] mx-auto">
       <AdminPageHeader
         eyebrow="Fulfillment"
         title="Warehouses & Same-Day Delivery"
@@ -215,7 +215,7 @@ export function WarehousesView() {
             size="sm"
             onClick={reload}
             disabled={loading}
-            className="gap-2 rounded-lg"
+            className="h-9 px-3 gap-2 rounded-lg text-[13px] font-medium"
           >
             <RefreshCw
               className={cn(
@@ -229,7 +229,7 @@ export function WarehousesView() {
         }
       />
 
-      <Card className="border-border/80 bg-card py-4 shadow-xs">
+      <Card className="border-border bg-card py-4">
         <CardContent className="px-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
           <FilterTabGroup
             options={SAME_DAY_TABS}
@@ -240,7 +240,7 @@ export function WarehousesView() {
             }}
             ariaLabel="Filter warehouses by same-day status"
           />
-          <div className="text-xs text-muted-foreground font-medium">
+          <div className="text-[13px] text-muted-foreground font-medium whitespace-nowrap">
             Total matching:{" "}
             <span className="font-semibold text-foreground tabular-nums">
               {meta.total_items}
@@ -251,15 +251,22 @@ export function WarehousesView() {
 
       {error && <ErrorBanner error={error} onRetry={reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="border-border bg-card py-0 overflow-hidden">
         {loading ? (
-          <div className="p-6 space-y-3">
+          <div className="divide-y divide-border" aria-busy="true">
+            <div className="px-4 py-2.5 bg-[var(--admin-surface-subtle)]">
+              <Skeleton className="h-4 w-2/3 rounded-md" />
+            </div>
             {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-xl" />
+              <div key={i} className="px-4 py-3.5 flex items-center gap-4">
+                <Skeleton className="h-4 w-36 rounded-md shrink-0" />
+                <Skeleton className="h-4 flex-1 rounded-md" />
+                <Skeleton className="h-5 w-24 rounded-full shrink-0" />
+              </div>
             ))}
           </div>
         ) : warehouses.length === 0 ? (
-          <Empty className="py-16">
+          <Empty className="py-12">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <WarehouseIcon className="h-5 w-5" aria-hidden="true" />
@@ -297,9 +304,9 @@ export function WarehousesView() {
 
                     return (
                       <TableRow key={wh.id}>
-                        <TableCell>
+                        <TableCell className="min-w-[160px] max-w-[230px] whitespace-normal">
                           <div className="space-y-0.5">
-                            <div className="font-semibold text-foreground">
+                            <div className="font-semibold text-foreground break-words">
                               {wh.warehouseName}
                             </div>
                             <div className="text-xs font-mono text-muted-foreground">
@@ -308,12 +315,12 @@ export function WarehousesView() {
                           </div>
                         </TableCell>
 
-                        <TableCell>
+                        <TableCell className="min-w-[150px] max-w-[220px] whitespace-normal">
                           {wh.seller ? (
                             <div className="space-y-1">
                               <Link
                                 href={`/admin/sellers/${wh.seller.id}`}
-                                className="font-semibold text-xs text-primary hover:underline block"
+                                className="font-semibold text-xs text-primary hover:underline block break-words"
                               >
                                 {wh.seller.displayName}
                               </Link>
@@ -402,7 +409,7 @@ export function WarehousesView() {
                                 type="button"
                                 size="sm"
                                 onClick={() => setApproveTarget(wh)}
-                                className="rounded-lg gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                                className="h-8 rounded-lg gap-1.5 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                               >
                                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                                 Approve
@@ -447,7 +454,7 @@ export function WarehousesView() {
               </Table>
             </div>
 
-            <div className="lg:hidden divide-y divide-border/70">
+            <div className="lg:hidden divide-y divide-border">
               {warehouses.map((wh) => {
                 const hasAction =
                   wh.sameDay.status === "REQUESTED" ||
@@ -500,7 +507,7 @@ export function WarehousesView() {
                           type="button"
                           size="sm"
                           onClick={() => setApproveTarget(wh)}
-                          className="rounded-lg gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                          className="h-8 rounded-lg gap-1.5 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                           Approve

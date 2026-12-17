@@ -387,7 +387,7 @@ export function CategoryRequestsView() {
                               onClick={() =>
                                 setDecisionTarget({ item: req, mode: "APPROVED" })
                               }
-                              className="rounded-lg gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                              className="rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                               Approve
@@ -399,7 +399,7 @@ export function CategoryRequestsView() {
                               onClick={() =>
                                 setDecisionTarget({ item: req, mode: "REJECTED" })
                               }
-                              className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                              className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                             >
                               <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                               Reject
@@ -469,7 +469,7 @@ export function CategoryRequestsView() {
                         onClick={() =>
                           setDecisionTarget({ item: req, mode: "APPROVED" })
                         }
-                        className="rounded-lg gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="rounded-lg gap-1 text-xs bg-[#146C36] hover:bg-[#10572B] text-white"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Approve
@@ -481,7 +481,7 @@ export function CategoryRequestsView() {
                         onClick={() =>
                           setDecisionTarget({ item: req, mode: "REJECTED" })
                         }
-                        className="rounded-lg gap-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                        className="rounded-lg gap-1 text-xs border-[var(--admin-danger-border)] text-[var(--admin-danger-fg)] hover:bg-[var(--admin-danger-bg)]"
                       >
                         <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         Reject

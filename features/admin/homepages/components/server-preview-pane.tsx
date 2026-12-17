@@ -70,6 +70,7 @@ import {
   isKnownSectionType,
   isValidIndianPincode,
   platformToPath,
+  rewardHeadline,
 } from "../homepage-rules";
 import { HomepageMediaThumb } from "./homepage-shared";
 
@@ -87,7 +88,7 @@ type FrameMode = "phone" | "desktop" | "mobile";
 
 function describeViewAction(action: HomeActionView | null): string {
   if (!action) return "No link";
-  if (action.type === "COUPON") return `Apply coupon: ${action.couponCode || action.targetId}`;
+  if (action.type === "COUPON") return action.couponCode ? `Coupon code: ${action.couponCode}` : "Coupon";
   if (action.type === "HOME_SECTION") return `Open section: ${action.sectionKey}`;
   if (action.type === "EXTERNAL_URL") return `External URL: ${action.url}`;
   return `${action.type}: ${action.title || action.slug || action.targetId || "search"}`;
@@ -98,9 +99,13 @@ function formatCouponHeadline(c: HomeCouponView): string {
     return `${c.discountValue}% OFF${c.maxDiscount ? ` (up to ${formatMoney(c.maxDiscount)})` : ""}`;
   }
   if (c.discountType === "FIXED") return `${formatMoney(c.discountValue)} OFF`;
-  if (c.discountType === "FREE_SHIPPING") return "FREE SHIPPING";
+  if (c.discountType === "FREE_SHIPPING") {
+    return c.discountValue === 100 && c.maxDiscount == null
+      ? "FREE SHIPPING"
+      : `${c.discountValue}% off shipping${c.maxDiscount == null ? "" : ` (up to ${formatMoney(c.maxDiscount)})`}`;
+  }
   if (c.discountType === "BUY_X_GET_Y") {
-    return `Buy ${c.buyQuantity ?? 1} Get ${c.rewardQuantity ?? 1}`;
+    return rewardHeadline(c);
   }
   return c.title;
 }
@@ -119,7 +124,8 @@ export function ServerPreviewPane({
   );
   const [fullscreen, setFullscreen] = React.useState(false);
 
-  const [tabKey, setTabKey] = React.useState<string>("ALL");
+  const [requestedTab, setTabKey] = React.useState<string>("ALL");
+  const tabKey = tabs.some((tab) => tab.key === requestedTab) ? requestedTab : "ALL";
   const [deliveryType, setDeliveryType] = React.useState<DeliveryType>("STANDARD");
   const [pincodeInput, setPincodeInput] = React.useState("");
   const [pincodeError, setPincodeError] = React.useState<string | null>(null);
@@ -128,6 +134,16 @@ export function ServerPreviewPane({
   const [compareLive, setCompareLive] = React.useState(false);
   const [previewTick, setPreviewTick] = React.useState(0);
   const [liveTick, setLiveTick] = React.useState(0);
+
+  // Shared library changes can go live while this editor is in another tab.
+  React.useEffect(() => {
+    const refresh = () => {
+      setPreviewTick((value) => value + 1);
+      setLiveTick((value) => value + 1);
+    };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, []);
 
   const [previewState, setPreviewState] = React.useState<{
     contextKey: string;
@@ -235,14 +251,14 @@ export function ServerPreviewPane({
   const loading =
     !previewState || previewState.contextKey !== contextKey || previewState.tick !== previewTick;
   const previewError = previewState?.contextKey === contextKey ? previewState.error : null;
-  const previewData = previewState?.data
+  const previewData = !loading && !previewError && previewState?.data
     ? { contextKey: previewState.contextKey, revision: previewState.revision, data: previewState.data }
     : null;
 
   const liveLoading =
     compareLive && (!liveState || liveState.contextKey !== contextKey || liveState.tick !== liveTick);
   const liveError = liveState?.contextKey === contextKey ? liveState.error : null;
-  const liveData = liveState?.contextKey === contextKey ? liveState.data : null;
+  const liveData = !liveLoading && liveState?.contextKey === contextKey ? liveState.data : null;
 
   const runPreview = () => setPreviewTick((t) => t + 1);
   const loadLiveComparison = () => setLiveTick((t) => t + 1);
@@ -266,9 +282,6 @@ export function ServerPreviewPane({
   const issues = previewData?.data.issues ?? [];
   const errors = issues.filter((i) => i.level === "ERROR");
   const warnings = issues.filter((i) => i.level === "WARNING");
-  const isStaleRevision =
-    Boolean(previewData && previewData.revision !== draft.revision) ||
-    Boolean(previewData && previewData.contextKey !== contextKey);
 
   const previewToolbar = (
     <div className="space-y-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs">
@@ -364,7 +377,7 @@ export function ServerPreviewPane({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL">ALL</SelectItem>
+                <SelectItem value="ALL">{tabs.find((tab) => tab.key === "ALL")?.label || "ALL"}</SelectItem>
                 {tabs
                   .filter((t) => t.key !== "ALL")
                   .map((t) => (
@@ -447,18 +460,6 @@ export function ServerPreviewPane({
           <AlertDescription className="text-xs">
             Server preview evaluates the last saved draft revision ({draft.revision}). Save your
             section or item edits first to preview those changes.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {isStaleRevision && !loading && (
-        <Alert className="border-sky-500/30 bg-sky-500/10 text-sky-900 dark:text-sky-200">
-          <AlertTitle className="text-xs font-semibold">Preview may be stale</AlertTitle>
-          <AlertDescription className="text-xs flex items-center justify-between gap-2">
-            <span>Filters or draft revision changed since this preview ran.</span>
-            <Button type="button" size="sm" variant="outline" onClick={() => void runPreview()} className="h-7 text-xs">
-              Reload preview
-            </Button>
           </AlertDescription>
         </Alert>
       )}
@@ -668,7 +669,7 @@ function ShopperViewportFrame({
             }
             return (
               <RenderedPreviewSection
-                key={section.id}
+                key={`${section.id}:${serverTime}`}
                 section={section}
                 isNarrow={isNarrow}
                 serverTime={serverTime}
@@ -738,10 +739,20 @@ function RenderedPreviewSection({
   isPublicLive: boolean;
   onActionClick: (action: HomeActionView | null) => void;
 }) {
-  const countdown =
-    section.campaign?.endsAt && serverTime
-      ? formatCampaignCountdown(section.campaign.endsAt, serverTime)
-      : null;
+  const endsAt = section.campaign?.endsAt;
+  const [countdown, setCountdown] = React.useState(() =>
+    formatCampaignCountdown(endsAt, serverTime)
+  );
+  React.useEffect(() => {
+    if (!formatCampaignCountdown(endsAt, serverTime)) return;
+    const start = performance.now();
+    const interval = window.setInterval(() => {
+      const label = formatCampaignCountdown(endsAt, serverTime, performance.now() - start);
+      setCountdown(label);
+      if (label === null) window.clearInterval(interval);
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [endsAt, serverTime]);
 
   return (
     <section className="space-y-2.5">
@@ -788,16 +799,10 @@ function RenderedPreviewSection({
           )}
           <div className={cn(isNarrow ? "col-span-2 order-first" : "col-span-2 row-span-2")}>
             {section.mainSlides && section.mainSlides.length > 0 && (
-              <PreviewBannerCard
-                banner={section.mainSlides[0]}
-                useMobileImage={isNarrow}
-                badgeExtra={
-                  section.mainSlides.length > 1
-                    ? `${section.mainSlides.length} slides`
-                    : undefined
-                }
-                tall
-                onClick={() => onActionClick(section.mainSlides![0].action)}
+              <PreviewHeroSlides
+                slides={section.mainSlides}
+                narrow={isNarrow}
+                onActionClick={onActionClick}
               />
             )}
           </div>
@@ -1062,6 +1067,44 @@ function RenderedPreviewSection({
   );
 }
 
+function PreviewHeroSlides({
+  slides,
+  narrow,
+  onActionClick,
+}: {
+  slides: HomeBannerView[];
+  narrow: boolean;
+  onActionClick: (action: HomeActionView | null) => void;
+}) {
+  const [selected, setSelected] = React.useState(0);
+  const index = selected < slides.length ? selected : 0;
+  const slide = slides[index];
+  if (!slide) return null;
+  return (
+    <div className="space-y-1.5">
+      <PreviewBannerCard
+        banner={slide}
+        useMobileImage={narrow}
+        tall
+        onClick={() => onActionClick(slide.action)}
+      />
+      {slides.length > 1 && (
+        <div className="flex items-center justify-center gap-2">
+          <Button type="button" size="sm" variant="outline" aria-label="Previous hero slide"
+            onClick={() => setSelected((index + slides.length - 1) % slides.length)}>
+            Previous
+          </Button>
+          <span className="text-xs" aria-live="polite">{index + 1} / {slides.length}</span>
+          <Button type="button" size="sm" variant="outline" aria-label="Next hero slide"
+            onClick={() => setSelected((index + 1) % slides.length)}>
+            Next
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PreviewBannerCard({
   banner,
   useMobileImage,
@@ -1108,6 +1151,10 @@ function PreviewBannerCard({
           <p className="text-[11px] font-medium opacity-95 line-clamp-1">
             {[banner.offerPrefix, banner.highlight].filter(Boolean).join(" ")}
           </p>
+        )}
+        {banner.subtitle && <p className="text-[11px] line-clamp-1">{banner.subtitle}</p>}
+        {banner.ctaLabel && banner.action && (
+          <span className="block truncate text-[10px] font-semibold underline">{banner.ctaLabel}</span>
         )}
       </div>
     </button>

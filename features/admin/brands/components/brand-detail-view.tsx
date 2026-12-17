@@ -165,7 +165,6 @@ export function BrandDetailView({ brandId }: { brandId: string }) {
         {brand.sellerBrands.length === 0 ? (
           <p className="px-5 text-xs text-muted-foreground">No seller has asked for this brand.</p>
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -179,8 +178,8 @@ export function BrandDetailView({ brandId }: { brandId: string }) {
               <TableBody>
                 {brand.sellerBrands.map((sb) => (
                   <TableRow key={sb.id}>
-                    <TableCell className="pl-5">
-                      <div className="font-medium">{sb.seller.displayName}</div>
+                    <TableCell className="pl-5 whitespace-normal">
+                      <div className="font-medium text-foreground">{sb.seller.displayName}</div>
                       <div className="text-xs text-muted-foreground">{sb.seller.legalName}</div>
                     </TableCell>
                     <TableCell>
@@ -189,8 +188,8 @@ export function BrandDetailView({ brandId }: { brandId: string }) {
                         tone={getVerificationTone(sb.approvalStatus)}
                       />
                     </TableCell>
-                    <TableCell className="text-xs tabular-nums">{formatDate(sb.validUntil)}</TableCell>
-                    <TableCell className="text-xs tabular-nums">{formatDateTime(sb.decidedAt)}</TableCell>
+                    <TableCell className="text-xs tabular-nums whitespace-nowrap">{formatDate(sb.validUntil)}</TableCell>
+                    <TableCell className="text-xs tabular-nums whitespace-nowrap">{formatDateTime(sb.decidedAt)}</TableCell>
                     <TableCell className="pr-5 text-xs text-muted-foreground max-w-[280px] whitespace-normal wrap-anywhere">
                       {sb.decisionReason || "—"}
                     </TableCell>
@@ -198,7 +197,6 @@ export function BrandDetailView({ brandId }: { brandId: string }) {
                 ))}
               </TableBody>
             </Table>
-          </div>
         )}
       </SectionCard>
 

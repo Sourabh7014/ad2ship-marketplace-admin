@@ -72,15 +72,15 @@ export function AppPagination({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3",
+        "flex flex-col sm:flex-row sm:flex-wrap items-center justify-between gap-3 px-4 py-3",
         "rounded-xl border border-border",
-        "bg-card shadow-2xs",
+        "bg-card shadow-xs",
         className
       )}
       {...props}
     >
       {/* Left side: Results count & page size selector */}
-      <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 text-xs text-muted-foreground font-medium w-full sm:w-auto tabular-nums">
+      <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 text-xs text-muted-foreground font-medium w-full sm:w-auto min-w-0 tabular-nums">
         {hasRangeInfo && (
           <span className="whitespace-nowrap">
             Showing{" "}
@@ -133,7 +133,7 @@ export function AppPagination({
       </div>
 
       {/* Right side: Page navigation controls */}
-      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto tabular-nums">
+      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto min-w-0 max-w-full tabular-nums">
         <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
           Page{" "}
           <span className="font-semibold text-foreground">
@@ -145,7 +145,7 @@ export function AppPagination({
           </span>
         </span>
 
-        <div className="flex items-center gap-1 shrink-0 overflow-x-auto">
+        <div className="flex items-center gap-1 max-w-full overflow-x-auto">
           {/* First Page */}
           <button
             type="button"
@@ -215,9 +215,9 @@ export function AppPagination({
 }
 
 const btnClass =
-  "h-8 w-8 flex items-center justify-center rounded-lg border border-border bg-background text-muted-foreground cursor-pointer " +
+  "h-8 w-8 flex items-center justify-center rounded-lg border border-input bg-card text-foreground/80 cursor-pointer " +
   "hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
-  "disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-background disabled:hover:text-muted-foreground " +
+  "disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-card disabled:hover:text-foreground/80 " +
   "transition-colors duration-150";
 
 export default AppPagination;

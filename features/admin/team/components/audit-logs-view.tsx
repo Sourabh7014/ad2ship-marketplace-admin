@@ -214,13 +214,12 @@ export function AuditLogsView() {
 
       {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
 
-      <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
+      <Card className="py-0 overflow-hidden">
         {list.loading && !list.data ? (
           <ListSkeleton />
         ) : list.items.length === 0 ? (
           <ListEmpty icon={ScrollText} title="No entries" description="Nothing matches these filters." />
         ) : (
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -239,11 +238,11 @@ export function AuditLogsView() {
                       <TableCell className="text-xs tabular-nums whitespace-nowrap">
                         {formatDateTime(log.createdAt)}
                       </TableCell>
-                      <TableCell className="text-xs">
+                      <TableCell className="text-xs whitespace-normal">
                         {log.admin ? (
                           <>
-                            <div className="font-medium">{log.admin.name}</div>
-                            <div className="text-muted-foreground">{log.admin.email}</div>
+                            <div className="font-medium text-foreground">{log.admin.name}</div>
+                            <div className="text-muted-foreground wrap-anywhere">{log.admin.email}</div>
                           </>
                         ) : (
                           <span className="text-muted-foreground">System</span>
@@ -251,7 +250,7 @@ export function AuditLogsView() {
                       </TableCell>
                       <TableCell className="text-xs font-mono">{log.action}</TableCell>
                       <TableCell className="text-xs">
-                        <div className="font-medium">{humanizeEnum(log.entityType)}</div>
+                        <div className="font-medium text-foreground">{humanizeEnum(log.entityType)}</div>
                         {href ? (
                           <Link href={href} className="font-mono text-primary hover:underline">
                             {log.entityId.slice(0, 8)}…
@@ -271,7 +270,7 @@ export function AuditLogsView() {
                               <summary className="cursor-pointer text-muted-foreground hover:text-foreground select-none">
                                 Changes
                               </summary>
-                              <pre className="mt-1 max-h-48 overflow-auto rounded-lg bg-muted/60 p-2 font-mono text-[11px] whitespace-pre-wrap wrap-anywhere">
+                              <pre className="mt-1 max-h-48 overflow-auto rounded-lg bg-[var(--admin-surface-subtle)] border border-border p-2 font-mono text-[11px] whitespace-pre-wrap wrap-anywhere">
                                 {JSON.stringify(log.changes, null, 2)}
                               </pre>
                             </details>
@@ -285,7 +284,6 @@ export function AuditLogsView() {
                 })}
               </TableBody>
             </Table>
-          </div>
         )}
       </Card>
 
