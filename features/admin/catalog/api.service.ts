@@ -1,23 +1,67 @@
-import { adminListRequest, adminRequest } from "@/lib/admin-api";
+import {
+  SHARED_CATALOG_BASE,
+  adminListRequest,
+  adminRequest,
+} from "@/lib/admin-api";
 import type {
   ApprovalStatus,
   BrandAccess,
   BrandRequest,
   CatalogStatus,
   CategoryRequest,
+  Gender,
   PaginatedResult,
   AdminProductDetail,
   AdminProductListItem,
 } from "@/types/admin";
 
+/**
+ * The only statuses GET /admin/catalog/products filters by. DRAFT also covers PAUSED and the
+ * old QC states; ARCHIVED products only show under no filter.
+ */
+export type ProductListStatus = Extract<CatalogStatus, "DRAFT" | "ACTIVE">;
+
 export interface ListProductsQuery {
-  status?: CatalogStatus;
+  status?: ProductListStatus;
   q?: string;
   sellerId?: string;
   categoryId?: string;
   brandId?: string;
+  gender?: Gender;
   page?: number;
   limit?: number;
+}
+
+/**
+ * PATCH /products/:id — the seller product form. Send only what changes; `null` clears an
+ * optional value. Brand, product type and size chart stay with the seller: the change runs as
+ * the product's seller, so their brand / category approvals would apply.
+ */
+export interface UpdateProductInput {
+  title?: string;
+  /** Refused (PRODUCT_HAS_SIZES) once the product has sizes. */
+  gender?: Gender;
+  baseColour?: string;
+  /** 4, 6 or 8 digits. */
+  hsnCode?: string;
+  manufacturerDetails?: string;
+  /** Replaces every product detail. */
+  attributes?: Record<string, unknown>;
+  description?: string | null;
+  styleGroupCode?: string | null;
+  brandStyleCode?: string | null;
+  /** 2-letter code, e.g. IN. */
+  countryOfOrigin?: string;
+  packerDetails?: string | null;
+  importerDetails?: string | null;
+  /** null: use the product type's return rules. */
+  isReturnable?: boolean | null;
+  isExchangeable?: boolean | null;
+  returnWindowDays?: number | null;
+  packageWeightGrams?: number | null;
+  packageLengthCm?: number | null;
+  packageBreadthCm?: number | null;
+  packageHeightCm?: number | null;
 }
 
 export interface ListBrandAccessQuery {
@@ -36,10 +80,12 @@ export interface ListSellerRequestsQuery {
 }
 
 export const catalogAdminService = {
-  // ── Products (view only) ────────────────────────────────────────────────────
-  // Product QC (approve / reject) was removed from the backend. Admins can only
-  // view products; the list returns every product, newest first.
+  // ── Products ────────────────────────────────────────────────────────────────
+  // Product QC (approve / reject) was removed from the backend. The list returns every
+  // product, newest first. Admins with catalog.qc may change or delete any seller's product
+  // on the shared /products routes; each change is written to the admin audit log.
   // 1. GET /admin/catalog/products
+  // (GET /products/mine with an admin token returns this same list, so the panel keeps this.)
   listProducts(
     query: ListProductsQuery = {}
   ): Promise<PaginatedResult<AdminProductListItem>> {
@@ -52,9 +98,31 @@ export const catalogAdminService = {
         sellerId: query.sellerId?.trim(),
         categoryId: query.categoryId?.trim(),
         brandId: query.brandId?.trim(),
+        gender: query.gender,
         page: query.page,
         limit: query.limit,
       },
+    });
+  },
+
+  // 1b. PATCH /products/:id — ARCHIVED products are locked (PRODUCT_NOT_EDITABLE).
+  updateProduct(id: string, body: UpdateProductInput) {
+    return adminRequest<AdminProductDetail>({
+      method: "PATCH",
+      baseURL: SHARED_CATALOG_BASE,
+      url: `/products/${id}`,
+      data: { ...body },
+      keepNulls: true,
+    });
+  },
+
+  // 1c. DELETE /products/:id — soft delete; its listings are archived. Refused while units
+  // are reserved for open orders (PRODUCT_HAS_RESERVED_STOCK).
+  deleteProduct(id: string) {
+    return adminRequest<{ id: string }>({
+      method: "DELETE",
+      baseURL: SHARED_CATALOG_BASE,
+      url: `/products/${id}`,
     });
   },
 

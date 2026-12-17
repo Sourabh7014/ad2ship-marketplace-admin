@@ -2,12 +2,21 @@ import type {
   AccountStatus,
   ApprovalStatus,
   CatalogStatus,
+  Gender,
   LegacyCatalogStatus,
   OnboardingStatus,
   SameDayStatus,
   VerificationStatus,
   WarehouseStatus,
 } from "@/types/admin";
+
+export const GENDER_OPTIONS: { value: Gender; label: string }[] = [
+  { value: "MEN", label: "Men" },
+  { value: "WOMEN", label: "Women" },
+  { value: "BOYS", label: "Boys" },
+  { value: "GIRLS", label: "Girls" },
+  { value: "UNISEX", label: "Unisex" },
+];
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

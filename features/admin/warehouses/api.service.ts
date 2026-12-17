@@ -32,7 +32,15 @@ export const warehouseAdminService = {
     });
   },
 
-  // 2. POST /admin/warehouses/:id/same-day-decision
+  // 2. POST /admin/warehouses/:id/approve — PENDING_VERIFICATION → ACTIVE (seller.kyc.approve)
+  approveWarehouse(warehouseId: string) {
+    return adminRequest<Warehouse>({
+      method: "POST",
+      url: `/warehouses/${warehouseId}/approve`,
+    });
+  },
+
+  // 3. POST /admin/warehouses/:id/same-day-decision
   decideSameDay(
     warehouseId: string,
     body: {
@@ -56,7 +64,7 @@ export const warehouseAdminService = {
     });
   },
 
-  // 3. GET /admin/warehouses/:id/service-areas (plain array, not paginated)
+  // 4. GET /admin/warehouses/:id/service-areas (plain array, not paginated)
   getServiceAreas(warehouseId: string) {
     return adminRequest<ServiceArea[]>({
       method: "GET",
@@ -64,7 +72,7 @@ export const warehouseAdminService = {
     });
   },
 
-  // 4. PUT /admin/warehouses/:id/service-areas
+  // 5. PUT /admin/warehouses/:id/service-areas
   putServiceAreas(
     warehouseId: string,
     body: {
@@ -72,6 +80,7 @@ export const warehouseAdminService = {
       tatHours: number;
       partnerCode?: string;
       codAllowed?: boolean;
+      fulfillmentCost?: number;
       pincodes: string[];
     }
   ) {
@@ -87,6 +96,7 @@ export const warehouseAdminService = {
         tatHours: body.tatHours,
         partnerCode: body.partnerCode?.trim(),
         codAllowed: body.codAllowed ?? true,
+        fulfillmentCost: body.fulfillmentCost,
         pincodes: uniquePincodes,
       },
     });

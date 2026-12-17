@@ -250,7 +250,7 @@ export function OrdersListView() {
                   Clear filters
                 </Button>
               )}
-              <TotalCount total={list.meta.total_items} label="Total matching" />
+              {list.data && !list.error && <TotalCount total={list.meta.total_items} label="Total matching" />}
             </div>
           </div>
           {userId && (
@@ -264,11 +264,10 @@ export function OrdersListView() {
         </CardContent>
       </Card>
 
-      {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
-
       <Card className="border-border/80 bg-card py-0 overflow-hidden shadow-xs">
-        {list.loading && !list.data ? (
-          <ListSkeleton />
+        {list.error && <ErrorBanner error={list.error} onRetry={list.reload} />}
+        {!list.data || (list.error && list.items.length === 0) ? (
+          list.loading && <ListSkeleton />
         ) : list.items.length === 0 ? (
           <ListEmpty
             icon={ShoppingCart}

@@ -28,7 +28,7 @@ import {
   TotalCount,
 } from "@/components/admin/list-kit";
 import useDebounce from "@/hooks/use-debounce";
-import { useAdminList } from "@/hooks/use-admin-query";
+import { useAdminQuery } from "@/hooks/use-admin-query";
 import {
   clientValidationError,
   notifyAdminApiError,
@@ -60,16 +60,18 @@ export function SellerListingsTab({
   const [limit, setLimit] = React.useState(20);
   const q = useDebounce(search.trim(), 350);
 
-  const list = useAdminList(
+  const list = useAdminQuery(
     `${sellerId}:${status}:${q}:${page}:${limit}`,
     () =>
-      sellerKycService.listListings(sellerId, {
+      sellerKycService.listListingsByProduct(sellerId, {
         status: status || undefined,
         q: q || undefined,
         page,
         limit,
       })
   );
+  const products = list.data?.data.products ?? [];
+  const meta = list.data?.meta;
 
   const [blockTarget, setBlockTarget] = React.useState<SellerListing | null>(null);
   const [unblockingId, setUnblockingId] = React.useState<string | null>(null);
@@ -77,7 +79,13 @@ export function SellerListingsTab({
   const replaceRow = (row: SellerListing) =>
     list.setData((prev) => ({
       ...prev,
-      items: prev.items.map((l) => (l.id === row.id ? row : l)),
+      data: {
+        ...prev.data,
+        products: prev.data.products.map((p) => ({
+          ...p,
+          listings: p.listings.map((l) => (l.id === row.id ? row : l)),
+        })),
+      },
     }));
 
   const handleUnblock = async (listing: SellerListing) => {
@@ -116,7 +124,8 @@ export function SellerListingsTab({
           ariaLabel="Filter listings by status"
         />
         <div className="flex items-center gap-3 sm:ml-auto">
-          <TotalCount total={list.meta.total_items} label="Listings" />
+          <TotalCount total={meta?.total_items ?? 0} label="Products" />
+          <TotalCount total={list.data?.data.listingCount ?? 0} label="Listings (sizes)" />
           <RefreshButton loading={list.loading} onClick={list.reload} />
         </div>
       </div>
@@ -126,7 +135,7 @@ export function SellerListingsTab({
       <Card className="border-border/80 py-0 overflow-hidden shadow-xs">
         {list.loading && !list.data ? (
           <ListSkeleton rows={5} />
-        ) : list.items.length === 0 ? (
+        ) : products.length === 0 ? (
           <ListEmpty
             icon={PackageSearch}
             title="No listings"
@@ -149,20 +158,25 @@ export function SellerListingsTab({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {list.items.map((l) => (
+                {products.flatMap((p) => p.listings.map((l, i) => (
                   <TableRow key={l.id}>
-                    <TableCell className="max-w-[280px]">
-                      <Link
-                        href={`/admin/catalog/products/${l.product.id}`}
-                        className="font-semibold text-foreground hover:text-primary hover:underline line-clamp-2 whitespace-normal"
-                      >
-                        {l.product.title}
-                      </Link>
-                      <div className="text-xs text-muted-foreground">
-                        {l.product.brandName}
-                        {l.product.baseColour ? ` · ${l.product.baseColour}` : ""}
-                      </div>
-                    </TableCell>
+                    {i === 0 && (
+                      <TableCell rowSpan={p.listings.length} className="max-w-[280px] align-top">
+                        <Link
+                          href={`/admin/catalog/products/${p.id}`}
+                          className="font-semibold text-foreground hover:text-primary hover:underline line-clamp-2 whitespace-normal"
+                        >
+                          {l.product.title}
+                        </Link>
+                        <div className="text-xs text-muted-foreground">
+                          {l.product.brandName}
+                          {l.product.baseColour ? ` · ${l.product.baseColour}` : ""}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {p.listings.length} {p.listings.length === 1 ? "size" : "sizes"}
+                        </div>
+                      </TableCell>
+                    )}
                     <TableCell>
                       <div className="font-mono text-xs">{l.sellerSku}</div>
                       <div className="text-xs text-muted-foreground">
@@ -240,22 +254,22 @@ export function SellerListingsTab({
                       </TableCell>
                     )}
                   </TableRow>
-                ))}
+                )))}
               </TableBody>
             </Table>
           </div>
         )}
       </Card>
 
-      {list.meta.total_items > 0 && (
+      {meta && meta.total_items > 0 && (
         <AdminPaginationBar
-          meta={list.meta}
+          meta={meta}
           onPageChange={setPage}
           onPageSizeChange={(n) => {
             setLimit(n);
             setPage(1);
           }}
-          itemLabel="listings"
+          itemLabel="products"
         />
       )}
 

@@ -503,6 +503,7 @@ function checkIsActive(
     if (cleanPath === item.url) return true;
     if (
       item.url !== "/admin/dashboard" &&
+      item.url !== "/admin/homepages" &&
       item.url !== "/seller/dashboard" &&
       item.url !== "/dashboard" &&
       item.url !== "/admin/cod-remittance" &&

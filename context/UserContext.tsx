@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback, useRef } from "react";
 import { cookieService } from "@/lib/cookie";
 import kycApiService from "@/features/seller/kyc/api.service";
 import profileApiService from "@/features/seller/profile/api.service";
@@ -62,6 +62,7 @@ function getUserCookieData() {
 export function UserProvider({ children }: { children: ReactNode }) {
   // Initialize state synchronously with correct cookie for current route to prevent flashing
   const [user, setUser] = useState<any>(getUserCookieData);
+  const initialRefreshStarted = useRef(false);
 
   const refreshUserStatus = async () => {
     const parsedUser = getUserCookieData();
@@ -171,9 +172,17 @@ export function UserProvider({ children }: { children: ReactNode }) {
     if (current) {
       setUser(current);
     }
-    refreshUserStatus();
+    // React Strict Mode replays effects in development. Keep the initial profile/KYC
+    // refresh to one request across that replay; a hard reload also fires pageshow.
+    if (!initialRefreshStarted.current) {
+      initialRefreshStarted.current = true;
+      void refreshUserStatus();
+    }
 
-    const handlePageShow = () => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      // The initial document load already refreshed above. Refresh only when restored
+      // from the back/forward cache, where the page may have been asleep for a while.
+      if (!event.persisted) return;
       const pageUser = getUserCookieData();
       if (pageUser) {
         setUser(pageUser);

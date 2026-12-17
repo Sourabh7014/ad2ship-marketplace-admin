@@ -50,6 +50,7 @@ import { SellerAccountActions } from "@/features/admin/sellers/components/seller
 import { SellerListingsTab } from "@/features/admin/sellers/components/seller-listings-tab";
 import { SellerInventoryTab } from "@/features/admin/sellers/components/seller-inventory-tab";
 import { SellerLedgerTab } from "@/features/admin/sellers/components/seller-ledger-tab";
+import { ApproveWarehouseDialog } from "@/features/admin/warehouses/components/approve-warehouse-dialog";
 import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 import {
@@ -77,6 +78,7 @@ import type {
   RevealedBankAccount,
   SellerCategory,
   SellerDetail,
+  Warehouse,
 } from "@/types/admin";
 
 interface SellerDetailViewProps {
@@ -135,6 +137,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
 
   const [correctionOpen, setCorrectionOpen] = React.useState(false);
   const [approveOpen, setApproveOpen] = React.useState(false);
+  const [approveWarehouse, setApproveWarehouse] = React.useState<Warehouse | null>(null);
   const [rejectOpen, setRejectOpen] = React.useState(false);
 
   const reloadSeller = React.useCallback(() => {
@@ -1222,13 +1225,28 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
                       </p>
                     </div>
 
-                    {canManageWarehouses && (
-                      <Button asChild size="sm" variant="outline" className="rounded-xl text-xs">
-                        <Link href="/admin/warehouses">
-                          Manage Same-Day &amp; Service Areas
-                        </Link>
-                      </Button>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                      {canApprove &&
+                        wh.status === "PENDING_VERIFICATION" &&
+                        seller.onboardingStatus === "APPROVED" && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => setApproveWarehouse(wh)}
+                            className="rounded-xl gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Approve
+                          </Button>
+                        )}
+                      {canManageWarehouses && (
+                        <Button asChild size="sm" variant="outline" className="rounded-xl text-xs">
+                          <Link href="/admin/warehouses">
+                            Manage Same-Day &amp; Service Areas
+                          </Link>
+                        </Button>
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               ))}
@@ -1310,6 +1328,14 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {approveWarehouse && (
+        <ApproveWarehouseDialog
+          warehouse={approveWarehouse}
+          onClose={() => setApproveWarehouse(null)}
+          onChanged={reloadSeller}
+        />
+      )}
 
       <FilePreviewDialog
         open={Boolean(previewDoc)}

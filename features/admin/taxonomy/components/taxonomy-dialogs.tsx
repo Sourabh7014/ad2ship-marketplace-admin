@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { FormDialog, FormField, SwitchField } from "@/components/admin/form-dialog";
 import { clientValidationError } from "@/lib/admin-api";
+import { GENDER_OPTIONS } from "@/lib/admin-format";
 import {
   taxonomyAdminService,
   type AttributeInput,
@@ -379,13 +380,6 @@ export function AttributeFormDialog({
 
 // ── Category ↔ size group ───────────────────────────────────────────────────
 
-const GENDERS: { value: Gender; label: string }[] = [
-  { value: "MEN", label: "Men" },
-  { value: "WOMEN", label: "Women" },
-  { value: "BOYS", label: "Boys" },
-  { value: "GIRLS", label: "Girls" },
-  { value: "UNISEX", label: "Unisex" },
-];
 const ANY_GENDER = "__any__";
 
 export function SizeGroupMappingDialog({
@@ -498,7 +492,7 @@ export function SizeGroupMappingDialog({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ANY_GENDER}>All genders</SelectItem>
-              {GENDERS.map((g) => (
+              {GENDER_OPTIONS.map((g) => (
                 <SelectItem key={g.value} value={g.value}>
                   {g.label}
                 </SelectItem>

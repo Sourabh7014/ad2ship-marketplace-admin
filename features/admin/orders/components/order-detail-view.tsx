@@ -219,7 +219,10 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
           <dl className="space-y-1.5 text-sm">
             {[
               ["Items total", order.itemsTotal],
-              ["Discount", order.discountTotal],
+              [
+                order.couponCode ? `Coupon ${order.couponCode}` : "Discount",
+                order.discountTotal,
+              ],
               ["Shipping fee", order.shippingFee],
               ["COD fee", order.codFee],
             ].map(([label, value]) => (
@@ -232,6 +235,18 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
               <dt>Grand total</dt>
               <dd className="tabular-nums">{formatMoney(order.grandTotal)}</dd>
             </div>
+            {order.taxTotal != null && (
+              <div className="flex justify-between gap-3 pt-1.5 text-xs">
+                <dt className="text-muted-foreground">GST in it</dt>
+                <dd className="tabular-nums">{formatMoney(order.taxTotal)}</dd>
+              </div>
+            )}
+            {order.payableTotal != null && (
+              <div className="flex justify-between gap-3 text-xs">
+                <dt className="text-muted-foreground">Payable after cancellations</dt>
+                <dd className="tabular-nums">{formatMoney(order.payableTotal)}</dd>
+              </div>
+            )}
             <div className="flex justify-between gap-3 pt-1.5 text-xs">
               <dt className="text-muted-foreground">Paid</dt>
               <dd className="tabular-nums">{formatMoney(order.amounts?.paid)}</dd>

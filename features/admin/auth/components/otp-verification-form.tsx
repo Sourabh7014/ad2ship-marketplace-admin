@@ -51,6 +51,9 @@ export function OTPVerificationForm() {
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [timeLeft, setTimeLeft] = useState(600);
+  // A successful verify clears the pending cookies before we navigate away; this keeps
+  // the identifier so the "not found" guard below doesn't fire on the re-render.
+  const [verifiedIdentifier, setVerifiedIdentifier] = useState("");
 
   const isClient = useSyncExternalStore(
     emptySubscribe,
@@ -63,7 +66,7 @@ export function OTPVerificationForm() {
       cookieService.getCookie("pendingEmail") ||
       ""
     : "";
-  const mobile = urlMobile || cookieMobile;
+  const mobile = urlMobile || cookieMobile || verifiedIdentifier;
   const canResend = timeLeft <= 0;
 
   useEffect(() => {
@@ -104,6 +107,7 @@ export function OTPVerificationForm() {
         cookieService.setCookie("admin_user", JSON.stringify(admin));
         cookieService.setCookie("user", JSON.stringify(admin));
         updateUser(admin);
+        setVerifiedIdentifier(mobile);
         cookieService.deleteCookie("pendingMobile");
         cookieService.deleteCookie("pendingEmail");
         toast.success("Login successful!");

@@ -36,6 +36,12 @@ const nextConfig: NextConfig = {
         source: "/api/seller/public/:path*",
         destination: `${apiBase}/seller/public/:path*`,
       },
+      // Shared catalog routes with no panel prefix (/products, /categories, /departments).
+      // The admin token still goes along: the axios client picks it from the page path.
+      {
+        source: "/catalog-api/:resource(products|categories|departments)/:path*",
+        destination: `${apiBase}/:resource/:path*`,
+      },
       {
         source: "/api/:path*",
         destination: `${apiBase}/admin/:path*`,

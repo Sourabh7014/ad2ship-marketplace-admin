@@ -63,6 +63,7 @@ function getDefaultsForType(list: ServiceArea[], type: DeliveryType) {
       tatHours: String(filtered[0].tatHours),
       partnerCode: filtered[0].partnerCode || "",
       codAllowed: filtered[0].codAllowed,
+      cost: filtered[0].fulfillmentCost == null ? "" : String(filtered[0].fulfillmentCost),
       pincodesInput: filtered.map((a) => a.pincode).join(", "),
     };
   }
@@ -70,6 +71,7 @@ function getDefaultsForType(list: ServiceArea[], type: DeliveryType) {
     tatHours: type === "SAME_DAY" ? "8" : "48",
     partnerCode: "",
     codAllowed: true,
+    cost: "",
     pincodesInput: "",
   };
 }
@@ -104,6 +106,7 @@ function ServiceAreasBody({
   );
   const [partnerCode, setPartnerCode] = React.useState("");
   const [codAllowed, setCodAllowed] = React.useState(true);
+  const [cost, setCost] = React.useState("");
   const [pincodesInput, setPincodesInput] = React.useState("");
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>(
     {}
@@ -116,6 +119,7 @@ function ServiceAreasBody({
       setTatHours(defaults.tatHours);
       setPartnerCode(defaults.partnerCode);
       setCodAllowed(defaults.codAllowed);
+      setCost(defaults.cost);
       setPincodesInput(defaults.pincodesInput);
       setFieldErrors({});
       setSaveError(null);
@@ -175,6 +179,14 @@ function ServiceAreasBody({
     if (partnerCode.trim().length > 40) {
       nextErrors.partnerCode = "Partner code cannot exceed 40 characters.";
     }
+    const costAmount = cost.trim() ? Number(cost) : undefined;
+    if (
+      costAmount !== undefined &&
+      !(/^\d+(\.\d{1,2})?$/.test(cost.trim()) && costAmount <= 100000)
+    ) {
+      nextErrors.fulfillmentCost =
+        "Enter an amount from 0 to 1,00,000 with at most 2 decimals.";
+    }
     if (parsed.invalid.length > 0) {
       nextErrors.pincodes = `Invalid 6-digit pincode(s): ${parsed.invalid.slice(0, 5).join(", ")}${parsed.invalid.length > 5 ? "..." : ""}`;
     } else if (parsed.valid.length < 1 || parsed.valid.length > 5000) {
@@ -195,6 +207,7 @@ function ServiceAreasBody({
         tatHours: tat,
         ...(partnerCode.trim() ? { partnerCode: partnerCode.trim() } : {}),
         codAllowed,
+        ...(costAmount === undefined ? {} : { fulfillmentCost: costAmount }),
         pincodes: parsed.valid,
       });
       toast.success(
@@ -314,6 +327,33 @@ function ServiceAreasBody({
                 </span>
               </div>
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="sa-cost" className="text-xs font-semibold">
+              Shipment cost (₹){" "}
+              <span className="text-zinc-400 font-normal">(Optional)</span>
+            </Label>
+            <Input
+              id="sa-cost"
+              inputMode="decimal"
+              className="sm:max-w-[220px]"
+              disabled={sameDayLocked}
+              value={cost}
+              onChange={(e) => {
+                setCost(e.target.value);
+                setFieldErrors((p) => ({ ...p, fulfillmentCost: "" }));
+              }}
+              aria-invalid={Boolean(fieldErrors.fulfillmentCost)}
+            />
+            {fieldErrors.fulfillmentCost ? (
+              <p className="text-xs text-rose-600">{fieldErrors.fulfillmentCost}</p>
+            ) : (
+              <p className="text-[11px] text-zinc-500">
+                What one shipment from here costs Ad2Ship. Checkout prefers the cheaper
+                warehouse when two deliver equally fast. Customers never see it.
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">

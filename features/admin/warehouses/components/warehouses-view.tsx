@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
+  CheckCircle2,
   Clock,
   MapPin,
   MapPinned,
@@ -36,6 +37,7 @@ import { PermissionRequiredCard } from "@/components/admin/permission-card";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { ErrorBanner } from "@/components/admin/error-banner";
 import { AdminPaginationBar } from "@/components/admin/pagination-bar";
+import { ApproveWarehouseDialog } from "./approve-warehouse-dialog";
 import { SameDayDecisionDialog } from "./same-day-decision-dialog";
 import { ServiceAreasDialog } from "./service-areas-dialog";
 import { warehouseAdminService } from "@/features/admin/warehouses/api.service";
@@ -79,6 +81,12 @@ export function WarehousesView() {
     user,
     ADMIN_PERMISSIONS.WAREHOUSE_SAME_DAY_MANAGE
   );
+  const canApprove = hasAdminPermission(user, ADMIN_PERMISSIONS.SELLER_KYC_APPROVE);
+  /** Before the seller is approved, approving the seller activates their warehouses. */
+  const isApprovable = (wh: AdminWarehouse) =>
+    canApprove &&
+    wh.status === "PENDING_VERIFICATION" &&
+    (!wh.seller || wh.seller.onboardingStatus === "APPROVED");
 
   const initialStatus = (
     searchParams?.get("sameDayStatus") || "REQUESTED"
@@ -111,6 +119,9 @@ export function WarehousesView() {
     warehouse: AdminWarehouse;
     initialDecision: SameDayDecision;
   } | null>(null);
+
+  const [approveTarget, setApproveTarget] =
+    React.useState<AdminWarehouse | null>(null);
 
   const [areasModalWarehouse, setAreasModalWarehouse] =
     React.useState<AdminWarehouse | null>(null);
@@ -386,6 +397,17 @@ export function WarehousesView() {
 
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
+                            {isApprovable(wh) && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => setApproveTarget(wh)}
+                                className="rounded-lg gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                Approve
+                              </Button>
+                            )}
                             {hasAction && (
                               <Button
                                 type="button"
@@ -473,6 +495,17 @@ export function WarehousesView() {
                     </div>
 
                     <div className="flex flex-wrap gap-2 pt-1">
+                      {isApprovable(wh) && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => setApproveTarget(wh)}
+                          className="rounded-lg gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Approve
+                        </Button>
+                      )}
                       {hasAction && (
                         <Button
                           type="button"
@@ -522,6 +555,14 @@ export function WarehousesView() {
             setPage(1);
           }}
           itemLabel="warehouses"
+        />
+      )}
+
+      {approveTarget && (
+        <ApproveWarehouseDialog
+          warehouse={approveTarget}
+          onClose={() => setApproveTarget(null)}
+          onChanged={reload}
         />
       )}
 

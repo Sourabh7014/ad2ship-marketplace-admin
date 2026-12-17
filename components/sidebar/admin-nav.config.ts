@@ -7,6 +7,8 @@ import {
   Wallet,
   Users,
   Settings2,
+  TicketPercent,
+  LayoutTemplate,
   UserCog,
   type LucideIcon,
 } from "lucide-react";
@@ -51,6 +53,28 @@ const ADMIN_NAV: NavGroupItem[] = [
       { title: "Refunds", url: "/admin/refunds" },
     ],
   },
+  {
+    title: "Coupons",
+    icon: TicketPercent,
+    items: [
+      { title: "Coupons", url: "/admin/coupons" },
+      { title: "Reports", url: "/admin/coupon-reports" },
+    ],
+  },
+  {
+    title: "Homepage",
+    icon: LayoutTemplate,
+    items: [
+      { title: "Overview", url: "/admin/homepages" },
+      { title: "App Editor", url: "/admin/homepages/app" },
+      { title: "Website Editor", url: "/admin/homepages/web" },
+      { title: "Banners", url: "/admin/homepages/banners" },
+      { title: "Collections", url: "/admin/homepages/collections" },
+      { title: "Campaigns", url: "/admin/homepages/campaigns" },
+      { title: "App Tabs", url: "/admin/homepages/tabs" },
+      { title: "Delivery Settings", url: "/admin/homepages/delivery-settings" },
+    ],
+  },
   { title: "Payouts", url: "/admin/payouts", icon: Wallet },
   { title: "Customers", url: "/admin/customers", icon: Users },
   {
@@ -60,6 +84,7 @@ const ADMIN_NAV: NavGroupItem[] = [
       { title: "Commission Rules", url: "/admin/settings/commission" },
       { title: "GST Rules", url: "/admin/settings/tax" },
       { title: "TCS / TDS Rates", url: "/admin/settings/statutory" },
+      { title: "Checkout Fees", url: "/admin/settings/checkout" },
     ],
   },
   {

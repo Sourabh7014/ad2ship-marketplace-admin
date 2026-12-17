@@ -12,7 +12,16 @@ export type AdminPermission =
   | "settings.manage"
   | "customer.read"
   | "customer.manage"
-  | "admin.manage";
+  | "admin.manage"
+  | "checkout.read"
+  | "checkout.manage"
+  | "coupon.review"
+  | "coupon.read"
+  | "coupon.manage"
+  | "homepage.read"
+  | "homepage.manage"
+  | "homepage.content.manage"
+  | "homepage.publish";
 
 export const ADMIN_PERMISSIONS = {
   SELLER_KYC_READ: "seller.kyc.read" as AdminPermission,
@@ -33,6 +42,18 @@ export const ADMIN_PERMISSIONS = {
   CUSTOMER_MANAGE: "customer.manage" as AdminPermission,
   /** Team members, roles and the audit log. */
   ADMIN_MANAGE: "admin.manage" as AdminPermission,
+  /** Delivery and COD fees, tax choices of checkout. */
+  CHECKOUT_READ: "checkout.read" as AdminPermission,
+  CHECKOUT_MANAGE: "checkout.manage" as AdminPermission,
+  /** Coupons with their budgets, seller agreements and reports. */
+  COUPON_REVIEW: "coupon.review" as AdminPermission,
+  COUPON_READ: "coupon.read" as AdminPermission,
+  COUPON_MANAGE: "coupon.manage" as AdminPermission,
+  /** App & website homepage editor, library, tabs and delivery settings. */
+  HOMEPAGE_READ: "homepage.read" as AdminPermission,
+  HOMEPAGE_MANAGE: "homepage.manage" as AdminPermission,
+  HOMEPAGE_CONTENT: "homepage.content.manage" as AdminPermission,
+  HOMEPAGE_PUBLISH: "homepage.publish" as AdminPermission,
 };
 
 /**
@@ -51,6 +72,10 @@ export const ADMIN_ROUTE_PERMISSIONS: { prefix: string; permission: AdminPermiss
   { prefix: "/admin/refunds", permission: ADMIN_PERMISSIONS.REFUND_APPROVE },
   { prefix: "/admin/payouts", permission: ADMIN_PERMISSIONS.PAYOUT_RELEASE },
   { prefix: "/admin/customers", permission: ADMIN_PERMISSIONS.CUSTOMER_READ },
+  { prefix: "/admin/coupons", permission: ADMIN_PERMISSIONS.COUPON_READ },
+  { prefix: "/admin/coupon-reports", permission: ADMIN_PERMISSIONS.COUPON_READ },
+  { prefix: "/admin/homepages", permission: ADMIN_PERMISSIONS.HOMEPAGE_READ },
+  { prefix: "/admin/settings/checkout", permission: ADMIN_PERMISSIONS.CHECKOUT_READ },
   { prefix: "/admin/settings", permission: ADMIN_PERMISSIONS.SETTINGS_MANAGE },
   { prefix: "/admin/team", permission: ADMIN_PERMISSIONS.ADMIN_MANAGE },
 ];

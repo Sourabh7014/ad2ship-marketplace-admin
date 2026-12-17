@@ -2,15 +2,17 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
-  Eye,
   Package,
+  Pencil,
   RefreshCw,
   Ruler,
   Tag,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +33,10 @@ import {
 import { StatusBadge } from "@/components/admin/status-badge";
 import { ErrorBanner } from "@/components/admin/error-banner";
 import { catalogAdminService } from "@/features/admin/catalog/api.service";
+import {
+  ProductDeleteDialog,
+  ProductEditDialog,
+} from "@/features/admin/catalog/components/product-admin-dialogs";
 import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 import {
@@ -46,8 +52,11 @@ interface ProductDetailViewProps {
 }
 
 export function ProductDetailView({ productId }: ProductDetailViewProps) {
+  const router = useRouter();
   const { user } = useUser();
+  // catalog.qc covers viewing, changing and deleting any seller's product.
   const canView = hasAdminPermission(user, ADMIN_PERMISSIONS.CATALOG_QC);
+  const [dialog, setDialog] = React.useState<"edit" | "delete" | null>(null);
   const validId = isValidUuid(productId);
   const [refreshTick, setRefreshTick] = React.useState(0);
   const requestKey = `${productId}:${canView}:${refreshTick}`;
@@ -151,6 +160,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
   if (!product) return null;
 
   const blockers = product.blockers ?? [];
+  const archived = product.catalogStatus === "ARCHIVED";
 
   const sortedMedia = [...product.media].sort((a, b) => a.sortOrder - b.sortOrder);
   const sortedVariants = [...product.variants].sort(
@@ -237,10 +247,36 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               </div>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 self-start shrink-0 rounded-lg border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              View only
-            </span>
+            <div className="flex flex-col items-start lg:items-end gap-1.5 shrink-0">
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDialog("edit")}
+                  disabled={archived}
+                  className="gap-1.5 rounded-lg"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDialog("delete")}
+                  className="gap-1.5 rounded-lg text-rose-600 hover:text-rose-700 dark:text-rose-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Delete
+                </Button>
+              </div>
+              {archived && (
+                <span className="text-[11px] text-muted-foreground">
+                  Archived products cannot be edited.
+                </span>
+              )}
+            </div>
           </div>
 
           {blockers.length > 0 && (
@@ -587,6 +623,23 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
         title={previewMedia?.title || "Product Media"}
         filePath={previewMedia?.url || null}
       />
+
+      {dialog === "edit" && (
+        <ProductEditDialog
+          product={product}
+          onClose={() => setDialog(null)}
+          onSaved={(updated) =>
+            setSettled({ key: requestKey, product: updated, error: null })
+          }
+        />
+      )}
+      {dialog === "delete" && (
+        <ProductDeleteDialog
+          product={product}
+          onClose={() => setDialog(null)}
+          onDeleted={() => router.push("/admin/catalog/products")}
+        />
+      )}
     </div>
   );
 }

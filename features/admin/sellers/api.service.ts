@@ -15,6 +15,7 @@ import type {
   SellerAccount,
   SellerLedger,
   SellerListing,
+  ListingsByProduct,
   Document,
   GstRegistration,
   OnboardingStatus,
@@ -205,14 +206,13 @@ export const sellerKycService = {
     });
   },
 
-  // 15. GET /admin/sellers/:id/listings — status, q (SKU or title)
-  listListings(
+  // 15. GET /admin/sellers/:id/listings/by-product — status, q (SKU or title); pages count products
+  listListingsByProduct(
     sellerId: string,
     query: { status?: ListingStatus; q?: string; page?: number; limit?: number } = {}
-  ): Promise<PaginatedResult<SellerListing>> {
-    return adminListRequest<"listings", SellerListing>({
-      url: `/sellers/${sellerId}/listings`,
-      listKey: "listings",
+  ) {
+    return adminPagedRequest<ListingsByProduct>({
+      url: `/sellers/${sellerId}/listings/by-product`,
       params: {
         status: query.status,
         q: query.q?.trim(),

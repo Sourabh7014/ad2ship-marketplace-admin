@@ -195,6 +195,8 @@ export interface ServiceArea {
   tatHours: number;
   partnerCode: string | null;
   codAllowed: boolean;
+  /** Rupees per shipment; null = not known. Chooses between warehouses that deliver equally fast. */
+  fulfillmentCost?: number | null;
   isActive: boolean;
 }
 
@@ -443,6 +445,8 @@ export type AdminErrorCode =
   | "WAREHOUSE_NOT_FOUND"
   | "SAME_DAY_NOTHING_TO_APPROVE"
   | "WAREHOUSE_NOT_VERIFIED"
+  | "WAREHOUSE_NOT_PENDING"
+  | "WAREHOUSE_SELLER_NOT_ACTIVE"
   | "SAME_DAY_SELLER_NOT_ACTIVE"
   | "SAME_DAY_NO_LOCATION"
   | "SAME_DAY_CUTOFF_OUTSIDE_HOURS"
@@ -451,6 +455,18 @@ export type AdminErrorCode =
   | "SAME_DAY_PAUSE_NOT_ACTIVE"
   | "SAME_DAY_NOT_ACTIVE_FOR_AREAS"
   | "PRODUCT_NOT_FOUND"
+  | "SESSION_INVALID"
+  | "SESSION_EXPIRED"
+  | "PRODUCT_NOT_OWNER"
+  | "PRODUCT_SELLER_NOT_APPROVED"
+  | "PRODUCT_NOT_EDITABLE"
+  | "PRODUCT_HAS_SIZES"
+  | "PRODUCT_HAS_RESERVED_STOCK"
+  | "STYLE_GROUP_TAKEN"
+  | "ATTRIBUTES_INVALID"
+  | "CATEGORY_NOT_FOUND"
+  | "DEPARTMENT_NOT_FOUND"
+  | "CATEGORY_IN_USE"
   | "BRAND_ACCESS_NOT_FOUND"
   | "BRAND_REQUEST_NOT_FOUND"
   | "BRAND_NOT_FOUND"
@@ -567,6 +583,18 @@ export interface SellerListing {
   stock: ListingStock[];
   createdAt: IsoDate;
   updatedAt: IsoDate;
+}
+
+/** A product with the seller's listings of it, one per size. */
+export interface ListedProduct {
+  id: Id;
+  listings: SellerListing[];
+}
+
+export interface ListingsByProduct {
+  products: ListedProduct[];
+  /** Listings (sizes) matching the filters; `meta.total_items` counts products. */
+  listingCount: number;
 }
 
 export interface InventoryBalance {
@@ -900,6 +928,12 @@ export interface OrderDetail extends Order {
   discountTotal: Money;
   shippingFee: Money;
   codFee: Money;
+  /** The next three are null on orders from before checkout. */
+  couponCode?: string | null;
+  /** GST contained in the grand total. */
+  taxTotal?: Money | null;
+  /** What is still owed or was kept after cancelled parts. */
+  payableTotal?: Money | null;
   cancelledAt: IsoDate | null;
   cancelReason: string | null;
   amounts: {

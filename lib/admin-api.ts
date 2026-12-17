@@ -190,6 +190,55 @@ function cleanObject<T extends Record<string, unknown>>(
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+const inFlightAdminReads = new Map<string, Promise<any>>();
+
+function stableSerialize(value: unknown): string {
+  const normalize = (current: any): any => {
+    if (Array.isArray(current)) return current.map(normalize);
+    if (current instanceof Date) return current.toISOString();
+    if (current && typeof current === "object") {
+      return Object.fromEntries(
+        Object.keys(current)
+          .sort()
+          .map((key) => [key, normalize(current[key])])
+      );
+    }
+    return current;
+  };
+
+  return JSON.stringify(normalize(value)) ?? String(value);
+}
+
+/** Share an identical in-flight read across Strict Mode replays and concurrent views. */
+function requestAdminRead(config: AdminAxiosConfig): Promise<any> {
+  // Never share requests between server-rendered users; this dedupe is for the browser.
+  if (typeof window === "undefined") return apiClient.request(config);
+
+  const token = cookieService.getCookie("admin_token") || cookieService.getCookie("authToken") || "";
+  const key = stableSerialize([
+    config.baseURL ?? "",
+    config.url ?? "",
+    config.params ?? null,
+    token,
+  ]);
+  const existing = inFlightAdminReads.get(key);
+  if (existing) return existing;
+
+  const request = apiClient.request(config);
+  inFlightAdminReads.set(key, request);
+  const clear = () => {
+    if (inFlightAdminReads.get(key) === request) inFlightAdminReads.delete(key);
+  };
+  void request.then(clear, clear);
+  return request;
+}
+
+/**
+ * Proxied by next.config.ts to the API's prefix-less /products, /categories and /departments
+ * routes, which every panel shares.
+ */
+export const SHARED_CATALOG_BASE = "/catalog-api";
+
 export async function adminRequest<T>(config: {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   url: string;
@@ -197,11 +246,14 @@ export async function adminRequest<T>(config: {
   data?: Record<string, unknown>;
   /** Send `null` values as-is: PATCH fields where null clears the stored value. */
   keepNulls?: boolean;
+  /** Overrides the client's `/api` (→ `/admin/...`) base, e.g. SHARED_CATALOG_BASE. */
+  baseURL?: string;
 }): Promise<{ data: T; message: string; statusCode: number }> {
   try {
     const reqConfig: AdminAxiosConfig = {
       method: config.method,
       url: config.url,
+      ...(config.baseURL ? { baseURL: config.baseURL } : {}),
       params: cleanObject(config.params),
       data:
         config.data !== undefined
@@ -213,7 +265,9 @@ export async function adminRequest<T>(config: {
       silentErrorToast: true,
     };
 
-    const res: any = await apiClient.request(reqConfig);
+    const res: any = await (config.method === "GET"
+      ? requestAdminRead(reqConfig)
+      : apiClient.request(reqConfig));
 
     if (!res || res.status === false) {
       throw new AdminApiError({
@@ -250,7 +304,7 @@ export async function adminListRequest<K extends string, T>(config: {
       silentErrorToast: true,
     };
 
-    const res: any = await apiClient.request(reqConfig);
+    const res: any = await requestAdminRead(reqConfig);
 
     if (!res || res.status === false) {
       throw new AdminApiError({
@@ -312,7 +366,7 @@ export async function adminPagedRequest<TData>(config: {
       silentErrorToast: true,
     };
 
-    const res: any = await apiClient.request(reqConfig);
+    const res: any = await requestAdminRead(reqConfig);
 
     if (!res || res.status === false) {
       throw new AdminApiError({

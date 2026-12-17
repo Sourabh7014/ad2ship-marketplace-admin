@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Loader2, PackageCheck, Search, X } from "lucide-react";
+import { Building2, LayoutTemplate, Loader2, PackageCheck, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,8 +18,32 @@ import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 import { getCatalogStatusBadge } from "@/lib/admin-format";
 import { sellerKycService } from "@/features/admin/sellers/api.service";
 import { catalogAdminService } from "@/features/admin/catalog/api.service";
+import { homepagesAdminService } from "@/features/admin/homepages/api.service";
 import { cn } from "@/lib/utils";
 import type { AdminProductListItem, SellerListItem } from "@/types/admin";
+import type { HomeBannerRow, HomeCampaignRow, HomeCollectionRow } from "@/types/homepages";
+
+const subscribeNoop = () => () => {};
+
+const HOMEPAGE_QUICK_LINKS: {
+  key: string;
+  href: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  keywords: string;
+}[] = [
+  { key: "hp-overview", href: "/admin/homepages", title: "Homepage Overview", subtitle: "App & Website live, draft & schedule", badge: "Homepage", keywords: "homepage overview app web draft live" },
+  { key: "hp-app", href: "/admin/homepages/app", title: "App Homepage Editor", subtitle: "Flutter app visual merchandising", badge: "App", keywords: "homepage app flutter editor sections" },
+  { key: "hp-web", href: "/admin/homepages/web", title: "Website Homepage Editor", subtitle: "Desktop & mobile web merchandising", badge: "Website", keywords: "homepage website web editor sections" },
+  { key: "hp-banners", href: "/admin/homepages/banners", title: "Homepage Banners", subtitle: "Shared banner library", badge: "Library", keywords: "homepage banners hero slides" },
+  { key: "hp-collections", href: "/admin/homepages/collections", title: "Homepage Collections", subtitle: "Manual, rule & hybrid product sets", badge: "Library", keywords: "homepage collections rules" },
+  { key: "hp-campaigns", href: "/admin/homepages/campaigns", title: "Homepage Campaigns", subtitle: "Merchandising windows over collections", badge: "Library", keywords: "homepage campaigns deal of the day" },
+  { key: "hp-tabs", href: "/admin/homepages/tabs", title: "App Tabs", subtitle: "Flutter app top navigation tabs", badge: "Settings", keywords: "homepage app tabs women men kids beauty" },
+  { key: "hp-delivery", href: "/admin/homepages/delivery-settings", title: "Delivery Settings", subtitle: "Standard & Quick Drop thresholds", badge: "Settings", keywords: "homepage delivery settings quick drop same day" },
+  { key: "hp-app-versions", href: "/admin/homepages/app/versions", title: "App Version History", subtitle: "Published, scheduled & past app versions", badge: "History", keywords: "homepage app versions history rollback" },
+  { key: "hp-web-versions", href: "/admin/homepages/web/versions", title: "Website Version History", subtitle: "Published, scheduled & past website versions", badge: "History", keywords: "homepage web website versions history rollback" },
+];
 
 interface SearchRow {
   key: string;
@@ -27,7 +51,7 @@ interface SearchRow {
   title: string;
   subtitle: string;
   badge: string;
-  icon: "seller" | "product";
+  icon: "seller" | "product" | "homepage";
 }
 
 export function AdminQuickSearch() {
@@ -35,12 +59,19 @@ export function AdminQuickSearch() {
   const { user } = useUser();
   const containerRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  // The user comes from a cookie, so it is null on the server: render nothing until hydrated.
+  const mounted = React.useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
 
   const canReadSellers = hasAdminPermission(
     user,
     ADMIN_PERMISSIONS.SELLER_KYC_READ
   );
   const canViewProducts = hasAdminPermission(user, ADMIN_PERMISSIONS.CATALOG_QC);
+  const canReadHomepage = hasAdminPermission(user, ADMIN_PERMISSIONS.HOMEPAGE_READ);
 
   const [query, setQuery] = React.useState("");
   const [open, setOpen] = React.useState(false);
@@ -49,15 +80,19 @@ export function AdminQuickSearch() {
     term: string;
     sellers: SellerListItem[];
     products: AdminProductListItem[];
+    banners: HomeBannerRow[];
+    collections: HomeCollectionRow[];
+    campaigns: HomeCampaignRow[];
   } | null>(null);
   const [activeIndex, setActiveIndex] = React.useState(-1);
 
   const term = query.trim().slice(0, 100);
   const debouncedTerm = useDebounce(term, 300);
-  const searchable = term.length >= 2 && (canReadSellers || canViewProducts);
+  const canSearchAny = canReadSellers || canViewProducts || canReadHomepage;
+  const searchable = term.length >= 2 && canSearchAny;
 
   React.useEffect(() => {
-    if (!canReadSellers && !canViewProducts) return;
+    if (!canSearchAny) return;
     const onShortcut = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -71,10 +106,10 @@ export function AdminQuickSearch() {
     };
     window.addEventListener("keydown", onShortcut);
     return () => window.removeEventListener("keydown", onShortcut);
-  }, [canReadSellers, canViewProducts]);
+  }, [canSearchAny]);
 
   React.useEffect(() => {
-    if (debouncedTerm.length < 2 || (!canReadSellers && !canViewProducts)) {
+    if (debouncedTerm.length < 2 || !canSearchAny) {
       return;
     }
 
@@ -93,19 +128,40 @@ export function AdminQuickSearch() {
             .then((r) => r.items)
             .catch(() => [])
         : Promise.resolve([]),
-    ]).then(([sellerRows, productRows]) => {
+      canReadHomepage
+        ? homepagesAdminService
+            .listBanners({ q: debouncedTerm, limit: 3 })
+            .then((r) => r.items)
+            .catch(() => [])
+        : Promise.resolve([]),
+      canReadHomepage
+        ? homepagesAdminService
+            .listCollections({ q: debouncedTerm, limit: 3 })
+            .then((r) => r.items)
+            .catch(() => [])
+        : Promise.resolve([]),
+      canReadHomepage
+        ? homepagesAdminService
+            .listCampaigns({ q: debouncedTerm, limit: 3 })
+            .then((r) => r.items)
+            .catch(() => [])
+        : Promise.resolve([]),
+    ]).then(([sellerRows, productRows, bannerRows, collectionRows, campaignRows]) => {
       if (!active) return;
       setSettled({
         term: debouncedTerm,
         sellers: sellerRows,
         products: productRows,
+        banners: bannerRows,
+        collections: collectionRows,
+        campaigns: campaignRows,
       });
     });
 
     return () => {
       active = false;
     };
-  }, [debouncedTerm, canReadSellers, canViewProducts]);
+  }, [debouncedTerm, canReadSellers, canViewProducts, canReadHomepage, canSearchAny]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -121,8 +177,31 @@ export function AdminQuickSearch() {
   const loading = searchable && settled?.term !== term;
 
   const rows: SearchRow[] = React.useMemo(() => {
-    if (!searchable || !settled || settled.term !== term) return [];
+    if (!searchable) return [];
     const out: SearchRow[] = [];
+    const lower = term.toLowerCase();
+
+    if (canReadHomepage) {
+      for (const link of HOMEPAGE_QUICK_LINKS) {
+        if (
+          link.title.toLowerCase().includes(lower) ||
+          link.subtitle.toLowerCase().includes(lower) ||
+          link.keywords.includes(lower)
+        ) {
+          out.push({
+            key: link.key,
+            href: link.href,
+            title: link.title,
+            subtitle: link.subtitle,
+            badge: link.badge,
+            icon: "homepage",
+          });
+        }
+      }
+    }
+
+    if (!settled || settled.term !== term) return out;
+
     for (const s of settled.sellers) {
       out.push({
         key: `seller-${s.id}`,
@@ -145,10 +224,40 @@ export function AdminQuickSearch() {
         icon: "product",
       });
     }
+    for (const b of settled.banners) {
+      out.push({
+        key: `banner-${b.id}`,
+        href: `/admin/homepages/banners?id=${b.id}`,
+        title: b.name,
+        subtitle: `${b.platform === "APP" ? "App" : "Website"} banner${b.title ? ` · ${b.title}` : ""}`,
+        badge: b.status,
+        icon: "homepage",
+      });
+    }
+    for (const c of settled.collections) {
+      out.push({
+        key: `collection-${c.id}`,
+        href: `/admin/homepages/collections?id=${c.id}`,
+        title: c.title,
+        subtitle: `${c.type} collection · ${c.slug}`,
+        badge: c.isActive ? "Active" : "Off",
+        icon: "homepage",
+      });
+    }
+    for (const cmp of settled.campaigns) {
+      out.push({
+        key: `campaign-${cmp.id}`,
+        href: `/admin/homepages/campaigns?id=${cmp.id}`,
+        title: cmp.name,
+        subtitle: `Campaign · ${cmp.collection.name}`,
+        badge: cmp.status,
+        icon: "homepage",
+      });
+    }
     return out;
-  }, [searchable, settled, term]);
+  }, [searchable, settled, term, canReadHomepage]);
 
-  if (!canReadSellers && !canViewProducts) {
+  if (!mounted || !canSearchAny) {
     return null;
   }
 
@@ -222,6 +331,8 @@ export function AdminQuickSearch() {
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
           {row.icon === "seller" ? (
             <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : row.icon === "homepage" ? (
+            <LayoutTemplate className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
             <PackageCheck className="h-3.5 w-3.5" aria-hidden="true" />
           )}
@@ -275,7 +386,11 @@ export function AdminQuickSearch() {
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
-          placeholder="Search sellers, PAN, products..."
+          placeholder={
+            canReadHomepage && !canReadSellers && !canViewProducts
+              ? "Search homepage, banners, collections..."
+              : "Search sellers, products, homepage..."
+          }
           className="w-full h-9 pl-9 pr-14 bg-muted/60 border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:border-primary focus-visible:bg-background transition-all rounded-lg text-sm"
         />
         {query ? (
@@ -333,7 +448,11 @@ export function AdminQuickSearch() {
                 setActiveIndex(-1);
               }}
               onKeyDown={onKeyDown}
-              placeholder="Search sellers, PAN, products..."
+              placeholder={
+            canReadHomepage && !canReadSellers && !canViewProducts
+              ? "Search homepage, banners, collections..."
+              : "Search sellers, products, homepage..."
+          }
               className="h-10 pl-9 pr-9 rounded-lg"
             />
             {query && (

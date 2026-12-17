@@ -13,6 +13,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -40,29 +47,44 @@ import useDebounce from "@/hooks/use-debounce";
 import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 import {
+  GENDER_OPTIONS,
   formatDateTime,
   getCatalogStatusBadge,
   isValidUuid,
 } from "@/lib/admin-format";
 import { parseAdminApiError, type AdminApiError } from "@/lib/admin-api";
-import { catalogAdminService } from "@/features/admin/catalog/api.service";
+import {
+  catalogAdminService,
+  type ProductListStatus,
+} from "@/features/admin/catalog/api.service";
 import type {
-  CatalogStatus,
+  Gender,
   PaginationLink,
   PaginationMeta,
   AdminProductListItem,
 } from "@/types/admin";
 import { cn } from "@/lib/utils";
 
-type StatusFilter = CatalogStatus | "ALL";
+type StatusFilter = ProductListStatus | "ALL";
+type GenderFilter = Gender | "ALL";
 
+// The API filters by DRAFT or ACTIVE only (?status=PAUSED is refused with "Select a valid status").
 const CATALOG_STATUS_TABS: { value: StatusFilter; label: string }[] = [
   { value: "ALL", label: "All" },
   { value: "ACTIVE", label: "Active" },
   { value: "DRAFT", label: "Draft" },
-  { value: "PAUSED", label: "Paused" },
-  { value: "ARCHIVED", label: "Archived" },
 ];
+
+// The backend counts these as drafts, so old links open the Draft tab.
+const DRAFT_ALIASES = ["PAUSED", "QC_PENDING", "QC_REJECTED"];
+
+function parseStatusParam(raw: string | null | undefined): StatusFilter {
+  const value = (raw || "ALL").toUpperCase();
+  if (DRAFT_ALIASES.includes(value)) return "DRAFT";
+  return CATALOG_STATUS_TABS.some((t) => t.value === value)
+    ? (value as StatusFilter)
+    : "ALL";
+}
 
 export function ProductsListView() {
   const router = useRouter();
@@ -72,16 +94,9 @@ export function ProductsListView() {
   // Permission is still named catalog.qc on the backend; it now only grants viewing.
   const canView = hasAdminPermission(user, ADMIN_PERMISSIONS.CATALOG_QC);
 
-  const initialStatus = (searchParams?.get("status") || "ALL").toUpperCase();
-  // Old links such as ?status=QC_PENDING fall back to All.
-  const validInitialStatus = CATALOG_STATUS_TABS.some(
-    (t) => t.value === initialStatus
-  )
-    ? (initialStatus as StatusFilter)
-    : "ALL";
-
-  const [statusFilter, setStatusFilter] =
-    React.useState<StatusFilter>(validInitialStatus);
+  const [statusFilter, setStatusFilter] = React.useState<StatusFilter>(() =>
+    parseStatusParam(searchParams?.get("status"))
+  );
   const [searchInput, setSearchInput] = React.useState(
     searchParams?.get("q") || ""
   );
@@ -93,6 +108,12 @@ export function ProductsListView() {
   );
   const [brandIdFilter, setBrandIdFilter] = React.useState(
     searchParams?.get("brandId") || ""
+  );
+  const initialGender = (searchParams?.get("gender") || "").toUpperCase();
+  const [genderFilter, setGenderFilter] = React.useState<GenderFilter>(
+    GENDER_OPTIONS.some((g) => g.value === initialGender)
+      ? (initialGender as Gender)
+      : "ALL"
   );
   const [page, setPage] = React.useState<number>(
     Math.max(1, Number(searchParams?.get("page") || 1) || 1)
@@ -114,7 +135,7 @@ export function ProductsListView() {
   const hasInvalidUuid =
     invalidSellerUuid || invalidCategoryUuid || invalidBrandUuid;
 
-  const requestKey = `${canView}:${statusFilter}:${trimmedQ}:${sellerIdFilter.trim()}:${categoryIdFilter.trim()}:${brandIdFilter.trim()}:${page}:${limit}:${refreshTick}`;
+  const requestKey = `${canView}:${statusFilter}:${trimmedQ}:${sellerIdFilter.trim()}:${categoryIdFilter.trim()}:${brandIdFilter.trim()}:${genderFilter}:${page}:${limit}:${refreshTick}`;
   const [settled, setSettled] = React.useState<{
     key: string;
     items: AdminProductListItem[];
@@ -138,6 +159,7 @@ export function ProductsListView() {
         sellerId: sellerIdFilter.trim() || undefined,
         categoryId: categoryIdFilter.trim() || undefined,
         brandId: brandIdFilter.trim() || undefined,
+        gender: genderFilter === "ALL" ? undefined : genderFilter,
         page,
         limit,
       })
@@ -178,6 +200,7 @@ export function ProductsListView() {
     sellerIdFilter,
     categoryIdFilter,
     brandIdFilter,
+    genderFilter,
     page,
     limit,
     requestKey,
@@ -190,6 +213,7 @@ export function ProductsListView() {
     if (sellerIdFilter.trim()) params.set("sellerId", sellerIdFilter.trim());
     if (categoryIdFilter.trim()) params.set("categoryId", categoryIdFilter.trim());
     if (brandIdFilter.trim()) params.set("brandId", brandIdFilter.trim());
+    if (genderFilter !== "ALL") params.set("gender", genderFilter);
     if (page > 1) params.set("page", String(page));
     if (limit !== 20) params.set("limit", String(limit));
     const qs = params.toString();
@@ -203,6 +227,7 @@ export function ProductsListView() {
     sellerIdFilter,
     categoryIdFilter,
     brandIdFilter,
+    genderFilter,
     page,
     limit,
     router,
@@ -232,14 +257,15 @@ export function ProductsListView() {
     searchInput.trim().length > 0 ||
     sellerIdFilter.trim().length > 0 ||
     categoryIdFilter.trim().length > 0 ||
-    brandIdFilter.trim().length > 0;
+    brandIdFilter.trim().length > 0 ||
+    genderFilter !== "ALL";
 
   return (
     <div className="p-4 sm:p-6 space-y-5 max-w-[1600px] mx-auto">
       <AdminPageHeader
         eyebrow="Catalog"
         title="Products"
-        description="View-only list of every catalog product with its attributes, media, size chart, and variants. Newest products appear first."
+        description="Every seller's catalog products, newest first. Open a product to see its details, edit it or delete it."
         actions={
           <Button
             type="button"
@@ -263,15 +289,39 @@ export function ProductsListView() {
 
       <Card className="border-border/80 bg-card py-4 shadow-xs">
         <CardContent className="px-4 sm:px-5 space-y-4">
-          <FilterTabGroup
-            options={CATALOG_STATUS_TABS}
-            value={statusFilter}
-            onChange={(next) => {
-              setStatusFilter(next);
-              setPage(1);
-            }}
-            ariaLabel="Filter products by status"
-          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <FilterTabGroup
+              options={CATALOG_STATUS_TABS}
+              value={statusFilter}
+              onChange={(next) => {
+                setStatusFilter(next);
+                setPage(1);
+              }}
+              ariaLabel="Filter products by status"
+            />
+            <Select
+              value={genderFilter}
+              onValueChange={(next) => {
+                setGenderFilter(next as GenderFilter);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger
+                aria-label="Filter products by gender"
+                className="w-40 rounded-lg"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All genders</SelectItem>
+                {GENDER_OPTIONS.map((g) => (
+                  <SelectItem key={g.value} value={g.value}>
+                    {g.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="relative">
@@ -369,6 +419,7 @@ export function ProductsListView() {
                   setSellerIdFilter("");
                   setCategoryIdFilter("");
                   setBrandIdFilter("");
+                  setGenderFilter("ALL");
                   setPage(1);
                 }}
                 className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground mr-auto sm:mr-0"
