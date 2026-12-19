@@ -39,6 +39,8 @@ export interface ListReturnsQuery {
   limit?: number;
 }
 
+export type DeliveryScan = "IN_TRANSIT" | "OUT_FOR_DELIVERY" | "DELIVERED";
+
 /** order.manage */
 export const ordersAdminService = {
   list(query: ListOrdersQuery = {}): Promise<PaginatedResult<Order>> {
@@ -51,6 +53,18 @@ export const ordersAdminService = {
 
   get(id: string) {
     return adminRequest<OrderDetail>({ method: "GET", url: `/orders/${id}` });
+  },
+
+  deliveryDemo(
+    id: string,
+    fulfillmentId: string,
+    body: { shipmentId: string; status: DeliveryScan; codCollected?: number }
+  ) {
+    return adminRequest<OrderDetail>({
+      method: "POST",
+      url: `/orders/${id}/fulfillments/${fulfillmentId}/delivery-demo`,
+      data: body,
+    });
   },
 
   /** The message says when a refund now waits for approval. */

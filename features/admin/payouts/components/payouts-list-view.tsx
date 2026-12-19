@@ -87,6 +87,11 @@ export function PayoutsListView() {
         description="Payouts move Pending → Processing → Paid. A failed payout returns the money to the seller's ledger."
         actions={
           <>
+            {process.env.NODE_ENV === "development" && (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/admin/payouts/settlements">Settlement demo</Link>
+              </Button>
+            )}
             <RefreshButton loading={list.loading} onClick={list.reload} />
             <Button type="button" size="sm" onClick={() => setCreating(true)} className="gap-1.5 rounded-lg">
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />

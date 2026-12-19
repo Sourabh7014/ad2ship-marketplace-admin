@@ -185,4 +185,21 @@ export const settingsAdminService = {
       url: `/settings/statutory-rates/${id}`,
     });
   },
+
+  // ── Quick (same-day) delivery ─────────────────────────────────────────────
+  getSameDayDelivery() {
+    return adminRequest<{ isEnabled: boolean }>({
+      method: "GET",
+      url: "/settings/same-day-delivery",
+    });
+  },
+
+  /** Live at once for the seller panel, the website and the app. */
+  setSameDayDelivery(isEnabled: boolean) {
+    return adminRequest<{ isEnabled: boolean }>({
+      method: "PUT",
+      url: "/settings/same-day-delivery",
+      data: { isEnabled },
+    });
+  },
 };

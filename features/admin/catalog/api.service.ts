@@ -1,6 +1,7 @@
 import {
   SHARED_CATALOG_BASE,
   adminListRequest,
+  adminPagedRequest,
   adminRequest,
 } from "@/lib/admin-api";
 import type {
@@ -12,6 +13,7 @@ import type {
   Gender,
   PaginatedResult,
   AdminProductDetail,
+  AdminProductGroupsPage,
   AdminProductListItem,
 } from "@/types/admin";
 
@@ -92,6 +94,25 @@ export const catalogAdminService = {
     return adminListRequest<"products", AdminProductListItem>({
       url: "/catalog/products",
       listKey: "products",
+      params: {
+        status: query.status,
+        q: query.q?.trim(),
+        sellerId: query.sellerId?.trim(),
+        categoryId: query.categoryId?.trim(),
+        brandId: query.brandId?.trim(),
+        gender: query.gender,
+        page: query.page,
+        limit: query.limit,
+      },
+    });
+  },
+
+  // 1a. GET /admin/catalog/products/groups — the same filters, one row per design with its
+  // colours, sizes and listings nested. meta pages count designs; data.totals counts designs,
+  // colours, sizes, listings and sellers for the whole filter.
+  listProductGroups(query: ListProductsQuery = {}) {
+    return adminPagedRequest<AdminProductGroupsPage>({
+      url: "/catalog/products/groups",
       params: {
         status: query.status,
         q: query.q?.trim(),

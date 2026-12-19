@@ -75,7 +75,16 @@ const ADMIN_NAV: NavGroupItem[] = [
       { title: "Delivery Settings", url: "/admin/homepages/delivery-settings" },
     ],
   },
-  { title: "Payouts", url: "/admin/payouts", icon: Wallet },
+  process.env.NODE_ENV === "development"
+    ? {
+        title: "Payouts",
+        icon: Wallet,
+        items: [
+          { title: "Seller payouts", url: "/admin/payouts" },
+          { title: "Settlement demo", url: "/admin/payouts/settlements" },
+        ],
+      }
+    : { title: "Payouts", url: "/admin/payouts", icon: Wallet },
   { title: "Customers", url: "/admin/customers", icon: Users },
   {
     title: "Settings",
@@ -85,6 +94,7 @@ const ADMIN_NAV: NavGroupItem[] = [
       { title: "GST Rules", url: "/admin/settings/tax" },
       { title: "TCS / TDS Rates", url: "/admin/settings/statutory" },
       { title: "Checkout Fees", url: "/admin/settings/checkout" },
+      { title: "Quick Delivery", url: "/admin/settings/quick-delivery" },
     ],
   },
   {

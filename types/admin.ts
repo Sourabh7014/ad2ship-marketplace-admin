@@ -292,6 +292,86 @@ export interface AdminProductListItem {
   updatedAt: IsoDate;
 }
 
+/** The product owner's listing on a size, in a grouped product list. */
+export interface AdminGroupListing {
+  id: Id;
+  sellerSku: string;
+  mrp: Money;
+  sellingPrice: Money;
+  listingStatus: ListingStatus;
+  listingStatusLabel: string;
+  blockedReason: string | null;
+}
+
+export interface AdminGroupSize {
+  id: Id;
+  size: string;
+  variantCode: string;
+  isActive: boolean;
+  /** null: the product's seller has not priced this size. */
+  ownerListing: AdminGroupListing | null;
+  /** Listings other sellers have on this size. */
+  otherSellerListings: number;
+}
+
+/** One colour (a product) inside a group. */
+export interface AdminGroupProduct {
+  id: Id;
+  title: string;
+  baseColour: string;
+  styleGroupCode: string | null;
+  brandStyleCode: string | null;
+  catalogStatus: CatalogStatus | LegacyCatalogStatus;
+  catalogStatusLabel: string;
+  mainImageUrl: string | null;
+  imageCount: number;
+  updatedAt: IsoDate;
+  sizes: AdminGroupSize[];
+}
+
+/**
+ * A row of GET /admin/catalog/products/groups: one design of one seller. The backend groups
+ * colours by style group code within the same seller, brand and product type — never across
+ * sellers and never by title. Read-only: sellers publish their own products.
+ */
+export interface AdminProductGroup {
+  key: string;
+  styleGroupCode: string | null;
+  seller: SellerRef | null;
+  title: string;
+  brand: Ref;
+  category: Ref;
+  gender: string;
+  genderLabel: string;
+  mainImageUrl: string | null;
+  productCount: number;
+  liveProductCount: number;
+  draftProductCount: number;
+  sizeCount: number;
+  ownerListingCount: number;
+  /** Listings of every seller on these sizes. */
+  listingCount: number;
+  liveListingCount: number;
+  updatedAt: IsoDate;
+  products: AdminGroupProduct[];
+}
+
+/** Counts for every group the filters match, each counted on its own. */
+export interface ProductGroupTotals {
+  groups: number;
+  products: number;
+  liveProducts: number;
+  variants: number;
+  listings: number;
+  liveListings: number;
+  sellers: number;
+}
+
+export interface AdminProductGroupsPage {
+  groups: AdminProductGroup[];
+  totals: ProductGroupTotals;
+}
+
 export interface AdminProductDetail extends AdminProductListItem {
   description: string | null;
   styleGroupCode: string | null;
@@ -922,6 +1002,7 @@ export interface FulfillmentOrder {
 }
 
 export interface OrderDetail extends Order {
+  deliveryDemoEnabled?: boolean;
   shippingAddress: unknown;
   shipPincode: string | null;
   itemsTotal: Money;

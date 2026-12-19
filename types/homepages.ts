@@ -89,6 +89,7 @@ export type HomeOptionType =
 export type DeliveryStatus = "AVAILABLE" | "UNAVAILABLE" | "UNKNOWN";
 export type DeliveryReason =
   | "PINCODE_REQUIRED"
+  | "TURNED_OFF"
   | "PINCODE_NOT_SERVED"
   | "CLOSED_TODAY"
   | "CUTOFF_PASSED"

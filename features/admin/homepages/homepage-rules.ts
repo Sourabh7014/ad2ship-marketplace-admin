@@ -296,6 +296,7 @@ export const SLOT_LABELS: Record<HomeSlot, string> = {
 
 export const DELIVERY_REASON_TEXT: Record<string, string> = {
   PINCODE_REQUIRED: "Enter a 6-digit Indian pincode to check delivery availability.",
+  TURNED_OFF: "Quick delivery is switched off in Settings.",
   PINCODE_NOT_SERVED: "This pincode is not currently served for this delivery type.",
   CLOSED_TODAY: "Serving warehouses are closed today.",
   CUTOFF_PASSED: "Today's same-day order cutoff has passed.",

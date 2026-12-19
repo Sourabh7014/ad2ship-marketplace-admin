@@ -1,10 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ChevronRight,
   PackageCheck,
   RefreshCw,
   Search,
@@ -22,14 +20,6 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -39,17 +29,14 @@ import {
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { FilterTabGroup } from "@/components/admin/filter-tabs";
 import { PermissionRequiredCard } from "@/components/admin/permission-card";
-import { AuthenticatedImage } from "@/components/admin/authenticated-media";
-import { StatusBadge } from "@/components/admin/status-badge";
 import { ErrorBanner } from "@/components/admin/error-banner";
 import { AdminPaginationBar } from "@/components/admin/pagination-bar";
+import { ProductGroupsTable } from "@/features/admin/catalog/components/product-groups-table";
 import useDebounce from "@/hooks/use-debounce";
 import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 import {
   GENDER_OPTIONS,
-  formatDateTime,
-  getCatalogStatusBadge,
   isValidUuid,
 } from "@/lib/admin-format";
 import { parseAdminApiError, type AdminApiError } from "@/lib/admin-api";
@@ -61,7 +48,8 @@ import type {
   Gender,
   PaginationLink,
   PaginationMeta,
-  AdminProductListItem,
+  AdminProductGroup,
+  ProductGroupTotals,
 } from "@/types/admin";
 import { cn } from "@/lib/utils";
 
@@ -138,7 +126,8 @@ export function ProductsListView() {
   const requestKey = `${canView}:${statusFilter}:${trimmedQ}:${sellerIdFilter.trim()}:${categoryIdFilter.trim()}:${brandIdFilter.trim()}:${genderFilter}:${page}:${limit}:${refreshTick}`;
   const [settled, setSettled] = React.useState<{
     key: string;
-    items: AdminProductListItem[];
+    items: AdminProductGroup[];
+    totals: ProductGroupTotals | null;
     meta: PaginationMeta;
     link: PaginationLink;
     error: AdminApiError | null;
@@ -153,7 +142,7 @@ export function ProductsListView() {
     let active = true;
 
     catalogAdminService
-      .listProducts({
+      .listProductGroups({
         status: statusFilter === "ALL" ? undefined : statusFilter,
         q: trimmedQ || undefined,
         sellerId: sellerIdFilter.trim() || undefined,
@@ -167,7 +156,8 @@ export function ProductsListView() {
         if (!active) return;
         setSettled({
           key: requestKey,
-          items: res.items,
+          items: res.data?.groups ?? [],
+          totals: res.data?.totals ?? null,
           meta: res.meta,
           link: res.link,
           error: null,
@@ -178,6 +168,7 @@ export function ProductsListView() {
         setSettled((prev) => ({
           key: requestKey,
           items: prev?.items ?? [],
+          totals: prev?.totals ?? null,
           meta: prev?.meta ?? {
             total_pages: 1,
             total_items: 0,
@@ -243,7 +234,8 @@ export function ProductsListView() {
   }
 
   const loading = canView && !hasInvalidUuid && settled?.key !== requestKey;
-  const products = settled?.items ?? [];
+  const groups = settled?.items ?? [];
+  const totals = settled?.totals ?? null;
   const meta: PaginationMeta = settled?.meta ?? {
     total_pages: 1,
     total_items: 0,
@@ -265,7 +257,7 @@ export function ProductsListView() {
       <AdminPageHeader
         eyebrow="Catalog"
         title="Products"
-        description="Every seller's catalog products, newest first. Open a product to see its details, edit it or delete it."
+        description="Every seller's products, one row per design with its colours and sizes underneath. Open a colour to see, edit or delete it. Sellers publish their own products."
         actions={
           <Button
             type="button"
@@ -427,12 +419,7 @@ export function ProductsListView() {
                 Clear filters
               </Button>
             )}
-            <span>
-              Total matching:{" "}
-              <span className="font-semibold text-foreground tabular-nums">
-                {meta.total_items}
-              </span>
-            </span>
+            <ProductCounts totals={totals} fallback={meta.total_items} />
           </div>
         </CardContent>
       </Card>
@@ -454,7 +441,7 @@ export function ProductsListView() {
               </div>
             ))}
           </div>
-        ) : products.length === 0 ? (
+        ) : groups.length === 0 ? (
           <Empty className="py-16">
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -467,149 +454,7 @@ export function ProductsListView() {
             </EmptyHeader>
           </Empty>
         ) : (
-          <>
-            <div className="hidden lg:block">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Product</TableHead>
-                    <TableHead>Brand &amp; Category</TableHead>
-                    <TableHead>Seller</TableHead>
-                    <TableHead>Specs</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Created / Updated</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {products.map((p) => (
-                    <TableRow
-                      key={p.id}
-                      className="cursor-pointer"
-                      onClick={() =>
-                        router.push(`/admin/catalog/products/${p.id}`)
-                      }
-                    >
-                      <TableCell className="whitespace-normal">
-                        <div className="flex items-center gap-3 min-w-[220px] max-w-[280px]">
-                          <AuthenticatedImage
-                            srcPath={p.mainImageUrl}
-                            alt={p.title}
-                            className="h-11 w-11 rounded-lg object-cover border border-border shrink-0"
-                            fallbackClassName="h-11 w-11 shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <div className="font-semibold text-foreground line-clamp-2 wrap-anywhere">
-                              {p.title}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              {p.genderLabel} · {p.baseColour}
-                            </div>
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="whitespace-normal">
-                        <div className="text-xs">
-                          <div className="font-semibold text-foreground">
-                            {p.brand.name}
-                          </div>
-                          <div className="text-muted-foreground">
-                            {p.category.name}
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      <TableCell>
-                        {p.seller ? (
-                          <div className="text-xs">
-                            <div className="font-semibold text-foreground">
-                              {p.seller.displayName}
-                            </div>
-                            <div className="text-muted-foreground truncate max-w-[180px]">
-                              {p.seller.legalName}
-                            </div>
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground">—</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell>
-                        <div className="text-xs text-muted-foreground tabular-nums">
-                          {p.imageCount} img · {p.sizeCount} sizes
-                        </div>
-                      </TableCell>
-
-                      <TableCell>
-                        <StatusBadge {...getCatalogStatusBadge(p)} />
-                      </TableCell>
-
-                      <TableCell>
-                        <div className="text-xs tabular-nums">
-                          <div className="text-foreground">
-                            {formatDateTime(p.createdAt)}
-                          </div>
-                          <div className="text-muted-foreground">
-                            {formatDateTime(p.updatedAt)}
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      <TableCell
-                        className="text-right"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Button
-                          asChild
-                          size="sm"
-                          variant="outline"
-                          className="rounded-lg gap-1"
-                        >
-                          <Link href={`/admin/catalog/products/${p.id}`}>
-                            View
-                            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </Link>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-
-            <div className="lg:hidden divide-y divide-border/70">
-              {products.map((p) => (
-                <Link
-                  key={p.id}
-                  href={`/admin/catalog/products/${p.id}`}
-                  className="flex items-start gap-3 p-4 hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <AuthenticatedImage
-                    srcPath={p.mainImageUrl}
-                    alt={p.title}
-                    className="h-14 w-14 rounded-lg object-cover border border-border shrink-0"
-                    fallbackClassName="h-14 w-14 shrink-0"
-                  />
-                  <div className="flex-1 min-w-0 space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="font-semibold text-sm text-foreground truncate">
-                        {p.title}
-                      </p>
-                      <StatusBadge {...getCatalogStatusBadge(p)} />
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {p.brand.name} · {p.category.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      {p.seller?.displayName || "—"} · {p.imageCount} imgs ·{" "}
-                      {p.sizeCount} sizes
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </>
+          <ProductGroupsTable groups={groups} />
         )}
       </Card>
 
@@ -625,6 +470,37 @@ export function ProductsListView() {
           itemLabel="products"
         />
       )}
+    </div>
+  );
+}
+
+/** Designs, colours, sizes and listings counted apart (a listing is one size of one seller). */
+function ProductCounts({
+  totals,
+  fallback,
+}: {
+  totals: ProductGroupTotals | null;
+  fallback: number;
+}) {
+  const items: [string, number | string][] = totals
+    ? [
+        ["Products", totals.groups],
+        ["Colours", totals.products],
+        ["Sizes", totals.variants],
+        ["Listings live", `${totals.liveListings} / ${totals.listings}`],
+        ["Sellers", totals.sellers],
+      ]
+    : [["Products", fallback]];
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      {items.map(([label, value]) => (
+        <span key={label}>
+          {label}:{" "}
+          <span className="font-semibold text-foreground tabular-nums">
+            {value}
+          </span>
+        </span>
+      ))}
     </div>
   );
 }

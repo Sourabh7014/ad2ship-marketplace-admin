@@ -60,6 +60,7 @@ import {
   CANCELLABLE_FULFILLMENT_STATUSES,
   ordersAdminService,
 } from "@/features/admin/orders/api.service";
+import { DeliveryDemo } from "./delivery-demo";
 import { AddressBlock, RefundsTable, ShipmentList } from "./order-shared";
 import type { FulfillmentOrder, OrderDetail } from "@/types/admin";
 import { cn } from "@/lib/utils";
@@ -118,13 +119,23 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
   }
 
   const refundable = toAmount(order.amounts?.refundable) ?? 0;
-  const canCancelOrder = order.status !== "CANCELLED" && order.status !== "COMPLETED";
+  const canCancelOrder = order.status !== "CANCELLED" && order.status !== "COMPLETED" &&
+    order.fulfillmentOrders.every((part) =>
+      part.status === "CANCELLED" || CANCELLABLE_FULFILLMENT_STATUSES.includes(part.status)
+    );
 
   return (
     <div className="p-3 sm:p-5 lg:p-6 space-y-5 max-w-[1500px] mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink href="/admin/orders" label="Back to Orders" />
-        <RefreshButton loading={query.loading} onClick={query.reload} label="Reload" />
+        <div className="flex flex-wrap items-center gap-2">
+          {order.deliveryDemoEnabled && hasAdminPermission(user, ADMIN_PERMISSIONS.PAYOUT_RELEASE) && (
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/payouts/settlements">Seller settlements</Link>
+            </Button>
+          )}
+          <RefreshButton loading={query.loading} onClick={query.reload} label="Reload" />
+        </div>
       </div>
 
       {query.error && <ErrorBanner error={query.error} onRetry={query.reload} />}
@@ -193,6 +204,10 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
           </div>
         </CardContent>
       </Card>
+
+      {order.deliveryDemoEnabled && (
+        <DeliveryDemo key={order.id} order={order} loading={query.loading} onUpdated={applyOrder} onStale={query.reload} />
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <SectionCard title="Customer">
