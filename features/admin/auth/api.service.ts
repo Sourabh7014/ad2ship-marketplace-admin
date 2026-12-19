@@ -1,55 +1,49 @@
 import BaseService from "@/lib/api.service";
 import apiClient from "@/lib/axios";
+import type { AdminProfile, SendOTPData, VerifyOTPResult } from "./types";
 
-// marketplace-backend admin auth takes one `identifier` (email or mobile) instead of email / mobile.
-const toIdentifier = (data: { mobile?: string; email?: string }) =>
-  data.email ?? data.mobile ?? "";
-
-interface LoginResponse {
-  id: string;
-  email: string;
-  name: string;
-  role: string;
-  accessToken: string;
-  refreshToken: string;
-}
-
-interface OTPResponse {
-  email: string;
-}
-
+// "/api/auth/*" is rewritten to the backend's "/admin/auth/*" (next.config.ts).
 class authService extends BaseService {
   constructor() {
     super("auth");
   }
 
-
-  async sendOTP(data: { mobile?: string; email?: string }) {
-    return await this.post("send-otp", { identifier: toIdentifier(data) }, {}, false);
+  // identifier: email ("admin@ad2ship.com") or mobile ("+91 98765 43210")
+  async sendOTP(data: { identifier: string }): Promise<SendOTPData> {
+    return await this.post("send-otp", data, {}, false);
   }
 
-  // The backend puts the admin in `data` and the JWT in `auth_token`; BaseService.post would
-  // drop the token, so call the client directly and hand the form `accessToken` as it expects.
-  // There is no separate refresh token: POST auth/refresh renews the same bearer token.
-  async verifyOTP(data: { mobile?: string; email?: string; otp: string }) {
-    const res: any = await apiClient.post("/auth/verify-otp", {
-      identifier: toIdentifier(data),
-      otp: data.otp,
-    });
-    if (!res?.status || !res?.auth_token) {
-      throw new Error(res?.message || "Verification failed");
+  async resendOTP(data: { identifier: string }): Promise<SendOTPData> {
+    return await this.post("resend-otp", data, {}, false);
+  }
+
+  // Calls apiClient directly: BaseService drops auth_token from what it returns.
+  async verifyOTP(data: { identifier: string; otp: string }): Promise<VerifyOTPResult> {
+    const res: any = await apiClient.post("/auth/verify-otp", data);
+    if (!res || res.status === false) {
+      throw new Error(res?.message || "Invalid OTP. Please try again.");
     }
-    return { ...res.data, accessToken: res.auth_token, refreshToken: res.auth_token };
+    return { admin: res.data, token: res.auth_token };
+  }
+
+  async getMe(): Promise<AdminProfile> {
+    return await this.get("me");
   }
 
 
-  async refreshToken(data: { refreshToken: string }) {
-    return await this.post("refresh", data, {}, false);
+  // POST /admin/auth/refresh — no body, just the token. Returns the admin profile and a new
+  // token in auth_token; the token sent with this request stops working at once.
+  async refreshSession(): Promise<VerifyOTPResult> {
+    const res: any = await apiClient.post("/auth/refresh");
+    if (!res || res.status === false || !res.auth_token) {
+      throw new Error(res?.message || "Could not renew the session.");
+    }
+    return { admin: res.data, token: res.auth_token };
   }
 
-
+  // POST /admin/auth/logout — no body. Ends this token's session on the server.
   async logout() {
-    return await this.post("logout", {});
+    return await apiClient.post("/auth/logout");
   }
 
 

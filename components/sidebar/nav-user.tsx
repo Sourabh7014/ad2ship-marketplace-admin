@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { LogOut, ChevronUp } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
+import { ChevronsUpDown } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -9,17 +9,33 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
+import { useSidebar } from "@/components/ui/sidebar";
 import { UserDropdownContent } from "./user-dropdown-content";
 import { ChangePasswordDialog } from "./change-password-dialog";
 import { cn } from "@/lib/utils";
 import { cookieService } from "@/lib/cookie";
 import { useUser } from "@/context/UserContext";
+
+const subscribeNoop = () => () => {};
+
+function readCookieUser(): any {
+  if (typeof window === "undefined") return null;
+  try {
+    const isSeller =
+      window.location.pathname.startsWith("/seller") ||
+      window.location.pathname.startsWith("/store") ||
+      window.location.pathname.startsWith("/logistics");
+    if (isSeller) {
+      const sellerStr = cookieService.getCookie("seller_user") || cookieService.getCookie("user");
+      if (sellerStr) return JSON.parse(sellerStr);
+    }
+    const adminStr = cookieService.getCookie("admin_user") || cookieService.getCookie("user");
+    if (adminStr) return JSON.parse(adminStr);
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 export function NavUser({
   user,
@@ -35,33 +51,15 @@ export function NavUser({
   const { user: globalUser } = useUser();
   const { isMobile, setOpen } = useSidebar();
   const [menuOpen, setMenuOpen] = useState(false);
-
   const [changePwdOpen, setChangePwdOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [cookieUser, setCookieUser] = useState<any>(null);
 
-  useEffect(() => {
-    setMounted(true);
-    try {
-      const isSeller =
-        window.location.pathname.startsWith("/seller") ||
-        window.location.pathname.startsWith("/store") ||
-        window.location.pathname.startsWith("/logistics");
-      if (isSeller) {
-        const sellerStr = cookieService.getCookie("seller_user") || cookieService.getCookie("user");
-        if (sellerStr) {
-          setCookieUser(JSON.parse(sellerStr));
-          return;
-        }
-      }
-      const adminStr = cookieService.getCookie("admin_user") || cookieService.getCookie("user");
-      if (adminStr) setCookieUser(JSON.parse(adminStr));
-    } catch (e) {}
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
 
-  // Server par cookies nahi hote, isliye wahan user hamesha null render hota hai.
-  // Mount se pehle client bhi null hi le, warna pehla client render server HTML se
-  // alag hota hai aur React stale "Seller" / "SE" text patch hi nahi karta.
+  const cookieUser = mounted ? readCookieUser() : null;
   const currentUser = mounted ? user || globalUser || cookieUser : null;
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -120,7 +118,6 @@ export function NavUser({
     ? (words[0][0] + words[words.length - 1][0]).toUpperCase()
     : (displayName.slice(0, 2).toUpperCase() || (isAdmin ? "A" : "S"));
 
-  // Mount se pehle placeholder text ki jagah khali rakho — "Seller" flash na ho.
   const safeInitials = mounted ? initials : "";
   const safeDisplayName = mounted ? displayName : "";
   const safeDisplayEmail = mounted ? displayEmail : "";
@@ -128,48 +125,48 @@ export function NavUser({
 
   return (
     <>
-      {/* Dialog is OUTSIDE the DropdownMenu so it doesn't unmount when dropdown closes */}
       <ChangePasswordDialog open={changePwdOpen} onOpenChange={setChangePwdOpen} />
 
       <DropdownMenu open={menuOpen} onOpenChange={handleOpenChange}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
+            aria-label={safeDisplayName ? `Account menu for ${safeDisplayName}` : "Open account menu"}
             className={cn(
-              "flex w-full items-center gap-2.5 rounded-2xl p-2.5 text-left transition-all duration-200 cursor-pointer select-none",
-              "bg-[var(--sidebar-accent)] hover:bg-zinc-200/70 dark:hover:bg-zinc-800/70 active:scale-[0.99]",
-              "border border-zinc-200/50 dark:border-zinc-800/60 shadow-2xs",
-              "group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1.5 group-data-[collapsible=icon]:rounded-xl"
+              "flex w-full items-center gap-2.5 rounded-xl p-2 text-left transition-colors duration-150 cursor-pointer select-none",
+              "bg-muted/60 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "border border-border/80",
+              "group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1.5"
             )}
           >
-            <Avatar className="h-9 w-9 shrink-0 rounded-full ring-2 ring-indigo-500/20 dark:ring-indigo-500/35">
+            <Avatar className="h-8.5 w-8.5 shrink-0 rounded-full ring-2 ring-primary/20">
               <AvatarImage src={safeDisplayAvatar} alt={safeDisplayName} className="object-cover rounded-full" />
-              <AvatarFallback className="rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-[12px] font-extrabold flex items-center justify-center">
+              <AvatarFallback className="rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
                 {safeInitials}
               </AvatarFallback>
             </Avatar>
 
             <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-              <div className="truncate text-[13px] font-extrabold text-zinc-900 dark:text-zinc-50">
+              <div className="truncate text-[13px] font-semibold text-foreground">
                 {safeDisplayName}
               </div>
-              <div className="truncate text-[11px] font-semibold text-zinc-400 dark:text-zinc-500">
+              <div className="truncate text-[11px] font-medium text-muted-foreground">
                 {safeDisplayEmail}
               </div>
             </div>
 
-            <div className="shrink-0 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition-colors group-data-[collapsible=icon]:hidden pr-1">
-              <LogOut className="h-4 w-4" />
+            <div className="shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden pr-0.5">
+              <ChevronsUpDown className="h-4 w-4" aria-hidden="true" />
             </div>
           </button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
           onMouseEnter={() => setOpen(true)}
-          className="w-60 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-xl p-1.5 animate-in fade-in slide-in-from-left-2 duration-200 z-50"
+          className="w-60 rounded-xl bg-popover border border-border shadow-md p-1.5 z-50"
           side={isMobile ? "bottom" : "right"}
           align="end"
-          sideOffset={12}
+          sideOffset={10}
         >
           <UserDropdownContent
             user={currentUser}

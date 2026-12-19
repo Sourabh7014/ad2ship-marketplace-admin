@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback, useRef } from "react";
 import { cookieService } from "@/lib/cookie";
 import kycApiService from "@/features/seller/kyc/api.service";
 import profileApiService from "@/features/seller/profile/api.service";
+import adminAuthService from "@/features/admin/auth/api.service";
 
 type UserContextType = {
   user: any;
@@ -27,7 +28,7 @@ function getUserCookieData() {
         if (adminObj && (adminObj.role === "admin" || adminObj.role === "superadmin" || adminObj.role === "super_admin" || adminObj.email)) {
           return adminObj;
         }
-      } catch (e) {}
+      } catch (e) { }
     }
     const defaultUserStr = cookieService.getCookie("user");
     if (defaultUserStr) {
@@ -36,7 +37,7 @@ function getUserCookieData() {
         if (defaultObj && defaultObj.role !== "seller") {
           return defaultObj;
         }
-      } catch (e) {}
+      } catch (e) { }
     }
     return null;
   }
@@ -47,13 +48,13 @@ function getUserCookieData() {
       try {
         const sellerObj = JSON.parse(sellerUserStr);
         if (sellerObj) return sellerObj;
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 
   const defaultUserStr = cookieService.getCookie("user");
   if (defaultUserStr) {
-    try { return JSON.parse(defaultUserStr); } catch (e) {}
+    try { return JSON.parse(defaultUserStr); } catch (e) { }
   }
   return null;
 }
@@ -61,14 +62,15 @@ function getUserCookieData() {
 export function UserProvider({ children }: { children: ReactNode }) {
   // Initialize state synchronously with correct cookie for current route to prevent flashing
   const [user, setUser] = useState<any>(getUserCookieData);
+  const initialRefreshStarted = useRef(false);
 
   const refreshUserStatus = async () => {
     const parsedUser = getUserCookieData();
     if (!parsedUser) return;
 
     const isSellerRoute = typeof window !== "undefined" && (
-      window.location.pathname.startsWith("/seller") || 
-      window.location.pathname.startsWith("/store") || 
+      window.location.pathname.startsWith("/seller") ||
+      window.location.pathname.startsWith("/store") ||
       window.location.pathname.startsWith("/logistics")
     );
 
@@ -123,18 +125,18 @@ export function UserProvider({ children }: { children: ReactNode }) {
             commissionDeduction: meData?.commissionDeduction ?? parsedUser?.commissionDeduction,
             ...(statusData
               ? {
-                  status: statusData.status,
-                  isProfileComplete: statusData.isProfileComplete,
-                  isDocumentComplete: statusData.isDocumentComplete,
-                  isAccountCompleted: statusData.isAccountCompleted,
-                  isKycWarehouse: statusData.isKycWarehouse ?? statusData.isKycWarehouseCompleted ?? false,
-                  isKycComplete: statusData.isKycComplete,
-                  isKycCompleted: statusData.isKycCompleted ?? false,
-                  isKycVerified: statusData.isKycVerified ?? false,
-                  kycStatus: statusData.kycStatus ?? 0,
-                  rejectionReason: statusData.rejectionReason,
-                  entitlements: statusData.entitlements ?? parsedUser.entitlements,
-                }
+                status: statusData.status,
+                isProfileComplete: statusData.isProfileComplete,
+                isDocumentComplete: statusData.isDocumentComplete,
+                isAccountCompleted: statusData.isAccountCompleted,
+                isKycWarehouse: statusData.isKycWarehouse ?? statusData.isKycWarehouseCompleted ?? false,
+                isKycComplete: statusData.isKycComplete,
+                isKycCompleted: statusData.isKycCompleted ?? false,
+                isKycVerified: statusData.isKycVerified ?? false,
+                kycStatus: statusData.kycStatus ?? 0,
+                rejectionReason: statusData.rejectionReason,
+                entitlements: statusData.entitlements ?? parsedUser.entitlements,
+              }
               : {}),
           };
 
@@ -143,6 +145,22 @@ export function UserProvider({ children }: { children: ReactNode }) {
         }
       } catch (error) {
         console.error("Failed to refresh seller user status:", error);
+      }
+    } else if (
+      // Not on /auth: the login pages must not call /me with a stale cookie.
+      typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/admin") &&
+      (cookieService.getCookie("admin_token") || cookieService.getCookie("authToken"))
+    ) {
+      try {
+        const me = await adminAuthService.getMe();
+        const updatedUser = me && typeof me === "object" ? { ...parsedUser, ...me } : parsedUser;
+        cookieService.setCookie("admin_user", JSON.stringify(updatedUser));
+        cookieService.setCookie("user", JSON.stringify(updatedUser));
+        setUser(updatedUser);
+      } catch (error) {
+        console.error("Failed to refresh admin profile:", error);
+        setUser(parsedUser);
       }
     } else {
       setUser(parsedUser);
@@ -154,9 +172,17 @@ export function UserProvider({ children }: { children: ReactNode }) {
     if (current) {
       setUser(current);
     }
-    refreshUserStatus();
+    // React Strict Mode replays effects in development. Keep the initial profile/KYC
+    // refresh to one request across that replay; a hard reload also fires pageshow.
+    if (!initialRefreshStarted.current) {
+      initialRefreshStarted.current = true;
+      void refreshUserStatus();
+    }
 
-    const handlePageShow = () => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      // The initial document load already refreshed above. Refresh only when restored
+      // from the back/forward cache, where the page may have been asleep for a while.
+      if (!event.persisted) return;
       const pageUser = getUserCookieData();
       if (pageUser) {
         setUser(pageUser);
@@ -184,7 +210,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
     const interval = setInterval(() => {
       refreshUserStatus();
-    }, 10000); 
+    }, 10000);
 
     return () => clearInterval(interval);
   }, [user]);

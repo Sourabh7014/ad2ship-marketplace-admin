@@ -1,3 +1,25 @@
+// POST /admin/auth/send-otp | resend-otp → data
+export interface SendOTPData {
+  channel: "EMAIL" | "SMS";
+  destination: string;
+  expiresInSeconds: number;
+}
+
+// POST /admin/auth/verify-otp → data, and GET /admin/auth/me
+export interface AdminProfile {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  roles: string[];
+  permissions: string[];
+}
+
+export interface VerifyOTPResult {
+  admin: AdminProfile;
+  token: string;
+}
+
 export interface AdminUser {
   id: string;
   email: string;

@@ -1,18 +1,18 @@
 import {
   LayoutGrid,
-  UserCog,
-  Contact,
+  ShieldCheck,
+  Warehouse,
+  PackageCheck,
+  ShoppingCart,
   Wallet,
-  Banknote,
-  ReceiptText,
-  Scale,
-  ListChecks,
-  Palette,
-  Settings,
-  LifeBuoy,
-  MessageSquareText,
+  Users,
+  Settings2,
+  TicketPercent,
+  LayoutTemplate,
+  UserCog,
   type LucideIcon,
 } from "lucide-react";
+import { getRequiredPermission, hasAdminPermission } from "@/lib/admin-permissions";
 
 export interface NavSubItem {
   title: string;
@@ -26,155 +26,112 @@ export interface NavGroupItem {
   items?: NavSubItem[];
 }
 
-export function buildAdminNavItems(user: any): NavGroupItem[] {
-  if (!user) return [{ title: "Dashboard", url: "/admin/dashboard", icon: LayoutGrid }];
-
-  const dept = String(user?.department || user?.role || "").toLowerCase().trim();
-  const perms: string[] = Array.isArray(user?.permissions) ? user.permissions : [];
-  const caps = user?.capabilities || {};
-  const isSuper = caps.isSuperAdmin === true || perms.includes("*") || dept === "superadmin" || dept === "super_admin";
-  const isAdmin = isSuper || dept === "admin" || dept === "administrator";
-
-  const hasPerm = (required: string | string[]): boolean => {
-    if (isAdmin) return true;
-    const reqArray = Array.isArray(required) ? required : [required];
-    return reqArray.some((p) => perms.includes(p));
-  };
-
-  const navItems: (NavGroupItem | false | null | undefined)[] = [
-    { title: "Dashboard", url: "/admin/dashboard", icon: LayoutGrid },
-
-    // Admin User Module
-    (isSuper || caps.canViewAdminModule || hasPerm(["admin.manage", "admin.view", "admin.roles", "admin_users.view", "admin_users.create", "admin_users.edit", "admin_users.manage", "roles.view", "roles.manage"])) && {
-      title: "Admin User",
-      icon: UserCog,
-      items: [
-        (isSuper || hasPerm(["admin_users.view", "admin_users.create", "admin_users.edit", "admin_users.manage"])) && { title: "All Admins", url: "/admin/admins" },
-        (isSuper || caps.canViewRolesPage || hasPerm(["roles.view", "roles.manage", "admin.roles"])) && { title: "Roles & Permissions", url: "/admin/roles" },
-      ].filter(Boolean) as NavSubItem[],
-    },
-
-    // CRM Management Module
-    (isSuper || caps.canViewCRMModule || hasPerm(["crm.view", "crm.order_report", "crm.sellers", "sellers.view", "seller.view", "crm.contacts"])) && {
-      title: "CRM Management",
-      icon: Contact,
-      items: [
-        (isSuper || hasPerm(["crm.order_report", "crm.view"])) && { title: "Order Report", url: "/admin/crm/order-report" },
-        (isSuper || hasPerm(["crm.sellers", "sellers.view", "seller.view"])) && { title: "Seller", url: "/admin/sellers" },
-        (isSuper || hasPerm(["crm.contacts", "crm.view"])) && { title: "Contact Us", url: "/admin/crm/contacts" },
-      ].filter(Boolean) as NavSubItem[],
-    },
-
-    // Finance Module
-    (isSuper || caps.canViewFinanceModule || hasPerm(["finance.view", "finance.shipping_rates", "shipping_rates.view", "finance.recharge", "finance.credit_notes"])) && {
-      title: "Finance",
-      icon: Wallet,
-      items: [
-        (isSuper || hasPerm(["finance.shipping_rates", "shipping_rates.view", "finance.view"])) && { title: "Seller Shipping Rates", url: "/admin/finance/shipping-rates" },
-        (isSuper || hasPerm(["finance.recharge", "finance.view"])) && { title: "Seller Recharge", url: "/admin/finance/recharge" },
-        (isSuper || hasPerm(["finance.credit_notes", "finance.view"])) && { title: "Seller Credit Notes", url: "/admin/finance/credit-notes" },
-      ].filter(Boolean) as NavSubItem[],
-    },
-
-    // COD Remittance Module
-    (isSuper || caps.canViewCODModule || hasPerm(["cod.view", "cod_remittance.view", "remittance.view", "cod.remittance", "cod.logs", "cod.courier", "cod.seller_remittance", "seller_remittance.view"])) && {
-      title: "COD Remittance",
-      icon: Banknote,
-      items: [
-        (isSuper || hasPerm(["cod.view", "cod_remittance.view"])) && { title: "View Seller COD", url: "/admin/cod-remittance" },
-        (isSuper || hasPerm(["cod.remittance", "remittance.view"])) && { title: "COD Remittance", url: "/admin/cod-remittance/remittance" },
-        (isSuper || hasPerm(["cod.logs"])) && { title: "COD Remittance Logs", url: "/admin/cod-remittance/logs" },
-        (isSuper || hasPerm(["cod.courier"])) && { title: "Courier COD Remittance", url: "/admin/cod-remittance/courier" },
-        (isSuper || hasPerm(["cod.seller_remittance", "seller_remittance.view"])) && { title: "Seller Remittance", url: "/admin/cod-remittance/seller-remittance" },
-      ].filter(Boolean) as NavSubItem[],
-    },
-
-    // Billing Module
-    (isSuper || caps.canViewBillingModule || hasPerm(["billing.view", "billing.manage", "billing.seller_invoice", "billing.commission_invoice"])) && {
-      title: "Billing",
-      icon: ReceiptText,
-      items: [
-        (isSuper || hasPerm(["billing.seller_invoice", "billing.view"])) && { title: "Seller Invoice", url: "/admin/billing/seller-invoice" },
-        (isSuper || hasPerm(["billing.commission_invoice", "billing.view", "billing.manage"])) && { title: "Commission Invoice", url: "/admin/billing/commission-invoice" },
-      ].filter(Boolean) as NavSubItem[],
-    },
-
-    // Weight Reconciliation Module
-    (isSuper || caps.canViewWeightRecoModule || hasPerm(["weightreco.view", "weight.reco", "weight.settlement", "weight.logs", "weight.disputes"])) && {
-      title: "Weight Reconciliation",
-      icon: Scale,
-      items: [
-        (isSuper || hasPerm(["weight.reco", "weightreco.view"])) && { title: "Weight Reconciliation", url: "/admin/weight-reconciliation" },
-        (isSuper || hasPerm(["weight.settlement"])) && { title: "Settled Weight Reco", url: "/admin/weight-reconciliation/settled" },
-        (isSuper || hasPerm(["weight.logs"])) && { title: "Weight Reco Logs", url: "/admin/weight-reconciliation/logs" },
-        (isSuper || hasPerm(["weight.disputes", "weight_dispute.action.view", "weight_dispute.action.close"])) && { title: "Weight Dispute", url: "/admin/weight-reconciliation/disputes" },
-      ].filter(Boolean) as NavSubItem[],
-    },
-
-    // Customer Support Module
-    (isSuper || caps.canViewSupportModule || hasPerm(["support.view", "support.manage", "customer_support.view", "support"])) && {
-      title: "Customer Support",
-      icon: LifeBuoy,
-      url: "/admin/support",
-    },
-
-    // Seller Feedback Module (website support-ticket form)
-    (isSuper || hasPerm(["seller_feedback.view", "seller_feedback.export", "seller_feedback.resolve", "seller_feedback.close", "seller_feedback.escalate"])) && {
-      title: "Seller Feedback",
-      icon: MessageSquareText,
-      url: "/admin/seller-feedback",
-    },
-
-    // Manage / Logistics Module
-    (isSuper || caps.canViewManageModule || hasPerm(["manage.tracking_status", "manage.tracking", "courier.view", "courier.manage"])) && {
-      title: "Manage",
-      icon: ListChecks,
-      items: [
-        (isSuper || hasPerm(["manage.tracking_status", "manage.tracking"])) && { title: "Tracking Status", url: "/admin/manage/tracking-status" },
-      ].filter(Boolean) as NavSubItem[],
-    },
-
-    // Theme & Stores Module
-    (isSuper || caps.canViewThemeModule || hasPerm(["theme.manage", "theme.stores", "theme.themes", "stores.view", "inventory.dashboard", "inventory.list", "inventory.history"])) && {
-      title: "Theme",
-      icon: Palette,
-      items: [
-        (isSuper || hasPerm(["theme.stores", "stores.view"])) && { title: "Stores", url: "/admin/stores" },
-        (isSuper || hasPerm(["theme.themes", "theme.manage"])) && { title: "Themes", url: "/admin/themes" },
-        (isSuper || hasPerm(["inventory.dashboard"])) && { title: "Inventory Dashboard", url: "/admin/inventory/dashboard" },
-        (isSuper || hasPerm(["inventory.list"])) && { title: "Inventory List", url: "/admin/inventory/list" },
-        (isSuper || hasPerm(["inventory.history"])) && { title: "Inventory History", url: "/admin/inventory/history" },
-      ].filter(Boolean) as NavSubItem[],
-    },
-
-    // Settings Module
-    (isSuper || caps.canViewSettingsModule || hasPerm(["settings.view", "settings.manage", "settings.payment_gateway", "payment_gateway.view", "payment_gateway.manage"])) && {
-      title: "Settings",
-      url: "/admin/settings",
-      icon: Settings,
-    },
-  ];
-
-  return navItems.filter(Boolean) as NavGroupItem[];
-}
-const SIDEBAR_VISIBLE_TITLES: string[] = [
-  "Dashboard",
-  "Admin User",
-  "CRM Management",
-  "Finance",
-  "COD Remittance",
-  "Billing",
-  "Weight Reconciliation",
-  "Customer Support",
-  "Seller Feedback",
-  //"Manage",
-  "Theme",
-  // "Settings",
+/** Every admin module. Links the user may not open are dropped in buildAdminNavItems. */
+const ADMIN_NAV: NavGroupItem[] = [
+  { title: "Dashboard", url: "/admin/dashboard", icon: LayoutGrid },
+  { title: "Seller KYC", url: "/admin/sellers", icon: ShieldCheck },
+  { title: "Warehouses", url: "/admin/warehouses", icon: Warehouse },
+  {
+    title: "Catalog",
+    icon: PackageCheck,
+    items: [
+      { title: "Products", url: "/admin/catalog/products" },
+      { title: "Brand Access", url: "/admin/catalog/brand-access" },
+      { title: "Brand Requests", url: "/admin/catalog/brand-requests" },
+      { title: "Category Requests", url: "/admin/catalog/category-requests" },
+      { title: "Brands", url: "/admin/catalog/brands" },
+      { title: "Categories", url: "/admin/catalog/categories" },
+      { title: "Size Groups", url: "/admin/catalog/size-groups" },
+    ],
+  },
+  {
+    title: "Orders",
+    icon: ShoppingCart,
+    items: [
+      { title: "Orders", url: "/admin/orders" },
+      { title: "Returns", url: "/admin/returns" },
+      { title: "Refunds", url: "/admin/refunds" },
+    ],
+  },
+  {
+    title: "Coupons",
+    icon: TicketPercent,
+    items: [
+      { title: "Coupons", url: "/admin/coupons" },
+      { title: "Reports", url: "/admin/coupon-reports" },
+    ],
+  },
+  {
+    title: "Homepage",
+    icon: LayoutTemplate,
+    items: [
+      { title: "Overview", url: "/admin/homepages" },
+      { title: "App Editor", url: "/admin/homepages/app" },
+      { title: "Website Editor", url: "/admin/homepages/web" },
+      { title: "Banners", url: "/admin/homepages/banners" },
+      { title: "Collections", url: "/admin/homepages/collections" },
+      { title: "Campaigns", url: "/admin/homepages/campaigns" },
+      { title: "App Tabs", url: "/admin/homepages/tabs" },
+      { title: "Delivery Settings", url: "/admin/homepages/delivery-settings" },
+    ],
+  },
+  process.env.NODE_ENV === "development"
+    ? {
+        title: "Payouts",
+        icon: Wallet,
+        items: [
+          { title: "Seller payouts", url: "/admin/payouts" },
+          { title: "Settlement demo", url: "/admin/payouts/settlements" },
+        ],
+      }
+    : { title: "Payouts", url: "/admin/payouts", icon: Wallet },
+  { title: "Customers", url: "/admin/customers", icon: Users },
+  {
+    title: "Settings",
+    icon: Settings2,
+    items: [
+      { title: "Commission Rules", url: "/admin/settings/commission" },
+      { title: "GST Rules", url: "/admin/settings/tax" },
+      { title: "TCS / TDS Rates", url: "/admin/settings/statutory" },
+      { title: "Checkout Fees", url: "/admin/settings/checkout" },
+      { title: "Quick Delivery", url: "/admin/settings/quick-delivery" },
+    ],
+  },
+  {
+    title: "Team",
+    icon: UserCog,
+    items: [
+      { title: "Admins", url: "/admin/team/admins" },
+      { title: "Roles", url: "/admin/team/roles" },
+      { title: "Audit Log", url: "/admin/team/audit-logs" },
+    ],
+  },
 ];
 
-/** Nav items for the admin sidebar only (see SIDEBAR_VISIBLE_TITLES). */
-export function buildAdminSidebarNavItems(user: any): NavGroupItem[] {
-  return buildAdminNavItems(user).filter((item) =>
-    SIDEBAR_VISIBLE_TITLES.includes(item.title)
-  );
+function canOpen(user: any, url: string): boolean {
+  const required = getRequiredPermission(url);
+  return !required || hasAdminPermission(user, required);
 }
+
+export function buildAdminNavItems(user: any): NavGroupItem[] {
+  if (!user) {
+    return [{ title: "Dashboard", url: "/admin/dashboard", icon: LayoutGrid }];
+  }
+
+  const out: NavGroupItem[] = [];
+  for (const item of ADMIN_NAV) {
+    if (item.items) {
+      const items = item.items.filter((sub) => canOpen(user, sub.url));
+      if (items.length > 0) out.push({ ...item, items });
+    } else if (item.url && canOpen(user, item.url)) {
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+export function buildAdminSidebarNavItems(user: any): NavGroupItem[] {
+  return buildAdminNavItems(user);
+}
+
+

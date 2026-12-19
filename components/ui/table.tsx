@@ -32,8 +32,8 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        "bg-zinc-50 dark:bg-zinc-800/60",
-        "border-b border-zinc-200 dark:border-zinc-700/60",
+        "bg-muted/65",
+        "border-b border-border",
         "[&_tr]:border-b-0",
         className
       )}
@@ -66,9 +66,8 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "bg-gradient-to-r from-slate-50/80 via-white/70 to-slate-50/80",
-        "dark:from-zinc-900/70 dark:via-zinc-800/50 dark:to-zinc-900/70",
-        "border-t border-zinc-200/60 dark:border-zinc-700/40",
+        "bg-muted/50",
+        "border-t border-border",
         "font-medium [&>tr]:last:border-b-0",
         className
       )}
@@ -85,13 +84,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        // Border between rows
-        "border-b border-zinc-100 dark:border-zinc-800/60",
-        // Hover — subtle indigo tint
-        "hover:bg-indigo-50/40 dark:hover:bg-indigo-950/10",
-        // Selected state
-        "data-[state=selected]:bg-indigo-50 dark:data-[state=selected]:bg-indigo-950/20",
-        // Smooth transition
+        "border-b border-border/70",
+        "hover:bg-muted/50",
+        "data-[state=selected]:bg-primary/8",
         "transition-colors duration-150",
         className
       )}
@@ -108,17 +103,12 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        // Size & spacing
-        "h-7 px-2 text-left align-middle whitespace-nowrap",
-        // Typography
-        "text-[10.5px] font-black uppercase tracking-widest",
-        "text-zinc-500 dark:text-zinc-400",
-        // Bottom border separator between header and body
-        "border-b border-zinc-200 dark:border-zinc-700/60",
-        // Checkbox column tweaks
+        "h-10 px-3.5 text-left align-middle whitespace-nowrap",
+        "text-[11px] font-semibold uppercase tracking-wider",
+        "text-muted-foreground",
+        "border-b border-border",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
-        // First / last column rounding for a pill-style header feel
-        "first:pl-3 last:pr-3",
+        "first:pl-4 last:pr-4",
         className
       )}
       {...props}
@@ -134,11 +124,10 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-3 py-3.5 align-middle whitespace-nowrap",
-        "text-[11.5px] text-zinc-700 dark:text-zinc-300",
-        // Checkbox column tweaks
+        "px-3.5 py-3.5 align-middle whitespace-nowrap",
+        "text-[13px] text-foreground/90 tabular-nums",
+        "border-b border-border/60",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
-        // First / last column padding
         "first:pl-4 last:pr-4",
         className
       )}

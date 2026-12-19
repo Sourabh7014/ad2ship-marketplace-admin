@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: pathname ? getPageTitle(pathname) : "Ad2Ship",
     description: "D2C E-commerce Management Portal",
     icons: {
-      icon: "/favicon.png",
+      icon: "/favicon.ico",
     },
   };
 }
@@ -36,12 +36,18 @@ export default function DashboardLayout({
        the other half of the hover-to-expand behaviour that was removed from admin-sidebar.tsx —
        without the hover it just left the panel permanently collapsed. */
     <SidebarProvider defaultOpen={true} className="panel-swap-in">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <AppSidebar />
       <SidebarInset className="overflow-x-clip min-w-0">
         <Header />
-        <main className="w-full">
+        <div id="main-content" tabIndex={-1} className="w-full flex-1 outline-none">
           <AdminRouteGuard><SellerKycGuard>{children}</SellerKycGuard></AdminRouteGuard>
-        </main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );

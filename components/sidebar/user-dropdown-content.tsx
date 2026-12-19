@@ -60,7 +60,7 @@ export function UserDropdownContent({
             localStorage.removeItem("weight_reco_sellers_cache");
             localStorage.removeItem("billing_sellers_cache_freight");
             localStorage.removeItem("billing_sellers_cache_commission");
-          } catch (e) {}
+          } catch {}
         }
         updateUser(null);
         router.push(pathname.startsWith("/seller") ? "/seller/auth/login" : "/auth/login");
@@ -77,7 +77,7 @@ export function UserDropdownContent({
       }
       const a = cookieService.getCookie("admin_user") || cookieService.getCookie("user");
       if (a) return JSON.parse(a);
-    } catch (e) {}
+    } catch {}
     return null;
   })() : null;
 
@@ -120,30 +120,26 @@ export function UserDropdownContent({
     globalUser?.avatar ||
     "";
 
-  const words = displayName.trim().split(/\s+/).filter(Boolean);
-  const initials = words.length >= 2
-    ? (words[0][0] + words[words.length - 1][0]).toUpperCase()
-    : (displayName.slice(0, 2).toUpperCase() || (isAdmin ? "A" : "S"));
   const initialLetter = displayName.charAt(0).toUpperCase() || (isAdmin ? "A" : "S");
 
   return (
     <>
-      <DropdownMenuLabel className="p-0 font-normal mb-1.5">
-        <div className="flex items-center gap-3 px-3 py-2.5 text-left bg-zinc-50/80 dark:bg-zinc-950/40 border border-zinc-100 dark:border-zinc-850/50 rounded-xl shadow-2xs">
-          <Avatar className="h-9 w-9 rounded-full ring-2 ring-indigo-500/10 shrink-0">
+      <DropdownMenuLabel className="p-0 font-normal mb-1">
+        <div className="flex items-center gap-2.5 px-2.5 py-2 text-left bg-muted/60 border border-border rounded-lg">
+          <Avatar className="h-8.5 w-8.5 rounded-full ring-2 ring-primary/15 shrink-0">
             <AvatarImage src={displayAvatar} alt={displayName} className="object-cover" />
-            <AvatarFallback className="rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-white font-extrabold text-[12px] flex items-center justify-center">
+            <AvatarFallback className="rounded-full bg-primary text-primary-foreground font-bold text-xs flex items-center justify-center">
               {initialLetter}
             </AvatarFallback>
           </Avatar>
-          <div className="grid flex-1 leading-none select-none">
-            <span className="truncate font-extrabold text-xs text-zinc-900 dark:text-zinc-50">{displayName}</span>
-            <span className="truncate text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold mt-1">{displayEmail}</span>
+          <div className="grid flex-1 leading-none select-none min-w-0">
+            <span className="truncate font-semibold text-xs text-foreground">{displayName}</span>
+            <span className="truncate text-[11px] text-muted-foreground mt-1">{displayEmail}</span>
           </div>
         </div>
       </DropdownMenuLabel>
 
-      <DropdownMenuSeparator className="my-1.5 bg-zinc-100 dark:bg-zinc-800/80" />
+      <DropdownMenuSeparator className="my-1" />
 
       <DropdownMenuGroup className="space-y-0.5">
         <DropdownMenuItem
@@ -156,9 +152,9 @@ export function UserDropdownContent({
                   : "/seller/profile"
             )
           }
-          className="transition-all duration-150 rounded-xl px-3 py-2 cursor-pointer text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-indigo-500 dark:hover:text-indigo-400 hover:bg-indigo-500/[0.04] dark:hover:bg-indigo-500/[0.08] focus:bg-indigo-500/[0.04] dark:focus:bg-indigo-500/[0.08] focus:text-indigo-500 dark:focus:text-indigo-400"
+          className="transition-colors duration-150 rounded-lg px-2.5 py-2 cursor-pointer text-xs font-semibold text-foreground/80 hover:text-primary hover:bg-primary/8 focus:bg-primary/8 focus:text-primary"
         >
-          <User className="mr-2.5 h-4 w-4" /> Profile
+          <User className="mr-2 h-4 w-4" aria-hidden="true" /> Profile
         </DropdownMenuItem>
 
         {!isAdmin && (
@@ -168,35 +164,35 @@ export function UserDropdownContent({
                 e.preventDefault();
                 onChangePassword?.();
               }}
-              className="transition-all duration-150 rounded-xl px-3 py-2 cursor-pointer text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-indigo-500 dark:hover:text-indigo-400 hover:bg-indigo-500/[0.04] dark:hover:bg-indigo-500/[0.08] focus:bg-indigo-500/[0.04] dark:focus:bg-indigo-500/[0.08] focus:text-indigo-500 dark:focus:text-indigo-400"
+              className="transition-colors duration-150 rounded-lg px-2.5 py-2 cursor-pointer text-xs font-semibold text-foreground/80 hover:text-primary hover:bg-primary/8 focus:bg-primary/8 focus:text-primary"
             >
-              <Lock className="mr-2.5 h-4 w-4" /> Change Password
+              <Lock className="mr-2 h-4 w-4" aria-hidden="true" /> Change Password
             </DropdownMenuItem>
 
             <DropdownMenuItem
               onClick={() => router.push("/seller/settings")}
-              className="transition-all duration-150 rounded-xl px-3 py-2 cursor-pointer text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-indigo-500 dark:hover:text-indigo-400 hover:bg-indigo-500/[0.04] dark:hover:bg-indigo-500/[0.08] focus:bg-indigo-500/[0.04] dark:focus:bg-indigo-500/[0.08] focus:text-indigo-500 dark:focus:text-indigo-400"
+              className="transition-colors duration-150 rounded-lg px-2.5 py-2 cursor-pointer text-xs font-semibold text-foreground/80 hover:text-primary hover:bg-primary/8 focus:bg-primary/8 focus:text-primary"
             >
-              <Settings className="mr-2.5 h-4 w-4" /> Settings
+              <Settings className="mr-2 h-4 w-4" aria-hidden="true" /> Settings
             </DropdownMenuItem>
 
             <DropdownMenuItem
               onClick={() => router.push("/seller/settings/sessions")}
-              className="transition-all duration-150 rounded-xl px-3 py-2 cursor-pointer text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-indigo-500 dark:hover:text-indigo-400 hover:bg-indigo-500/[0.04] dark:hover:bg-indigo-500/[0.08] focus:bg-indigo-500/[0.04] dark:focus:bg-indigo-500/[0.08] focus:text-indigo-500 dark:focus:text-indigo-400"
+              className="transition-colors duration-150 rounded-lg px-2.5 py-2 cursor-pointer text-xs font-semibold text-foreground/80 hover:text-primary hover:bg-primary/8 focus:bg-primary/8 focus:text-primary"
             >
-              <MonitorSmartphone className="mr-2.5 h-4 w-4" /> Active Sessions
+              <MonitorSmartphone className="mr-2 h-4 w-4" aria-hidden="true" /> Active Sessions
             </DropdownMenuItem>
           </>
         )}
       </DropdownMenuGroup>
 
-      <DropdownMenuSeparator className="my-1.5 bg-zinc-100 dark:bg-zinc-800/80" />
+      <DropdownMenuSeparator className="my-1" />
 
       <DropdownMenuItem
         onClick={logout}
-        className="transition-all duration-150 rounded-xl px-3 py-2 cursor-pointer text-xs font-bold text-red-500 dark:text-red-400 hover:text-red-650 dark:hover:text-red-300 hover:bg-red-500/[0.04] dark:hover:bg-red-500/[0.08] focus:bg-red-500/[0.04] dark:focus:bg-red-500/[0.08] focus:text-red-650 dark:focus:text-red-300"
+        className="transition-colors duration-150 rounded-lg px-2.5 py-2 cursor-pointer text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/8 focus:bg-rose-500/8 focus:text-rose-700 dark:focus:text-rose-300"
       >
-        <LogOut className="mr-2.5 h-4 w-4" /> Log out
+        <LogOut className="mr-2 h-4 w-4" aria-hidden="true" /> Log out
       </DropdownMenuItem>
     </>
   );

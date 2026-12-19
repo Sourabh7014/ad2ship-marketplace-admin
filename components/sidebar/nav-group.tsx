@@ -1,4 +1,4 @@
-import { ReactNode, useState, useRef } from "react";
+import { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import {
   Collapsible,
@@ -30,15 +30,15 @@ import { cn } from "@/lib/utils";
 export function NavGroup({ title, items }: NavGroup) {
   const { state, isMobile } = useSidebar();
   return (
-    <SidebarGroup>
+    <SidebarGroup className="px-1.5 py-1">
       {title ? (
-        <SidebarGroupLabel className="px-2.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-zinc-500 select-none group-data-[collapsible=icon]:hidden">
+        <SidebarGroupLabel className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground select-none group-data-[collapsible=icon]:hidden">
           {title}
         </SidebarGroupLabel>
       ) : null}
-      <SidebarMenu>
+      <SidebarMenu className="gap-1">
         {items.map((item: NavItem) => {
-          const key = `${item.title}-${item.url}`;
+          const key = `${item.title}-${item.url ?? "group"}`;
 
           if (!item.items) {
             return <SidebarMenuLink key={key} item={item} />;
@@ -55,7 +55,7 @@ export function NavGroup({ title, items }: NavGroup) {
 }
 
 const NavBadge = ({ children }: { children: ReactNode }) => (
-  <Badge className="rounded-full px-1 py-0 text-xs">{children}</Badge>
+  <Badge className="rounded-full px-1.5 py-0 text-[10px]">{children}</Badge>
 );
 
 const SidebarMenuLink = ({ item }: { item: NavLink }) => {
@@ -70,14 +70,15 @@ const SidebarMenuLink = ({ item }: { item: NavLink }) => {
         isActive={isActive}
         tooltip={item.title}
         className={cn(
-          "transition-all duration-150 rounded-xl font-medium",
+          "h-9.5 px-3 transition-colors duration-150 rounded-lg font-medium",
           isActive
-            ? "bg-blue-600 text-white font-bold hover:bg-blue-700 hover:text-white shadow-xs [&>svg]:text-white"
-            : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800/60"
+            ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold hover:bg-sidebar-accent hover:text-sidebar-accent-foreground shadow-none [&>svg]:text-sidebar-accent-foreground"
+            : "text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-muted/80"
         )}
       >
         <Link
           href={item.onClick ? "#" : item.url}
+          aria-current={isActive ? "page" : undefined}
           onClick={(e) => {
             if (item.onClick) {
               e.preventDefault();
@@ -88,13 +89,14 @@ const SidebarMenuLink = ({ item }: { item: NavLink }) => {
         >
           {item.icon && (
             <item.icon
+              aria-hidden="true"
               className={cn(
                 "size-4 shrink-0 transition-colors",
-                isActive ? "text-white" : "text-zinc-500 dark:text-zinc-400"
+                isActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
               )}
             />
           )}
-          <span className="font-semibold text-[13px]">{item.title}</span>
+          <span className="text-[13px]">{item.title}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
         </Link>
       </SidebarMenuButton>
@@ -116,10 +118,10 @@ const SidebarMenuSubCollapsible = ({ item }: { item: NavSubCollapsible }) => {
         <CollapsibleTrigger asChild>
           <SidebarMenuSubButton
             className={cn(
-              "justify-between transition-all duration-150 rounded-xl",
+              "justify-between transition-colors duration-150 rounded-lg",
               isSubSectionActive
-                ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 font-bold border-0"
-                : "hover:bg-zinc-100/70 dark:hover:bg-zinc-800/40 text-zinc-600 dark:text-zinc-400"
+                ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold border-0"
+                : "hover:bg-muted/70 text-sidebar-foreground/75"
             )}
             asChild={!!item.url}
           >
@@ -128,18 +130,20 @@ const SidebarMenuSubCollapsible = ({ item }: { item: NavSubCollapsible }) => {
                 <span className="flex items-center gap-2">
                   {item.icon && (
                     <item.icon
+                      aria-hidden="true"
                       className={cn(
                         "size-3.5 shrink-0",
-                        isSubSectionActive ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"
+                        isSubSectionActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
                       )}
                     />
                   )}
                   <span>{item.title}</span>
                 </span>
                 <ChevronRight
+                  aria-hidden="true"
                   className={cn(
-                    "ml-auto w-3 h-3 transition-transform duration-200 group-data-[state=open]/sub-collapsible:rotate-90",
-                    isSubSectionActive ? "text-blue-600 dark:text-blue-400" : ""
+                    "ml-auto w-3.5 h-3.5 transition-transform duration-200 group-data-[state=open]/sub-collapsible:rotate-90",
+                    isSubSectionActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
                   )}
                 />
               </Link>
@@ -148,18 +152,20 @@ const SidebarMenuSubCollapsible = ({ item }: { item: NavSubCollapsible }) => {
                 <span className="flex items-center gap-2">
                   {item.icon && (
                     <item.icon
+                      aria-hidden="true"
                       className={cn(
                         "size-3.5 shrink-0",
-                        isSubSectionActive ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"
+                        isSubSectionActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
                       )}
                     />
                   )}
                   <span>{item.title}</span>
                 </span>
                 <ChevronRight
+                  aria-hidden="true"
                   className={cn(
-                    "ml-auto w-3 h-3 transition-transform duration-200 group-data-[state=open]/sub-collapsible:rotate-90",
-                    isSubSectionActive ? "text-blue-600 dark:text-blue-400" : ""
+                    "ml-auto w-3.5 h-3.5 transition-transform duration-200 group-data-[state=open]/sub-collapsible:rotate-90",
+                    isSubSectionActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
                   )}
                 />
               </>
@@ -167,7 +173,7 @@ const SidebarMenuSubCollapsible = ({ item }: { item: NavSubCollapsible }) => {
           </SidebarMenuSubButton>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <SidebarMenuSub className="pl-4 border-l-2 border-blue-100 dark:border-blue-950/80 ml-2">
+          <SidebarMenuSub className="pl-3 border-l border-sidebar-border ml-2">
             {item.items.map((subItem) => {
               const isSubActive = checkIsActive(pathname, subItem);
               return (
@@ -176,16 +182,22 @@ const SidebarMenuSubCollapsible = ({ item }: { item: NavSubCollapsible }) => {
                     asChild
                     isActive={isSubActive}
                     className={cn(
-                      "transition-all duration-150 rounded-xl px-2.5 py-1.5 text-[12.5px] border-0 border-transparent outline-none",
+                      "transition-colors duration-150 rounded-lg px-2.5 py-1.5 text-[12.5px] border-0",
                       isSubActive
-                        ? "bg-blue-50 text-blue-700 font-bold hover:bg-blue-100/70 dark:bg-blue-950/40 dark:text-blue-300 shadow-none border-0 border-transparent"
-                        : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/70 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800/40 border-0 border-transparent"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold hover:bg-sidebar-accent hover:text-sidebar-accent-foreground shadow-none"
+                        : "text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-muted/70"
                     )}
                   >
-                    <Link href={subItem.url} onClick={() => setOpenMobile(false)} className="flex items-center gap-2">
+                    <Link
+                      href={subItem.url}
+                      aria-current={isSubActive ? "page" : undefined}
+                      onClick={() => setOpenMobile(false)}
+                      className="flex items-center gap-2"
+                    >
                       {subItem.icon && (
                         <subItem.icon
-                          className={cn("size-3.5 shrink-0", isSubActive ? "text-blue-600 dark:text-blue-400" : "text-zinc-400")}
+                          aria-hidden="true"
+                          className={cn("size-3.5 shrink-0", isSubActive ? "text-sidebar-accent-foreground" : "text-muted-foreground")}
                         />
                       )}
                       <span className="truncate">{subItem.title}</span>
@@ -219,28 +231,30 @@ const SidebarMenuCollapsible = ({ item }: { item: NavCollapsible }) => {
             isActive={isSectionActive}
             asChild={!!item.url}
             className={cn(
-              "transition-all duration-150 rounded-xl font-medium",
+              "h-9.5 px-3 transition-colors duration-150 rounded-lg font-medium",
               isSectionActive
-                ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 font-bold border-0"
-                : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800/60"
+                ? "bg-sidebar-accent/70 text-sidebar-accent-foreground font-semibold hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:text-sidebar-accent-foreground"
+                : "text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-muted/80"
             )}
           >
             {item.url ? (
               <Link href={item.url} onClick={() => setOpenMobile(false)}>
                 {item.icon && (
                   <item.icon
+                    aria-hidden="true"
                     className={cn(
                       "size-4 shrink-0 transition-colors",
-                      isSectionActive ? "text-blue-600 dark:text-blue-400" : "text-zinc-500 dark:text-zinc-400"
+                      isSectionActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
                     )}
                   />
                 )}
-                <span className="font-semibold text-[13px]">{item.title}</span>
+                <span className="text-[13px]">{item.title}</span>
                 {item.badge && <NavBadge>{item.badge}</NavBadge>}
                 <ChevronRight
+                  aria-hidden="true"
                   className={cn(
-                    "ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90",
-                    isSectionActive ? "text-blue-600 dark:text-blue-400 font-bold" : "text-zinc-400"
+                    "ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90",
+                    isSectionActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
                   )}
                 />
               </Link>
@@ -248,18 +262,20 @@ const SidebarMenuCollapsible = ({ item }: { item: NavCollapsible }) => {
               <>
                 {item.icon && (
                   <item.icon
+                    aria-hidden="true"
                     className={cn(
                       "size-4 shrink-0 transition-colors",
-                      isSectionActive ? "text-blue-600 dark:text-blue-400" : "text-zinc-500 dark:text-zinc-400"
+                      isSectionActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
                     )}
                   />
                 )}
-                <span className="font-semibold text-[13px]">{item.title}</span>
+                <span className="text-[13px]">{item.title}</span>
                 {item.badge && <NavBadge>{item.badge}</NavBadge>}
                 <ChevronRight
+                  aria-hidden="true"
                   className={cn(
-                    "ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90",
-                    isSectionActive ? "text-blue-600 dark:text-blue-400 font-bold" : "text-zinc-400"
+                    "ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90",
+                    isSectionActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
                   )}
                 />
               </>
@@ -267,7 +283,7 @@ const SidebarMenuCollapsible = ({ item }: { item: NavCollapsible }) => {
           </SidebarMenuButton>
         </CollapsibleTrigger>
         <CollapsibleContent className="CollapsibleContent">
-          <SidebarMenuSub className="pl-2 border-l-2 border-blue-100 dark:border-blue-950/80 ml-3.5 my-1 space-y-0.5">
+          <SidebarMenuSub className="pl-2.5 border-l border-sidebar-border ml-4 my-1 space-y-0.5">
             {item.items.map((subItem) => {
               if (subItem.items) {
                 return (
@@ -284,16 +300,22 @@ const SidebarMenuCollapsible = ({ item }: { item: NavCollapsible }) => {
                     asChild
                     isActive={isSubActive}
                     className={cn(
-                      "transition-all duration-150 rounded-xl px-2.5 py-1.5 text-[12.5px] border-0 border-transparent outline-none",
+                      "h-8.5 transition-colors duration-150 rounded-lg px-2.5 text-[12.5px] border-0",
                       isSubActive
-                        ? "bg-blue-50 text-blue-700 font-bold hover:bg-blue-100/70 dark:bg-blue-950/40 dark:text-blue-300 shadow-none border-0 border-transparent"
-                        : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/70 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800/40 border-0 border-transparent"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold hover:bg-sidebar-accent hover:text-sidebar-accent-foreground shadow-none"
+                        : "text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-muted/70"
                     )}
                   >
-                    <Link href={subItem.url} onClick={() => setOpenMobile(false)} className="flex items-center gap-2">
+                    <Link
+                      href={subItem.url}
+                      aria-current={isSubActive ? "page" : undefined}
+                      onClick={() => setOpenMobile(false)}
+                      className="flex items-center gap-2"
+                    >
                       {subItem.icon && (
                         <subItem.icon
-                          className={cn("size-3.5 shrink-0", isSubActive ? "text-blue-600 dark:text-blue-400" : "text-zinc-400")}
+                          aria-hidden="true"
+                          className={cn("size-3.5 shrink-0", isSubActive ? "text-sidebar-accent-foreground" : "text-muted-foreground")}
                         />
                       )}
                       <span className="truncate">{subItem.title}</span>
@@ -316,16 +338,19 @@ const SidebarMenuCollapsedDropdown = ({ item }: { item: NavCollapsible }) => {
 
   return (
     <SidebarMenuItem>
-      <HoverCard openDelay={100} closeDelay={150}>
+      <HoverCard openDelay={80} closeDelay={150}>
         <HoverCardTrigger asChild>
           <SidebarMenuButton
             isActive={isActive}
+            aria-label={item.title}
             className={cn(
-              "transition-all duration-150 rounded-xl",
-              isActive && "bg-blue-600 text-white hover:bg-blue-700 hover:text-white shadow-xs [&>svg]:text-white"
+              "transition-colors duration-150 rounded-lg",
+              isActive
+                ? "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:text-sidebar-accent-foreground"
+                : "text-sidebar-foreground/80 hover:bg-muted/80"
             )}
           >
-            {item.icon && <item.icon className={cn("size-4 shrink-0", isActive ? "text-white" : "")} />}
+            {item.icon && <item.icon aria-hidden="true" className="size-4 shrink-0" />}
             <span>{item.title}</span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
           </SidebarMenuButton>
@@ -335,49 +360,49 @@ const SidebarMenuCollapsedDropdown = ({ item }: { item: NavCollapsible }) => {
           side="right"
           align="start"
           sideOffset={8}
-          className="p-0 w-auto min-w-[210px] overflow-hidden rounded-2xl border border-zinc-200/80 dark:border-zinc-700/70 bg-white dark:bg-zinc-900 shadow-2xl shadow-black/20 z-[9999]"
+          className="p-0 w-auto min-w-[216px] overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg z-50"
         >
           {/* Header */}
           {item.url ? (
             <Link
               href={item.url}
-              className="flex items-center gap-2.5 px-4 py-3 bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-100 dark:border-zinc-800 hover:bg-zinc-100/50 dark:hover:bg-zinc-800 transition-colors"
+              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-muted/50 border-b border-border hover:bg-muted transition-colors"
             >
               {item.icon && (
-                <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
-                  <item.icon className="w-3.5 h-3.5 text-white" />
+                <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0">
+                  <item.icon aria-hidden="true" className="w-3.5 h-3.5 text-primary-foreground" />
                 </div>
               )}
               <div>
-                <p className="text-[12px] font-extrabold text-zinc-800 dark:text-zinc-100 leading-none">{item.title}</p>
+                <p className="text-xs font-semibold text-foreground leading-none">{item.title}</p>
                 {item.badge && (
-                  <span className="text-[9px] font-bold text-blue-500 uppercase tracking-wider">{item.badge}</span>
+                  <span className="text-[10px] font-semibold text-primary uppercase tracking-wider">{item.badge}</span>
                 )}
               </div>
             </Link>
           ) : (
-            <div className="flex items-center gap-2.5 px-4 py-3 bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-100 dark:border-zinc-800">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-muted/50 border-b border-border">
               {item.icon && (
-                <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
-                  <item.icon className="w-3.5 h-3.5 text-white" />
+                <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0">
+                  <item.icon aria-hidden="true" className="w-3.5 h-3.5 text-primary-foreground" />
                 </div>
               )}
               <div>
-                <p className="text-[12px] font-extrabold text-zinc-800 dark:text-zinc-100 leading-none">{item.title}</p>
+                <p className="text-xs font-semibold text-foreground leading-none">{item.title}</p>
                 {item.badge && (
-                  <span className="text-[9px] font-bold text-blue-500 uppercase tracking-wider">{item.badge}</span>
+                  <span className="text-[10px] font-semibold text-primary uppercase tracking-wider">{item.badge}</span>
                 )}
               </div>
             </div>
           )}
 
           {/* Sub items */}
-          <div className="py-1.5 max-h-[350px] overflow-y-auto">
+          <div className="p-1.5 max-h-[350px] overflow-y-auto space-y-0.5">
             {item.items.map((sub) => {
               if (sub.items) {
                 return (
-                  <div key={sub.title} className="px-4 py-1.5 border-t border-zinc-100 dark:border-zinc-800/50 mt-1 first:border-t-0 first:mt-0">
-                    <p className="text-[11px] font-extrabold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">
+                  <div key={sub.title} className="px-2.5 py-1.5 border-t border-border mt-1 first:border-t-0 first:mt-0">
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
                       {sub.title}
                     </p>
                     <div className="pl-2 flex flex-col gap-1">
@@ -387,11 +412,12 @@ const SidebarMenuCollapsedDropdown = ({ item }: { item: NavCollapsible }) => {
                           <Link
                             key={`${nestedSub.title}-${nestedSub.url}`}
                             href={nestedSub.url}
+                            aria-current={nestedActive ? "page" : undefined}
                             className={cn(
-                              "flex items-center gap-2.5 py-1.5 text-[11.5px] font-semibold transition-colors duration-150 cursor-pointer",
+                              "flex items-center gap-2 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer",
                               nestedActive
-                                ? "text-blue-600 dark:text-blue-400 font-bold"
-                                : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                                ? "text-primary font-semibold"
+                                : "text-muted-foreground hover:text-foreground"
                             )}
                           >
                             <span>{nestedSub.title}</span>
@@ -408,24 +434,26 @@ const SidebarMenuCollapsedDropdown = ({ item }: { item: NavCollapsible }) => {
                 <Link
                   key={`${sub.title}-${sub.url}`}
                   href={sub.url}
+                  aria-current={subActive ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 px-4 py-2.5 text-[12.5px] font-semibold transition-colors duration-150 cursor-pointer rounded-none!",
+                    "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer",
                     subActive
-                      ? "bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-bold"
-                      : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50! dark:hover:bg-zinc-800/60! hover:text-zinc-900 dark:hover:text-zinc-100"
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                 >
                   {sub.icon && (
                     <sub.icon
+                      aria-hidden="true"
                       className={cn(
                         "w-3.5 h-3.5 shrink-0",
-                        subActive ? "text-blue-600 dark:text-blue-400" : "text-zinc-400 dark:text-zinc-500"
+                        subActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
                       )}
                     />
                   )}
                   <span>{sub.title}</span>
                   {sub.badge && (
-                    <span className="ml-auto text-[9px] font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded-full">
+                    <span className="ml-auto text-[10px] font-semibold bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">
                       {sub.badge}
                     </span>
                   )}
@@ -475,6 +503,7 @@ function checkIsActive(
     if (cleanPath === item.url) return true;
     if (
       item.url !== "/admin/dashboard" &&
+      item.url !== "/admin/homepages" &&
       item.url !== "/seller/dashboard" &&
       item.url !== "/dashboard" &&
       item.url !== "/admin/cod-remittance" &&

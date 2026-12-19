@@ -17,42 +17,42 @@ export default function AdminError({
   }, [error]);
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-6">
-      <div className="text-center max-w-md">
-        <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">
+    <div className="min-h-[70vh] flex items-center justify-center px-6" data-admin-surface="true">
+      <div className="text-center max-w-md rounded-xl border border-border bg-card p-6 shadow-[var(--admin-card-shadow)]">
+        <h1 className="text-lg font-semibold text-foreground mb-2">
           Something went wrong on this page
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6">
+        <p className="text-sm text-muted-foreground leading-relaxed mb-6">
           This specific page failed to load — the rest of the management panel is operating normally.
         </p>
 
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <button
+            type="button"
             onClick={reset}
-            className="h-10 px-5 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors"
+            className="h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors cursor-pointer"
           >
             Try Again
           </button>
           {/*
             Intentional <a> tag, not <Link>: client router state may be corrupted in error boundary. Full reload clears it.
           */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/admin/dashboard"
-            className="h-10 px-5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold flex items-center hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors"
+            className="h-9 px-4 rounded-lg border border-input bg-card text-foreground text-sm font-medium flex items-center hover:bg-muted transition-colors"
           >
             Go to Dashboard
           </a>
         </div>
 
         {error?.message && (
-          <div className="mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 text-xs font-mono text-left overflow-auto max-h-40 border border-rose-200 dark:border-rose-900/50">
+          <div className="mt-4 p-3 rounded-xl bg-[var(--admin-danger-bg)] text-[var(--admin-danger-fg)] text-xs font-mono text-left overflow-auto max-h-40 border border-[var(--admin-danger-border)]">
             <strong>Error:</strong> {error.message}
           </div>
         )}
 
         {error.digest && (
-          <p className="mt-4 text-[11px] text-slate-400 font-mono">
+          <p className="mt-4 text-xs text-muted-foreground font-mono">
             Reference: {error.digest}
           </p>
         )}
