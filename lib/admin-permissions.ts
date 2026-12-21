@@ -4,6 +4,7 @@ export type AdminPermission =
   | "seller.kyc.approve"
   | "seller.manage"
   | "warehouse.same_day.manage"
+  | "delivery.manage"
   | "catalog.qc"
   | "catalog.taxonomy.manage"
   | "order.manage"
@@ -30,6 +31,8 @@ export const ADMIN_PERMISSIONS = {
   /** Suspend / reactivate sellers, block / unblock listings. */
   SELLER_MANAGE: "seller.manage" as AdminPermission,
   WAREHOUSE_SAME_DAY_MANAGE: "warehouse.same_day.manage" as AdminPermission,
+  /** Riders, their cash, and delivery trips. */
+  DELIVERY_MANAGE: "delivery.manage" as AdminPermission,
   CATALOG_QC: "catalog.qc" as AdminPermission,
   /** Categories, attributes, size groups and brands. */
   TAXONOMY_MANAGE: "catalog.taxonomy.manage" as AdminPermission,
@@ -63,6 +66,8 @@ export const ADMIN_PERMISSIONS = {
 export const ADMIN_ROUTE_PERMISSIONS: { prefix: string; permission: AdminPermission }[] = [
   { prefix: "/admin/sellers", permission: ADMIN_PERMISSIONS.SELLER_KYC_READ },
   { prefix: "/admin/warehouses", permission: ADMIN_PERMISSIONS.WAREHOUSE_SAME_DAY_MANAGE },
+  { prefix: "/admin/deliveries", permission: ADMIN_PERMISSIONS.DELIVERY_MANAGE },
+  { prefix: "/admin/riders", permission: ADMIN_PERMISSIONS.DELIVERY_MANAGE },
   { prefix: "/admin/catalog/brands", permission: ADMIN_PERMISSIONS.TAXONOMY_MANAGE },
   { prefix: "/admin/catalog/categories", permission: ADMIN_PERMISSIONS.TAXONOMY_MANAGE },
   { prefix: "/admin/catalog/size-groups", permission: ADMIN_PERMISSIONS.TAXONOMY_MANAGE },

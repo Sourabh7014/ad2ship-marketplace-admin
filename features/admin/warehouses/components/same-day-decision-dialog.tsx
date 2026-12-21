@@ -121,9 +121,9 @@ function SameDayDecisionForm({
 
       if (trimmedHandling) {
         const mins = Number(trimmedHandling);
-        if (!Number.isInteger(mins) || mins < 15 || mins > 480) {
+        if (!Number.isInteger(mins) || mins < 5 || mins > 480) {
           nextErrors.handlingMinutes =
-            "Handling minutes must be an integer from 15 to 480.";
+            "Handling minutes must be an integer from 5 to 480.";
         }
       }
     }
@@ -318,14 +318,14 @@ function SameDayDecisionForm({
               <Input
                 id="sd-handling"
                 type="number"
-                min={15}
+                min={5}
                 max={480}
                 value={handlingMinutes}
                 onChange={(e) => {
                   setHandlingMinutes(e.target.value);
                   setFieldErrors((p) => ({ ...p, handlingMinutes: "" }));
                 }}
-                placeholder="15 - 480"
+                placeholder="5 - 480"
                 aria-invalid={Boolean(fieldErrors.handlingMinutes)}
               />
               <p className="text-xs text-muted-foreground">Packing time</p>

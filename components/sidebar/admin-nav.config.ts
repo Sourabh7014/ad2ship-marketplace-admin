@@ -2,6 +2,7 @@ import {
   LayoutGrid,
   ShieldCheck,
   Warehouse,
+  Bike,
   PackageCheck,
   ShoppingCart,
   Wallet,
@@ -51,6 +52,14 @@ const ADMIN_NAV: NavGroupItem[] = [
       { title: "Orders", url: "/admin/orders" },
       { title: "Returns", url: "/admin/returns" },
       { title: "Refunds", url: "/admin/refunds" },
+    ],
+  },
+  {
+    title: "Delivery",
+    icon: Bike,
+    items: [
+      { title: "Deliveries", url: "/admin/deliveries" },
+      { title: "Riders", url: "/admin/riders" },
     ],
   },
   {

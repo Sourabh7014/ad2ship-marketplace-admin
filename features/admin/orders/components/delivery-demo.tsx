@@ -9,6 +9,7 @@ import { formatMoney, toAmount } from "@/lib/admin-format";
 import { cn } from "@/lib/utils";
 import type { FulfillmentOrder, OrderDetail, Shipment } from "@/types/admin";
 import { ordersAdminService, type DeliveryScan } from "../api.service";
+import { RIDER_PARTNER } from "./order-shared";
 
 const stages = [
   { status: "PICKED_UP", label: "Picked up" },
@@ -26,7 +27,7 @@ type Selection = {
 
 function manualShipment(part: FulfillmentOrder) {
   return part.shipments.find((s) =>
-    s.direction === "FORWARD" && !s.ad2shipReference && !s.trackingUrl && s.pickedUpAt &&
+    s.direction === "FORWARD" && s.partnerCode !== RIDER_PARTNER && !s.ad2shipReference && !s.trackingUrl && s.pickedUpAt &&
     s.status === (part.status === "HANDED_OVER" ? "PICKED_UP" : part.status)
   );
 }

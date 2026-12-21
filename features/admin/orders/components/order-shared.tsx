@@ -14,6 +14,9 @@ import {
 import { formatDateTime, formatMoney, getStatusTone } from "@/lib/admin-format";
 import type { Refund, Shipment } from "@/types/admin";
 
+/** shipments.partnerCode of a parcel carried by an Ad2Ship rider; followed under Deliveries. */
+export const RIDER_PARTNER = "AD2SHIP_RIDER";
+
 /** Shipments with AWB, courier, tracking link and their scan events. */
 export function ShipmentList({ shipments }: { shipments: Shipment[] }) {
   if (shipments.length === 0) {
@@ -45,7 +48,9 @@ export function ShipmentList({ shipments }: { shipments: Shipment[] }) {
             <span>
               AWB: <span className="font-mono text-foreground">{s.awbNumber || "—"}</span>
             </span>
-            <span>Courier: {s.partnerCode || "—"}</span>
+            <span>
+              Courier: {s.partnerCode === RIDER_PARTNER ? "Ad2Ship rider" : s.partnerCode || "—"}
+            </span>
             {s.ad2shipReference && <span>Ref: {s.ad2shipReference}</span>}
             {s.weightGrams !== null && <span>Weight: {s.weightGrams} g</span>}
             {s.codAmount !== null && Number(s.codAmount) > 0 && (

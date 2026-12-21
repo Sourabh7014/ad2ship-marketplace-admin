@@ -11,12 +11,13 @@ import { PermissionRequiredCard } from "@/components/admin/permission-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useUser } from "@/context/UserContext";
+import { QuickDropLimitsCard } from "@/features/admin/delivery/components/quick-drop-limits";
 import { settingsAdminService } from "@/features/admin/settings/api.service";
 import { useAdminQuery } from "@/hooks/use-admin-query";
 import { notifyAdminApiError } from "@/lib/admin-api";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 
-/** One switch for quick (same-day) delivery everywhere. Switching it off asks first. */
+/** One switch for quick (same-day) delivery everywhere (off asks first), and its time and limits. */
 export function QuickDeliveryView() {
   const { user } = useUser();
   const canManage = hasAdminPermission(user, ADMIN_PERMISSIONS.SETTINGS_MANAGE);
@@ -27,6 +28,8 @@ export function QuickDeliveryView() {
     settingsAdminService.getSameDayDelivery().then((r) => r.data)
   );
   const isOn = query.data?.isEnabled ?? false;
+  // Also before the signed-in admin is known, so the server draws the same thing.
+  const firstLoad = !query.data && !query.error;
 
   if (user && !canManage) {
     return (
@@ -60,12 +63,12 @@ export function QuickDeliveryView() {
         eyebrow="Settings"
         title="Quick Delivery"
         description="Same-day delivery (Quick Drop) for the seller panel, the website and the app."
-        actions={<RefreshButton loading={query.loading} onClick={query.reload} />}
+        actions={<RefreshButton loading={query.loading && !firstLoad} onClick={query.reload} />}
       />
 
       {query.error && <ErrorBanner error={query.error} onRetry={query.reload} />}
 
-      {query.loading && !query.data ? (
+      {firstLoad ? (
         <ListSkeleton />
       ) : (
         query.data && (
@@ -97,6 +100,8 @@ export function QuickDeliveryView() {
           </Card>
         )
       )}
+
+      {canManage && query.data && <QuickDropLimitsCard isDeliveryOn={isOn} />}
 
       {confirmOff && (
         <FormDialog
