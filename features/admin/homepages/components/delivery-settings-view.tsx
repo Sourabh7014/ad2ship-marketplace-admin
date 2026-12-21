@@ -204,8 +204,8 @@ export function DeliverySettingsView() {
         <AlertTitle className="text-xs font-semibold">Shared delivery thresholds</AlertTitle>
         <AlertDescription className="text-xs">
           These settings take effect immediately across both Flutter App and Website, and may
-          affect checkout calculations. Delivery fees, COD rules, GST, warehouse capacity, cutoff
-          times and pincode serviceability remain in Checkout Rules and Warehouse settings.
+          affect checkout calculations. Delivery fees, COD rules, GST, warehouse capacity, opening
+          hours and pincode serviceability remain in Checkout Rules and Warehouse settings.
         </AlertDescription>
       </Alert>
 
@@ -240,7 +240,7 @@ export function DeliverySettingsView() {
                         </CardTitle>
                         <CardDescription className="text-xs">
                           {isSameDay
-                            ? "Pincode serviceability, cutoff and slot capacity are governed by warehouses."
+                            ? "Pincode serviceability, opening hours and daily capacity are governed by warehouses."
                             : "Default marketplace shipping mode across serviceable pincodes."}
                         </CardDescription>
                       </div>

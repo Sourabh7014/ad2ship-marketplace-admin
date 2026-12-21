@@ -31,15 +31,12 @@ interface SameDayDecisionDialogProps {
     warehouseId: string,
     body: {
       decision: SameDayDecision;
-      cutoff?: string;
       dailyCapacity?: number;
       handlingMinutes?: number;
       reason?: string;
     }
   ) => Promise<void>;
 }
-
-const TIME_24H_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function SameDayDecisionForm({
   warehouse,
@@ -57,7 +54,6 @@ function SameDayDecisionForm({
   setSubmitting: (v: boolean) => void;
 }) {
   const [decision, setDecision] = React.useState<SameDayDecision>(initialDecision);
-  const [cutoff, setCutoff] = React.useState(warehouse.sameDay.cutoff || "");
   const [dailyCapacity, setDailyCapacity] = React.useState(
     warehouse.sameDay.dailyCapacity !== null
       ? String(warehouse.sameDay.dailyCapacity)
@@ -90,25 +86,11 @@ function SameDayDecisionForm({
     e.preventDefault();
     const nextErrors: Record<string, string> = {};
 
-    const trimmedCutoff = cutoff.trim();
     const trimmedCapacity = dailyCapacity.trim();
     const trimmedHandling = handlingMinutes.trim();
     const trimmedReason = reason.trim();
 
     if (decision === "APPROVE") {
-      if (trimmedCutoff) {
-        if (!TIME_24H_REGEX.test(trimmedCutoff)) {
-          nextErrors.cutoff = "Use 24-hour HH:MM format (e.g., 14:30).";
-        } else if (
-          trimmedCutoff < warehouse.openTime ||
-          trimmedCutoff > warehouse.closeTime
-        ) {
-          nextErrors.cutoff = `Cutoff must fall between ${warehouse.openTime} and ${warehouse.closeTime}.`;
-        }
-      } else if (!warehouse.sameDay.cutoff) {
-        nextErrors.cutoff = `Cutoff is required (${warehouse.openTime}–${warehouse.closeTime}).`;
-      }
-
       if (trimmedCapacity) {
         const cap = Number(trimmedCapacity);
         if (!Number.isInteger(cap) || cap < 1 || cap > 10000) {
@@ -145,9 +127,6 @@ function SameDayDecisionForm({
     try {
       await onSubmit(warehouse.id, {
         decision,
-        ...(decision === "APPROVE" && trimmedCutoff
-          ? { cutoff: trimmedCutoff }
-          : {}),
         ...(decision === "APPROVE" && trimmedCapacity
           ? { dailyCapacity: Number(trimmedCapacity) }
           : {}),
@@ -261,31 +240,7 @@ function SameDayDecisionForm({
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="sd-cutoff" className="text-[13px] font-medium text-foreground">
-                Cutoff (HH:MM)
-              </Label>
-              <Input
-                id="sd-cutoff"
-                value={cutoff}
-                onChange={(e) => {
-                  setCutoff(e.target.value);
-                  setFieldErrors((p) => ({ ...p, cutoff: "" }));
-                }}
-                placeholder={warehouse.sameDay.cutoff || "14:00"}
-                aria-invalid={Boolean(fieldErrors.cutoff)}
-              />
-              <p className="text-xs text-muted-foreground">
-                Between {warehouse.openTime} &amp; {warehouse.closeTime}
-              </p>
-              {fieldErrors.cutoff && (
-                <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
-                  {fieldErrors.cutoff}
-                </p>
-              )}
-            </div>
-
+          <div className="grid sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="sd-capacity" className="text-[13px] font-medium text-foreground">
                 Daily Capacity
@@ -328,7 +283,9 @@ function SameDayDecisionForm({
                 placeholder="5 - 480"
                 aria-invalid={Boolean(fieldErrors.handlingMinutes)}
               />
-              <p className="text-xs text-muted-foreground">Packing time</p>
+              <p className="text-xs text-muted-foreground">
+                Packing time. Orders stop this long before closing ({warehouse.closeTime}).
+              </p>
               {fieldErrors.handlingMinutes && (
                 <p className="text-xs font-medium text-[var(--admin-danger-fg)]">
                   {fieldErrors.handlingMinutes}

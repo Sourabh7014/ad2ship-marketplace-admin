@@ -56,11 +56,14 @@ function parsePincodes(raw: string): { valid: string[]; invalid: string[] } {
   };
 }
 
+/** Same-day has no hours of its own: it runs on the seller's opening and closing time. */
+const DEFAULT_TAT = "48";
+
 function getDefaultsForType(list: ServiceArea[], type: DeliveryType) {
   const filtered = list.filter((a) => a.deliveryType === type);
   if (filtered.length > 0) {
     return {
-      tatHours: String(filtered[0].tatHours),
+      tatHours: String(filtered[0].tatHours ?? DEFAULT_TAT),
       partnerCode: filtered[0].partnerCode || "",
       codAllowed: filtered[0].codAllowed,
       cost: filtered[0].fulfillmentCost == null ? "" : String(filtered[0].fulfillmentCost),
@@ -68,7 +71,7 @@ function getDefaultsForType(list: ServiceArea[], type: DeliveryType) {
     };
   }
   return {
-    tatHours: type === "SAME_DAY" ? "8" : "48",
+    tatHours: DEFAULT_TAT,
     partnerCode: "",
     codAllowed: true,
     cost: "",
@@ -101,9 +104,7 @@ function ServiceAreasBody({
     error: AdminApiError | null;
   } | null>(null);
 
-  const [tatHours, setTatHours] = React.useState(
-    initialType === "SAME_DAY" ? "8" : "48"
-  );
+  const [tatHours, setTatHours] = React.useState(DEFAULT_TAT);
   const [partnerCode, setPartnerCode] = React.useState("");
   const [codAllowed, setCodAllowed] = React.useState(true);
   const [cost, setCost] = React.useState("");
@@ -158,7 +159,8 @@ function ServiceAreasBody({
   const loadError = settled?.key === requestKey ? settled.error : null;
 
   const isSameDayApproved = warehouse.sameDay.status === "APPROVED";
-  const sameDayLocked = deliveryType === "SAME_DAY" && !isSameDayApproved;
+  const isSameDay = deliveryType === "SAME_DAY";
+  const sameDayLocked = isSameDay && !isSameDayApproved;
   const parsed = parsePincodes(pincodesInput);
 
   const handleTabChange = (val: string) => {
@@ -173,7 +175,7 @@ function ServiceAreasBody({
 
     const nextErrors: Record<string, string> = {};
     const tat = Number(tatHours);
-    if (!Number.isInteger(tat) || tat < 1 || tat > 240) {
+    if (!isSameDay && (!Number.isInteger(tat) || tat < 1 || tat > 240)) {
       nextErrors.tatHours = "TAT hours must be an integer between 1 and 240.";
     }
     if (partnerCode.trim().length > 40) {
@@ -204,7 +206,7 @@ function ServiceAreasBody({
     try {
       const res = await warehouseAdminService.putServiceAreas(warehouse.id, {
         deliveryType,
-        tatHours: tat,
+        ...(isSameDay ? {} : { tatHours: tat }),
         ...(partnerCode.trim() ? { partnerCode: partnerCode.trim() } : {}),
         codAllowed,
         ...(costAmount === undefined ? {} : { fulfillmentCost: costAmount }),
@@ -269,28 +271,39 @@ function ServiceAreasBody({
             Saving replaces the entire pincode list for <strong>{deliveryType}</strong>. Pincodes omitted from this list are deleted; the other delivery type&apos;s list remains untouched.
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="sa-tat" className="text-xs font-semibold">
-                TAT (Hours) <span className="text-rose-500">*</span>
-              </Label>
-              <Input
-                id="sa-tat"
-                type="number"
-                min={1}
-                max={240}
-                disabled={sameDayLocked}
-                value={tatHours}
-                onChange={(e) => {
-                  setTatHours(e.target.value);
-                  setFieldErrors((p) => ({ ...p, tatHours: "" }));
-                }}
-                aria-invalid={Boolean(fieldErrors.tatHours)}
-              />
-              {fieldErrors.tatHours && (
-                <p className="text-xs text-[var(--admin-danger-fg)]">{fieldErrors.tatHours}</p>
-              )}
-            </div>
+          {isSameDay && (
+            <p className="text-xs text-muted-foreground">
+              Same-day runs on the seller&apos;s hours,{" "}
+              <strong className="text-foreground tabular-nums">
+                {warehouse.openTime}–{warehouse.closeTime}
+              </strong>
+              . Orders stop {warehouse.sameDay.handlingMinutes} min before closing, the packing time.
+            </p>
+          )}
+
+          <div className={`grid gap-3 ${isSameDay ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+            {!isSameDay && (
+              <div className="space-y-1.5">
+                <Label htmlFor="sa-tat" className="text-xs font-semibold">
+                  TAT (Hours) <span className="text-rose-500">*</span>
+                </Label>
+                <Input
+                  id="sa-tat"
+                  type="number"
+                  min={1}
+                  max={240}
+                  value={tatHours}
+                  onChange={(e) => {
+                    setTatHours(e.target.value);
+                    setFieldErrors((p) => ({ ...p, tatHours: "" }));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.tatHours)}
+                />
+                {fieldErrors.tatHours && (
+                  <p className="text-xs text-[var(--admin-danger-fg)]">{fieldErrors.tatHours}</p>
+                )}
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <Label htmlFor="sa-partner" className="text-[13px] font-medium text-foreground">

@@ -256,7 +256,7 @@ export function QuickDropLimitsCard({ isDeliveryOn }: { isDeliveryOn: boolean })
             description={
               form.isEtaEnabled
                 ? "Quick Drop is offered only when a rider on duty can bring it in time. Customers see the minutes."
-                : "Quick Drop uses each warehouse’s cutoff and hours. Riders and distances do not count."
+                : "Quick Drop uses each warehouse’s opening hours. Riders and distances do not count."
             }
             checked={form.isEtaEnabled}
             disabled={saving}

@@ -299,7 +299,7 @@ export const DELIVERY_REASON_TEXT: Record<string, string> = {
   TURNED_OFF: "Quick delivery is switched off in Settings.",
   PINCODE_NOT_SERVED: "This pincode is not currently served for this delivery type.",
   CLOSED_TODAY: "Serving warehouses are closed today.",
-  CUTOFF_PASSED: "Today's same-day order cutoff has passed.",
+  CUTOFF_PASSED: "It is too late to pack an order before the warehouse closes today.",
   NO_CAPACITY: "Same-day warehouse capacity is full for today.",
 };
 
