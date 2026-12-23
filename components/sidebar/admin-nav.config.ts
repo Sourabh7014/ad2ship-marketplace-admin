@@ -3,6 +3,7 @@ import {
   ShieldCheck,
   Warehouse,
   Bike,
+  Bell,
   PackageCheck,
   ShoppingCart,
   Wallet,
@@ -95,6 +96,17 @@ const ADMIN_NAV: NavGroupItem[] = [
       }
     : { title: "Payouts", url: "/admin/payouts", icon: Wallet },
   { title: "Customers", url: "/admin/customers", icon: Users },
+  {
+    title: "Notifications",
+    icon: Bell,
+    items: [
+      { title: "Channels", url: "/admin/notifications/channels" },
+      { title: "Templates", url: "/admin/notifications/templates" },
+      { title: "Automations", url: "/admin/notifications/automations" },
+      { title: "Campaigns", url: "/admin/notifications/campaigns" },
+      { title: "Message Log", url: "/admin/notifications/messages" },
+    ],
+  },
   {
     title: "Settings",
     icon: Settings2,

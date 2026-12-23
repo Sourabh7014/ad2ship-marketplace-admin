@@ -22,7 +22,11 @@ export type AdminPermission =
   | "homepage.read"
   | "homepage.manage"
   | "homepage.content.manage"
-  | "homepage.publish";
+  | "homepage.publish"
+  | "notification.read"
+  | "notification.manage"
+  | "notification.send"
+  | "notification.channels.manage";
 
 export const ADMIN_PERMISSIONS = {
   SELLER_KYC_READ: "seller.kyc.read" as AdminPermission,
@@ -57,6 +61,11 @@ export const ADMIN_PERMISSIONS = {
   HOMEPAGE_MANAGE: "homepage.manage" as AdminPermission,
   HOMEPAGE_CONTENT: "homepage.content.manage" as AdminPermission,
   HOMEPAGE_PUBLISH: "homepage.publish" as AdminPermission,
+  /** Notifications: channels, templates, automations, campaigns and message log. */
+  NOTIFICATION_READ: "notification.read" as AdminPermission,
+  NOTIFICATION_MANAGE: "notification.manage" as AdminPermission,
+  NOTIFICATION_SEND: "notification.send" as AdminPermission,
+  NOTIFICATION_CHANNELS_MANAGE: "notification.channels.manage" as AdminPermission,
 };
 
 /**
@@ -80,6 +89,14 @@ export const ADMIN_ROUTE_PERMISSIONS: { prefix: string; permission: AdminPermiss
   { prefix: "/admin/coupons", permission: ADMIN_PERMISSIONS.COUPON_READ },
   { prefix: "/admin/coupon-reports", permission: ADMIN_PERMISSIONS.COUPON_READ },
   { prefix: "/admin/homepages", permission: ADMIN_PERMISSIONS.HOMEPAGE_READ },
+  { prefix: "/admin/notifications/templates/new", permission: ADMIN_PERMISSIONS.NOTIFICATION_MANAGE },
+  { prefix: "/admin/notifications/campaigns/new", permission: ADMIN_PERMISSIONS.NOTIFICATION_SEND },
+  { prefix: "/admin/notifications/channels", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  { prefix: "/admin/notifications/templates", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  { prefix: "/admin/notifications/automations", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  { prefix: "/admin/notifications/campaigns", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  { prefix: "/admin/notifications/messages", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  { prefix: "/admin/notifications", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
   { prefix: "/admin/settings/checkout", permission: ADMIN_PERMISSIONS.CHECKOUT_READ },
   { prefix: "/admin/settings", permission: ADMIN_PERMISSIONS.SETTINGS_MANAGE },
   { prefix: "/admin/team", permission: ADMIN_PERMISSIONS.ADMIN_MANAGE },
