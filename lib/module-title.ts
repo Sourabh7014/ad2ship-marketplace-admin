@@ -32,6 +32,7 @@ const MODULE_TITLES: [prefix: string, title: string][] = [
   ["/admin/notifications/templates/", "Edit Template"],
   ["/admin/notifications/templates", "Notification Templates"],
   ["/admin/notifications/automations", "Notification Automations"],
+  ["/admin/notifications/sla-reminders", "SLA Reminders"],
   ["/admin/notifications/campaigns/new", "New Campaign"],
   ["/admin/notifications/campaigns/", "Campaign Details"],
   ["/admin/notifications/campaigns", "Notification Campaigns"],

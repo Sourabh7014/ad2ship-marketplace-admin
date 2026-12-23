@@ -94,6 +94,8 @@ export const ADMIN_ROUTE_PERMISSIONS: { prefix: string; permission: AdminPermiss
   { prefix: "/admin/notifications/channels", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
   { prefix: "/admin/notifications/templates", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
   { prefix: "/admin/notifications/automations", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  // Viewing needs notification.read; saving needs notification.manage (checked on the screen).
+  { prefix: "/admin/notifications/sla-reminders", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
   { prefix: "/admin/notifications/campaigns", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
   { prefix: "/admin/notifications/messages", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
   { prefix: "/admin/notifications", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },

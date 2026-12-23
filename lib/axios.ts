@@ -5,6 +5,7 @@ import axios, {
 } from "axios";
 import { toast } from "sonner";
 import { cookieService } from "./cookie";
+import { headersForLog, redactForLog } from "./log-redaction";
 
 const sellerApiClient = axios.create({
   baseURL: "/api",
@@ -48,11 +49,12 @@ sellerApiClient.interceptors.request.use(
     }
 
     if (debug) {
+      // Never the Authorization header, nor sign-in bodies (mobile, one-time code).
       console.log(
         `[Seller API Request] ${config.method?.toUpperCase()} ${config.url}`,
         {
-          headers: config.headers,
-          data: config.data,
+          headers: headersForLog(config.headers),
+          data: redactForLog(config.url, config.data),
         }
       );
     }
@@ -60,7 +62,7 @@ sellerApiClient.interceptors.request.use(
     return config;
   },
   (error: AxiosError) => {
-    console.error("[Seller API Request Error]", error);
+    console.error("[Seller API Request Error]", error.message, error.config?.url ?? "");
     return Promise.reject(error);
   }
 );
@@ -68,12 +70,22 @@ sellerApiClient.interceptors.request.use(
 sellerApiClient.interceptors.response.use(
   (response: AxiosResponse) => {
     if (debug) {
-      console.log(`[Seller API Response] ${response.status}`, response.data);
+      // Sign-in answers carry the number and the session token: never logged.
+      console.log(
+        `[Seller API Response] ${response.status}`,
+        redactForLog(response.config?.url, response.data)
+      );
     }
     return response.data;
   },
   (error: AxiosError) => {
-      console.error("[Seller API Response Error]", error);
+    // The error object holds the request body (a sign-in code) and headers (the token).
+    console.error(
+      "[Seller API Response Error]",
+      error.response?.status ?? "",
+      error.config?.url ?? "",
+      redactForLog(error.config?.url, error.response?.data)
+    );
 
     if (error.response) {
       const status = error.response.status;

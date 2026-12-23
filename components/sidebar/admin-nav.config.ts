@@ -103,6 +103,7 @@ const ADMIN_NAV: NavGroupItem[] = [
       { title: "Channels", url: "/admin/notifications/channels" },
       { title: "Templates", url: "/admin/notifications/templates" },
       { title: "Automations", url: "/admin/notifications/automations" },
+      { title: "SLA Reminders", url: "/admin/notifications/sla-reminders" },
       { title: "Campaigns", url: "/admin/notifications/campaigns" },
       { title: "Message Log", url: "/admin/notifications/messages" },
     ],

@@ -49,13 +49,19 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser } from "@/context/UserContext";
 import { notificationsAdminService } from "@/features/admin/notifications/api.service";
 import {
+  buildAutomationBody,
   classifyNotificationLink,
   DELAY_PRESETS,
+  delayPolicy,
+  isSlaTrigger,
   linkAudienceMismatch,
   MAX_DELAY_MINUTES,
   MIN_CART_DELAY_MINUTES,
+  sellerRecipients,
   variablesMissingForTrigger,
+  type AutomationFormProblem,
 } from "@/features/admin/notifications/notification-rules";
+import { isOtpRestrictedTemplate } from "@/features/admin/notifications/otp-policy";
 import { useAdminQuery } from "@/hooks/use-admin-query";
 import {
   clientValidationError,
@@ -86,6 +92,7 @@ const AUDIENCE_ORDER = ["SELLER", "CUSTOMER"];
 const RIDER_TAB = "RIDER";
 const OTHER_TAB = "__other__";
 const RIDER_TEMPLATE_CODE = "rider_trip_assigned";
+const SLA_REMINDERS_HREF = "/admin/notifications/sla-reminders";
 
 type DialogState =
   | { kind: "create"; trigger?: string }
@@ -136,9 +143,9 @@ export function AutomationsView() {
   const templatesQuery = useAdminQuery(
     canRead && canManage ? "notifications:templates:all-for-automations" : null,
     () =>
-      notificationsAdminService
-        .listAllTemplates()
-        .then((items) => items.filter((tpl) => tpl.category !== "OTP"))
+      // All templates: the form offers only those that are not OTP-restricted, and uses the full
+      // list to refuse a stored (legacy) OTP template instead of re-saving it.
+      notificationsAdminService.listAllTemplates()
   );
 
   const riderTemplateQuery = useAdminQuery(
@@ -240,14 +247,24 @@ export function AutomationsView() {
                 />
               </CardTitle>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3 w-3" aria-hidden="true" />
-                  {formatDelayLabel(auto.delayMinutes, {
-                    immediate: t("delayImmediate"),
-                    min: (m) => t("delayMinutes", { count: m }),
-                    hours: (h, m) => t("delayHours", { hours: h, minutes: m }),
-                  })}
-                </span>
+                {isSlaTrigger(auto.trigger) ? (
+                  <Link
+                    href={SLA_REMINDERS_HREF}
+                    className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                  >
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    {t("slaTimingLink")}
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    {formatDelayLabel(auto.delayMinutes, {
+                      immediate: t("delayImmediate"),
+                      min: (m) => t("delayMinutes", { count: m }),
+                      hours: (h, m) => t("delayHours", { hours: h, minutes: m }),
+                    })}
+                  </span>
+                )}
                 <span>
                   {auto.activatedAt
                     ? t("activatedFrom", { date: formatIstDateTime(auto.activatedAt) })
@@ -264,6 +281,16 @@ export function AutomationsView() {
           </div>
 
           {err && <ErrorBanner error={err} />}
+
+          {[auto.smsTemplate, auto.emailTemplate, auto.pushTemplate].some((tpl) => tpl?.category === "OTP") && (
+            <div
+              role="alert"
+              className="flex items-start gap-1.5 rounded-lg border border-[var(--admin-danger-border,#F5BCBC)] bg-[var(--admin-danger-bg,#FEF2F2)] p-2.5 text-xs text-[var(--admin-danger-fg,#B91C1C)]"
+            >
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-px" aria-hidden="true" />
+              <span>{t("legacyOtpWarning")}</span>
+            </div>
+          )}
 
           {auto.warnings.length > 0 && (
             <div className="rounded-lg border border-[var(--admin-warning-border,#EDD095)] bg-[var(--admin-warning-bg,#FEF6E6)] p-2.5 text-xs text-[var(--admin-warning-fg,#8A5300)] space-y-1">
@@ -607,8 +634,49 @@ function TriggerHeader({ trigger }: { trigger: NotificationTrigger }) {
       {trigger.description && (
         <p className="text-xs text-muted-foreground leading-relaxed">{trigger.description}</p>
       )}
+      <TriggerFacts trigger={trigger} />
       <VariableChips trigger={trigger} label={t("variablesLabel")} />
     </div>
+  );
+}
+
+/**
+ * What the trigger definition says about delivery: for SELLER triggers who receives it (the owner
+ * always, plus logins with `sellerPermission`) and which store setting can stop it (`preference`);
+ * for the deadline triggers, that timing comes from SLA reminders.
+ */
+function TriggerFacts({ trigger }: { trigger: NotificationTrigger }) {
+  const t = useTranslations("notifications.automations");
+  const seller = sellerRecipients(trigger);
+  const sla = isSlaTrigger(trigger.key);
+  if (!seller && !sla) return null;
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+      {seller && (
+        <li className="inline-flex items-center gap-1">
+          <Users className="h-3 w-3" aria-hidden="true" />
+          {seller.permission
+            ? t("recipientsOwnerAndPermission", { permission: seller.permission })
+            : t("recipientsOwnerOnly")}
+        </li>
+      )}
+      {seller && (
+        <li className="inline-flex items-center gap-1">
+          <Store className="h-3 w-3" aria-hidden="true" />
+          {seller.preference
+            ? t("preferenceStops", { preference: seller.preference })
+            : t("preferenceNone")}
+        </li>
+      )}
+      {sla && (
+        <li className="inline-flex items-center gap-1">
+          <Clock className="h-3 w-3" aria-hidden="true" />
+          <Link href={SLA_REMINDERS_HREF} className="font-medium text-primary hover:underline">
+            {t("slaTimingLink")}
+          </Link>
+        </li>
+      )}
+    </ul>
   );
 }
 
@@ -761,7 +829,7 @@ function CountPill({
 
 interface CompatIssue {
   channel: NotificationChannel;
-  kind: "unknown_vars" | "inactive" | "link_mismatch";
+  kind: "unknown_vars" | "inactive" | "link_mismatch" | "otp";
   text: string;
   blocking: boolean;
 }
@@ -808,8 +876,21 @@ function AutomationFormDialog({
 
   const triggerDef = triggers.find((tr) => tr.key === trigger) ?? null;
   const audience = triggerDef?.audience ?? (trigger.startsWith("SELLER_") ? "SELLER" : null);
-  const minDelay = trigger === "CART_ABANDONED" ? MIN_CART_DELAY_MINUTES : 0;
+  const policy = delayPolicy(trigger);
+  const slaTiming = policy.mode === "sla";
+  const minDelay = policy.mode === "delay" ? policy.min : 0;
   const templateMap = new Map(templates.map((tpl) => [tpl.id, tpl]));
+  const originalRefs: Record<NotificationChannel, TemplateRef | null> = {
+    SMS: automation?.smsTemplate ?? null,
+    EMAIL: automation?.emailTemplate ?? null,
+    PUSH: automation?.pushTemplate ?? null,
+  };
+  /** OTP templates (and {{otp}}) are refused, including one already stored on this automation. */
+  const isRestricted = (id: string) => {
+    const tpl = templateMap.get(id);
+    if (tpl) return isOtpRestrictedTemplate(tpl);
+    return CHANNELS.some((c) => originalRefs[c]?.id === id && originalRefs[c]?.category === "OTP");
+  };
 
   const audienceGroups = [...new Set(triggers.map((tr) => tr.audience))].sort(
     (a, b) =>
@@ -823,6 +904,15 @@ function AutomationFormDialog({
   /** What a template choice means for this trigger: missing variables, off, wrong screen. */
   const compatIssues: CompatIssue[] = [];
   for (const channel of CHANNELS) {
+    if (slots[channel] && isRestricted(slots[channel])) {
+      compatIssues.push({
+        channel,
+        kind: "otp",
+        blocking: true,
+        text: t("compatOtpBlocked", { channel: channelLabel(channel) }),
+      });
+      continue;
+    }
     const tpl = slots[channel] ? templateMap.get(slots[channel]) : undefined;
     if (!tpl) continue;
     const missing = variablesMissingForTrigger(tpl.variables, triggerDef);
@@ -899,40 +989,62 @@ function AutomationFormDialog({
       notice={
         <ul className="list-disc pl-4 space-y-0.5">
           <li>{t("noteActivatedFromNow")}</li>
+          {!editing && <li>{t("noteCreatedOff")}</li>}
           {trigger === "CART_ABANDONED" && <li>{t("noteCartDelay")}</li>}
+          {slaTiming && <li>{t("slaNoDelay")}</li>}
         </ul>
       }
       onSubmit={async () => {
+        const problemText: Record<AutomationFormProblem, string> = {
+          name_required: t("nameRequired"),
+          delay_range: t("delayRange", { max: MAX_DELAY_MINUTES.toLocaleString("en-IN") }),
+          cart_delay_min: t("cartDelayMin", { minutes: MIN_CART_DELAY_MINUTES }),
+          no_template: t("atLeastOneTemplate"),
+          otp_template: t("otpTemplateRefused"),
+        };
         const errs: Record<string, string> = {};
-        if (!name.trim()) errs.name = t("nameRequired");
         if (!trigger) errs.trigger = t("triggerRequired");
-        const delay = Number(delayMinutes);
-        if (!Number.isInteger(delay) || delay < 0 || delay > MAX_DELAY_MINUTES) {
-          errs.delayMinutes = t("delayRange", { max: MAX_DELAY_MINUTES.toLocaleString("en-IN") });
-        } else if (delay < minDelay) {
-          errs.delayMinutes = t("cartDelayMin", { minutes: MIN_CART_DELAY_MINUTES });
-        }
-        if (!slots.SMS && !slots.EMAIL && !slots.PUSH) {
-          errs.smsTemplateId = t("atLeastOneTemplate");
+        const built = buildAutomationBody(
+          trigger,
+          { name, delayMinutes, slots, isActive },
+          automation
+            ? {
+                name: automation.name,
+                delayMinutes: automation.delayMinutes,
+                isActive: automation.isActive,
+                slots: {
+                  SMS: automation.smsTemplate?.id ?? "",
+                  EMAIL: automation.emailTemplate?.id ?? "",
+                  PUSH: automation.pushTemplate?.id ?? "",
+                },
+              }
+            : null,
+          isRestricted
+        );
+        if (!built.ok) {
+          for (const [field, problem] of Object.entries(built.errors)) {
+            if (problem) errs[field] = problemText[problem];
+          }
         }
         for (const issue of compatIssues) {
-          if (issue.blocking) errs[SLOT_FIELD[issue.channel]] = issue.text;
+          if (issue.blocking) errs[SLOT_FIELD[issue.channel]] ??= issue.text;
         }
-        if (Object.keys(errs).length > 0) throw clientValidationError(errs);
+        if (Object.keys(errs).length > 0 || !built.ok) throw clientValidationError(errs);
 
-        const body = {
-          name: name.trim(),
-          delayMinutes: delay,
-          smsTemplateId: slots.SMS || null,
-          emailTemplateId: slots.EMAIL || null,
-          pushTemplateId: slots.PUSH || null,
-          isActive,
-        };
         if (editing) {
-          const res = await notificationsAdminService.updateAutomation(automation!.id, body);
+          // Only what changed: other admins' template choices and the switch stay as they are.
+          if (built.changed.length === 0) {
+            toast.info(t("nothingChanged"));
+            return;
+          }
+          const res = await notificationsAdminService.updateAutomation(automation!.id, built.body);
           toast.success(res.message || t("updatedToast"));
         } else {
-          const res = await notificationsAdminService.createAutomation({ ...body, trigger });
+          const res = await notificationsAdminService.createAutomation({
+            ...built.body,
+            name: built.body.name ?? name.trim(),
+            trigger,
+          });
           toast.success(res.message || t("createdToast"));
         }
         onSaved();
@@ -988,10 +1100,22 @@ function AutomationFormDialog({
               <code className="font-mono text-[11px] text-muted-foreground">{triggerDef.key}</code>
             </div>
             <p className="text-muted-foreground leading-relaxed">{triggerDef.description}</p>
+            <TriggerFacts trigger={triggerDef} />
             <VariableChips trigger={triggerDef} label={t("variablesLabel")} />
           </div>
         )}
 
+        {slaTiming ? (
+          <div className="sm:col-span-2 flex items-start gap-2 rounded-lg border border-[var(--admin-info-border,#B8D9EE)] bg-[var(--admin-info-bg,#F0F7FC)] p-3 text-xs text-[var(--admin-info-fg,#0369A1)]">
+            <Clock className="h-3.5 w-3.5 shrink-0 mt-px" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="leading-relaxed">{t("slaNoDelay")}</p>
+              <Link href={SLA_REMINDERS_HREF} className="font-semibold underline underline-offset-2">
+                {t("slaTimingLink")}
+              </Link>
+            </div>
+          </div>
+        ) : (
         <FormField
           label={t("delayFieldLabel")}
           name="delayMinutes"
@@ -1031,6 +1155,7 @@ function AutomationFormDialog({
             </div>
           </div>
         </FormField>
+        )}
 
         {templatesError && (
           <div className="sm:col-span-2">
@@ -1039,7 +1164,10 @@ function AutomationFormDialog({
         )}
 
         {CHANNELS.map((channel) => {
-          const options = templates.filter((tpl) => tpl.channel === channel);
+          const options = templates.filter(
+            (tpl) => tpl.channel === channel && !isOtpRestrictedTemplate(tpl)
+          );
+          const optionIds = new Set(options.map((tpl) => tpl.id));
           const field = SLOT_FIELD[channel];
           return (
             <FormField
@@ -1073,14 +1201,10 @@ function AutomationFormDialog({
                       {optionLabel(tpl)}
                     </SelectItem>
                   ))}
-                  {slots[channel] && !templateMap.has(slots[channel]) && (
+                  {slots[channel] && !optionIds.has(slots[channel]) && (
                     <SelectItem value={slots[channel]}>
-                      {(channel === "SMS"
-                        ? automation?.smsTemplate
-                        : channel === "EMAIL"
-                          ? automation?.emailTemplate
-                          : automation?.pushTemplate
-                      )?.name ?? slots[channel]}
+                      {(templateMap.get(slots[channel])?.name ?? originalRefs[channel]?.name ?? slots[channel]) +
+                        (isRestricted(slots[channel]) ? ` — ${t("otpBlockedOption")}` : "")}
                     </SelectItem>
                   )}
                 </SelectContent>

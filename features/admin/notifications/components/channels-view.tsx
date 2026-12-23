@@ -4,6 +4,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import {
   AlertTriangle,
+  ArrowLeftRight,
   CheckCircle2,
   ClipboardPaste,
   Circle,
@@ -31,19 +32,25 @@ import { Textarea } from "@/components/ui/textarea";
 import { useUser } from "@/context/UserContext";
 import { notificationsAdminService } from "@/features/admin/notifications/api.service";
 import {
+  buildChannelSave,
   classifyNotificationIssue,
   inspectServiceAccountJson,
+  lastTestOutcome,
   parseFirebaseWebConfig,
   pushReadiness,
   redactSensitive,
   SERVICE_ACCOUNT_MAX_BYTES,
+  smsReadiness,
   validatePushForm,
   WEB_PUSH_REQUIRED,
   type BrowserPushState,
+  type OtpTemplateState,
   type PushFormValues,
   type PushReadiness,
   type ServiceAccountCheck,
+  type SmsReadiness,
 } from "@/features/admin/notifications/notification-rules";
+import { isOtpSmsTemplate } from "@/features/admin/notifications/otp-policy";
 import { useAdminQuery } from "@/hooks/use-admin-query";
 import {
   clientValidationError,
@@ -53,11 +60,7 @@ import {
 } from "@/lib/admin-api";
 import type { BadgeTone } from "@/lib/admin-format";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
-import type {
-  NotificationChannel,
-  NotificationChannelView,
-  SaveChannelInput,
-} from "@/types/notifications";
+import type { NotificationChannel, NotificationChannelView } from "@/types/notifications";
 import { ChannelIcon, formatIstDateTime, IssueHint, TestRecipientBox } from "./notifications-shared";
 
 const CHANNEL_ORDER: NotificationChannel[] = ["SMS", "EMAIL", "PUSH"];
@@ -75,7 +78,16 @@ const BROWSER_STATE_TONE: Record<BrowserPushState, BadgeTone> = {
   ready: "success",
   channel_off: "neutral",
   server_missing: "warning",
+  invalid: "danger",
   incomplete: "warning",
+};
+
+const OTP_TEMPLATE_TONE: Record<OtpTemplateState, BadgeTone> = {
+  ready: "success",
+  missing: "danger",
+  inactive: "danger",
+  no_dlt: "warning",
+  unknown: "neutral",
 };
 
 export function ChannelsView() {
@@ -96,6 +108,18 @@ export function ChannelsView() {
   const query = useAdminQuery(canRead ? "notifications:channels" : null, () =>
     notificationsAdminService.listChannels().then((r) => r.data.channels ?? [])
   );
+
+  // The built-in OTP SMS (code "otp"): its switch and DLT id decide whether sign-in codes can go.
+  const otpTemplateQuery = useAdminQuery(canRead ? "notifications:templates:otp-sms" : null, () =>
+    notificationsAdminService
+      .listTemplates({ channel: "SMS", category: "OTP", limit: 20 })
+      .then((r) => ({
+        template: r.items.find((tpl) => tpl.code === "otp" && isOtpSmsTemplate(tpl)) ?? null,
+      }))
+  );
+  // undefined = not known (loading or failed), null = not found.
+  const otpTemplate =
+    otpTemplateQuery.error || !otpTemplateQuery.data ? undefined : otpTemplateQuery.data.template;
 
   if (user && !canRead) {
     return (
@@ -193,6 +217,8 @@ export function ChannelsView() {
                 : t("statusConfigured");
             const cardError = cardErrors[ch.channel];
             const push = ch.channel === "PUSH" ? pushReadiness(ch) : null;
+            const sms = ch.channel === "SMS" ? smsReadiness(ch, otpTemplate) : null;
+            const testOutcome = lastTestOutcome(ch);
             const lastTestError = redactSensitive(ch.lastTestError);
 
             return (
@@ -268,7 +294,20 @@ export function ChannelsView() {
                 </CardHeader>
 
                 <CardContent className="px-5 pb-5 pt-0 flex-1 flex flex-col gap-4">
-                  {push && <PushReadinessPanel readiness={push} fieldLabel={fieldLabel} />}
+                  {sms && <SmsReadinessPanel readiness={sms} fieldLabel={fieldLabel} />}
+                  {ch.channel === "EMAIL" && (
+                    <p className="flex items-start gap-1.5 rounded-lg bg-muted/40 p-2.5 text-[11px] text-muted-foreground leading-relaxed">
+                      <Lock className="h-3.5 w-3.5 shrink-0 mt-px" aria-hidden="true" />
+                      <span>{t("emailNoOtpNote")}</span>
+                    </p>
+                  )}
+                  {push && (
+                    <PushReadinessPanel
+                      readiness={push}
+                      fieldLabel={fieldLabel}
+                      device={testOutcome.device}
+                    />
+                  )}
 
                   {/* Configured public settings summary */}
                   <dl className="grid grid-cols-1 gap-2 rounded-lg bg-muted/40 p-3 text-xs">
@@ -417,6 +456,7 @@ export function ChannelsView() {
                           compact
                           kind="channel"
                           pushReadiness={push}
+                          confirmOwnNumber={ch.channel === "SMS"}
                           hint={
                             ch.channel === "SMS"
                               ? t("smsTestHint")
@@ -448,6 +488,9 @@ export function ChannelsView() {
           onSaved={(updated) => {
             replaceChannel(updated);
             setCardErrors((prev) => ({ ...prev, [updated.channel]: null }));
+            // Read back what the server stored (readiness, missing, secretsSet).
+            query.reload();
+            if (updated.channel === "SMS") otpTemplateQuery.reload();
           }}
         />
       )}
@@ -483,12 +526,73 @@ function SummaryRow({
  * (apps and browsers need them) and the browser (web) config. Browser push is "configured" only
  * when the backend would hand websites a config (web-push-config enabled).
  */
-function PushReadinessPanel({
+/**
+ * SMS readiness: the switch, the SmartTech credentials, the built-in OTP SMS (DLT) and what that
+ * means for sign-in codes. One-time codes go only by SMS: when SMS is not ready, sign-in codes for
+ * admins, customers and riders fail and nothing else is tried.
+ */
+function SmsReadinessPanel({
   readiness,
   fieldLabel,
 }: {
+  readiness: SmsReadiness;
+  fieldLabel: (field: string) => string;
+}) {
+  const t = useTranslations("notifications.channels");
+  return (
+    <div className="rounded-lg border border-border p-3 space-y-2.5 text-xs" aria-label={t("smsReadinessTitle")}>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        {t("smsReadinessTitle")}
+      </p>
+      <ReadinessRow
+        label={t("pushRowChannel")}
+        value={readiness.enabled ? t("channelEnabled") : t("channelDisabled")}
+        tone={readiness.enabled ? "success" : "neutral"}
+      />
+      <ReadinessRow
+        label={t("smsRowCredentials")}
+        value={readiness.missing.length ? t("smsCredentialsMissing") : t("smsCredentialsReady")}
+        tone={readiness.missing.length ? "warning" : "success"}
+        missing={readiness.missing.map(fieldLabel)}
+      />
+      <ReadinessRow
+        label={t("smsRowOtpTemplate")}
+        value={t(`otpTemplateState.${readiness.otpTemplate}`)}
+        tone={OTP_TEMPLATE_TONE[readiness.otpTemplate]}
+        note={t("smsRowOtpTemplateNote")}
+      />
+      <ReadinessRow
+        label={t("smsRowOtpDelivery")}
+        value={readiness.otpDeliveryAvailable ? t("smsOtpAvailable") : t("smsOtpUnavailableShort")}
+        tone={readiness.otpDeliveryAvailable ? "success" : "danger"}
+        note={t("smsOtpOnlyNote")}
+      />
+      {!readiness.otpDeliveryAvailable && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-[var(--admin-danger-border,#F5BCBC)] bg-[var(--admin-danger-bg,#FEF2F2)] p-2.5 text-[11px] text-[var(--admin-danger-fg,#B91C1C)] leading-relaxed"
+        >
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-px" aria-hidden="true" />
+          <span>{t("smsOtpUnavailable")}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Push readiness as separate facts: the channel switch, the Firebase server credentials (apps and
+ * browsers need them), the browser (web) config and whether a test reached a device. A malformed
+ * web config only affects browsers: app push keeps its own row.
+ */
+function PushReadinessPanel({
+  readiness,
+  fieldLabel,
+  device,
+}: {
   readiness: PushReadiness;
   fieldLabel: (field: string) => string;
+  device: "unknown" | "accepted" | "none";
 }) {
   const t = useTranslations("notifications.channels");
   const { server, browser, enabled } = readiness;
@@ -514,7 +618,36 @@ function PushReadinessPanel({
         value={t(`browserState.${browser.state}`)}
         tone={BROWSER_STATE_TONE[browser.state]}
         missing={browser.missing.map((f) => t(f))}
-        note={t("pushRowBrowserNote")}
+        note={browser.state === "invalid" ? t("pushBrowserInvalidNote") : t("pushRowBrowserNote")}
+      />
+      {browser.invalid.length > 0 && (
+        <ul className="space-y-1 rounded-md bg-[var(--admin-danger-bg,#FEF2F2)] p-2 text-[11px] text-[var(--admin-danger-fg,#B91C1C)]">
+          {browser.invalid.map((field) => (
+            <li key={field}>
+              <span className="font-semibold">{t(field)}:</span>{" "}
+              {browser.problems[field] ? t(`pushProblems.${browser.problems[field]}`) : null}
+            </li>
+          ))}
+          {browser.warnings.some((w) => w.kind === "api_key_app_id_swapped") && (
+            <li className="font-semibold">{t("pushWarnings.api_key_app_id_swapped")}</li>
+          )}
+        </ul>
+      )}
+      {browser.invalid.length === 0 &&
+        browser.warnings
+          .filter((w) => w.kind === "sender_id_mismatch")
+          .map((w) => (
+            <p key={w.kind} className="text-[11px] text-[var(--admin-warning-fg,#8A5300)] leading-relaxed">
+              {w.kind === "sender_id_mismatch"
+                ? t("pushWarnings.sender_id_mismatch", { appIdSender: w.appIdSender })
+                : null}
+            </p>
+          ))}
+      <ReadinessRow
+        label={t("pushRowDevice")}
+        value={t(`deviceState.${device}`)}
+        tone={device === "accepted" ? "success" : device === "none" ? "warning" : "neutral"}
+        note={t("pushRowDeviceNote")}
       />
     </div>
   );
@@ -616,6 +749,10 @@ function ChannelEditDialog({
   const setPushField = (field: keyof PushFormValues, value: string) =>
     setPush((prev) => ({ ...prev, [field]: value }));
 
+  const keysSwapped = pushCheck.warnings.some((w) => w.kind === "api_key_app_id_swapped");
+  const swapWebKeys = () =>
+    setPush((prev) => ({ ...prev, webApiKey: prev.webAppId, webAppId: prev.webApiKey }));
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setFileError(null);
     setServiceAccountCheck(null);
@@ -711,62 +848,56 @@ function ChannelEditDialog({
           });
         }
 
-        const payload: SaveChannelInput = {
-          isEnabled,
-          maxPerMinute: rate,
-        };
-
-        if (ch === "SMS") {
-          payload.settings = {
-            senderId: senderId.trim() || null,
-            entityId: entityId.trim() || null,
-            baseUrl: baseUrl.trim() || null,
-          };
-          const secrets: Record<string, string> = {};
-          if (smsUsername.trim()) secrets.username = smsUsername.trim();
-          if (smsPassword) secrets.password = smsPassword;
-          if (Object.keys(secrets).length > 0) payload.secrets = secrets;
-        } else if (ch === "EMAIL") {
+        if (ch === "EMAIL") {
           const portNum = Number(port);
           if (!Number.isInteger(portNum) || portNum < 1 || portNum > 65535) {
             throw clientValidationError({
-              "settings.port": "Enter a valid SMTP port (1–65535), e.g. 465 or 587.",
+              "settings.port": t("emailPortInvalid"),
             });
           }
-          payload.settings = {
-            host: host.trim() || null,
-            port: portNum,
-            secure,
-            username: emailUsername.trim() || null,
-            fromEmail: fromEmail.trim() || null,
-            fromName: fromName.trim() || null,
-            replyTo: replyTo.trim() || null,
-          };
-          if (emailPassword) payload.secrets = { password: emailPassword };
-        } else if (ch === "PUSH") {
+        }
+
+        const formSettings: Record<string, unknown> =
+          ch === "SMS"
+            ? { senderId, entityId, baseUrl }
+            : ch === "EMAIL"
+              ? { host, port, secure, username: emailUsername, fromEmail, fromName, replyTo }
+              : { ...push };
+        const formSecrets: Record<string, string> =
+          ch === "SMS"
+            ? { username: smsUsername, password: smsPassword }
+            : ch === "EMAIL"
+              ? { password: emailPassword }
+              : {};
+
+        // Only what the admin deliberately changed is sent: untouched settings stay as stored,
+        // empty secret fields keep the saved secret, and Push never sends projectId / clientEmail
+        // / privateKey here (only a newly chosen service account file replaces them).
+        const { payload, changed } = buildChannelSave(ch, channelView, {
+          isEnabled,
+          maxPerMinute: rate,
+          settings: formSettings,
+          secrets: formSecrets,
+          serviceAccountJson: serviceAccountCheck?.ok ? serviceAccountJson : null,
+        });
+
+        if (ch === "PUSH") {
           const errors: Record<string, string> = {};
           if (serviceAccountCheck && !serviceAccountCheck.ok) {
             errors.serviceAccountJson = t(`serviceAccountProblems.${serviceAccountCheck.problem}`);
           }
+          // Block on values being sent; an untouched saved value only warns (it is shown above).
           for (const [field, problem] of Object.entries(pushCheck.errors)) {
-            errors[`settings.${field}`] = t(`pushProblems.${problem}`);
+            if (changed.includes(`settings.${field}`)) {
+              errors[`settings.${field}`] = t(`pushProblems.${problem}`);
+            }
           }
           if (Object.keys(errors).length > 0) throw clientValidationError(errors);
+        }
 
-          // Public settings only: projectId / clientEmail / privateKey are never sent here, so the
-          // saved private key stays as it is unless a new service account file was chosen.
-          payload.settings = {
-            androidChannelId: push.androidChannelId.trim() || null,
-            webApiKey: push.webApiKey.trim() || null,
-            webAppId: push.webAppId.trim() || null,
-            webMessagingSenderId: push.webMessagingSenderId.trim() || null,
-            webAuthDomain: push.webAuthDomain.trim() || null,
-            webVapidKey: push.webVapidKey.replace(/\s+/g, "") || null,
-            webIconUrl: push.webIconUrl.trim() || null,
-          };
-          if (serviceAccountJson.trim() && serviceAccountCheck?.ok) {
-            payload.serviceAccountJson = serviceAccountJson;
-          }
+        if (changed.length === 0) {
+          toast.info(t("nothingChanged"));
+          return;
         }
 
         const res = await notificationsAdminService.saveChannel(ch, payload);
@@ -1115,8 +1246,9 @@ function ChannelEditDialog({
                   id="settings.androidChannelId"
                   value={push.androidChannelId}
                   onChange={(e) => setPushField("androidChannelId", e.target.value)}
-                  placeholder="orders_high"
+                  placeholder={t("pushAndroidChannelIdPlaceholder")}
                   maxLength={500}
+                  autoComplete="off"
                   className="font-mono"
                 />
               </FormField>
@@ -1202,6 +1334,22 @@ function ChannelEditDialog({
                 )}
               </div>
 
+              {keysSwapped && (
+                <div
+                  role="alert"
+                  className="flex flex-col gap-2 rounded-lg border border-[var(--admin-danger-border,#F5BCBC)] bg-[var(--admin-danger-bg,#FEF2F2)] p-3 text-xs text-[var(--admin-danger-fg,#B91C1C)] sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span className="flex items-start gap-1.5 leading-relaxed">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-px" aria-hidden="true" />
+                    {t("pushWarnings.api_key_app_id_swapped")}
+                  </span>
+                  <Button type="button" size="sm" variant="outline" onClick={swapWebKeys} className="h-8 shrink-0 gap-1.5 text-xs">
+                    <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t("swapWebKeys")}
+                  </Button>
+                </div>
+              )}
+
               <div className="grid gap-3.5 sm:grid-cols-2">
                 <PushInput
                   field="webApiKey"
@@ -1211,6 +1359,7 @@ function ChannelEditDialog({
                   problem={pushCheck.errors.webApiKey}
                   onChange={setPushField}
                   placeholder="AIza…"
+                  hint={t("webApiKeyHint")}
                 />
                 <PushInput
                   field="webAppId"
@@ -1220,6 +1369,7 @@ function ChannelEditDialog({
                   problem={pushCheck.errors.webAppId}
                   onChange={setPushField}
                   placeholder="1:1234567890:web:abc123"
+                  hint={t("webAppIdHint")}
                 />
                 <PushInput
                   field="webMessagingSenderId"
@@ -1230,6 +1380,7 @@ function ChannelEditDialog({
                   onChange={setPushField}
                   placeholder="1234567890"
                   inputMode="numeric"
+                  hint={t("webMessagingSenderIdHint")}
                 />
                 <PushInput
                   field="webAuthDomain"
@@ -1261,6 +1412,7 @@ function ChannelEditDialog({
                   problem={pushCheck.errors.webIconUrl}
                   onChange={setPushField}
                   placeholder="https://example.com/icon-192.png"
+                  hint={t("webIconUrlHint")}
                   className="sm:col-span-2"
                 />
               </div>
@@ -1295,7 +1447,9 @@ function ChannelEditDialog({
                     <li key={w.kind} className="flex items-start gap-1.5">
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-px" aria-hidden="true" />
                       <span>
-                        {w.kind === "sender_id_mismatch"
+                        {w.kind === "api_key_app_id_swapped"
+                          ? t("pushWarnings.api_key_app_id_swapped")
+                          : w.kind === "sender_id_mismatch"
                           ? t("pushWarnings.sender_id_mismatch", { appIdSender: w.appIdSender })
                           : w.kind === "auth_domain_project"
                             ? t("pushWarnings.auth_domain_project", { projectId: w.projectId })

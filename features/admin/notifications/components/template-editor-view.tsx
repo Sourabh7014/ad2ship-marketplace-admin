@@ -53,6 +53,11 @@ import {
   templateSyntaxIssues,
   templateVariablesOf,
 } from "@/features/admin/notifications/notification-rules";
+import {
+  canTestTemplate,
+  isRetiredOtpTemplate,
+  templateOtpIssues,
+} from "@/features/admin/notifications/otp-policy";
 import { useAdminQuery } from "@/hooks/use-admin-query";
 import useDebounce from "@/hooks/use-debounce";
 import { cn } from "@/lib/utils";
@@ -201,7 +206,10 @@ function TemplateEditorForm({
   const isNew = !initial;
   const isSystem = Boolean(initial?.isSystem);
   const isOtp = initial?.category === "OTP";
-  const readOnly = !canManage;
+  // The old email OTP template (and any non-SMS OTP template) is retired: shown, never edited,
+  // previewed or tested. One-time codes go only by SMS.
+  const retired = initial ? isRetiredOtpTemplate(initial) : false;
+  const readOnly = !canManage || retired;
 
   const [code, setCode] = React.useState(initial?.code ?? "");
   const [name, setName] = React.useState(initial?.name ?? "");
@@ -291,7 +299,8 @@ function TemplateEditorForm({
     error: AdminApiError | null;
   } | null>(null);
 
-  const previewKey = debouncedPreview.body.trim() ? JSON.stringify(debouncedPreview) : "";
+  const previewKey =
+    !retired && debouncedPreview.body.trim() ? JSON.stringify(debouncedPreview) : "";
 
   React.useEffect(() => {
     if (!previewKey) return;
@@ -385,6 +394,21 @@ function TemplateEditorForm({
     }
     if (channel === "PUSH" && imageUrl.trim() && !/^https:\/\/\S+$/.test(imageUrl.trim())) {
       errs.imageUrl = t("imageUrlInvalid");
+    }
+    // One-time codes: reserved "otp…" codes and {{otp}} belong to the built-in SMS only.
+    for (const issue of templateOtpIssues({
+      isNew,
+      code,
+      category,
+      channel,
+      isSystem,
+      subject: channel === "EMAIL" ? subject : null,
+      title: channel === "PUSH" ? title : null,
+      body,
+      link: channel === "PUSH" ? link : null,
+    })) {
+      if (issue === "reserved_code") errs.code ??= t("otpIssues.reserved_code");
+      else errs.body ??= t(`otpIssues.${issue}`);
     }
     // The backend refuses an unclosed {{#section}}; say which one before sending.
     for (const [field, text] of [
@@ -526,7 +550,7 @@ function TemplateEditorForm({
                 {tc("delete")}
               </Button>
             )}
-            {!isNew && canManage && (
+            {!isNew && canManage && initial && canTestTemplate(initial) && (
               <Button
                 type="button"
                 variant="outline"
@@ -564,7 +588,18 @@ function TemplateEditorForm({
 
       {saveError && <ErrorBanner error={saveError} />}
 
-      {isSystem && (
+      {retired ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-[var(--admin-danger-border,#F5BCBC)] bg-[var(--admin-danger-bg,#FEF2F2)] px-4 py-3 text-xs text-[var(--admin-danger-fg,#B91C1C)]"
+        >
+          <Lock className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p className="font-semibold">{t("retiredTitle")}</p>
+            <p>{t("retiredNotice")}</p>
+          </div>
+        </div>
+      ) : isSystem ? (
         <div className="flex items-start gap-2.5 rounded-xl border border-[var(--admin-info-border,#B8D9EE)] bg-[var(--admin-info-bg,#F0F7FC)] px-4 py-3 text-xs text-[var(--admin-info-fg,#0369A1)]">
           <Lock className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-0.5">
@@ -572,7 +607,7 @@ function TemplateEditorForm({
             {isOtp && <p>{t("otpNotice")}</p>}
           </div>
         </div>
-      )}
+      ) : null}
 
       {channel === "SMS" && (
         <div className="flex items-start gap-2.5 rounded-xl border border-[var(--admin-warning-border,#EDD095)] bg-[var(--admin-warning-bg,#FEF6E6)] px-4 py-3 text-xs text-[var(--admin-warning-fg,#8A5300)]">

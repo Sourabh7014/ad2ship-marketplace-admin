@@ -1,4 +1,61 @@
 {
+  "auth": {
+    "login": {
+      "badge": "Admin Console",
+      "title": "Welcome back",
+      "subtitle": "Sign in with your registered mobile number.",
+      "mobileLabel": "Registered mobile number",
+      "mobilePlaceholder": "98765 43210",
+      "smsOnlyNote": "We will send a 6-digit sign-in code by SMS to this number. Sign-in codes are sent only by SMS.",
+      "submit": "Send code by SMS",
+      "sending": "Sending code…",
+      "secureFooter": "Secure admin session",
+      "errors": {
+        "empty": "Enter your registered mobile number.",
+        "emailNotSupported": "Email sign-in is not available. Enter your registered mobile number; the code comes by SMS.",
+        "invalid": "Enter a valid 10-digit Indian mobile number."
+      }
+    },
+    "verify": {
+      "badge": "Two-step verification",
+      "panelText": "Protect your administrator account. Enter the 6-digit code sent by SMS to your registered mobile number.",
+      "title": "Verify it's you",
+      "sentBySms": "Enter the 6-digit code sent by SMS to",
+      "genericSent": "If this number belongs to an active admin account, the code is on its way. It can take a minute.",
+      "changeNumber": "Change number",
+      "codeLabel": "Sign-in code",
+      "enterAllDigits": "Enter all 6 digits of the code.",
+      "expiresIn": "Code expires in",
+      "expired": "This code has expired. Request a new code by SMS.",
+      "smsOnlyHint": "Check the SMS inbox on this phone. Codes are sent only by SMS.",
+      "submit": "Verify and sign in",
+      "verifying": "Verifying…",
+      "didntGet": "Didn't get the SMS?",
+      "resend": "Resend code by SMS",
+      "resendIn": "Resend code in {time}",
+      "resending": "Sending…",
+      "resent": "A new code was sent by SMS to {mobile}. Only the newest code works.",
+      "success": "Signed in.",
+      "startOver": "Your sign-in has ended. Enter your mobile number again.",
+      "oneTimeNote": "Each code works once. Only the newest code is valid.",
+      "help": "Need help?"
+    },
+    "errors": {
+      "delivery_unavailable": "We could not send the SMS right now, so no code was sent. Please try again in a few minutes or contact your administrator.",
+      "rate_limited": "Too many codes were requested for this number. Please wait a few minutes and try again.",
+      "attempts_exceeded": "Too many wrong codes. Request a new code by SMS.",
+      "invalid_otp": "That code is wrong or has expired. Check the SMS or request a new code.",
+      "inactive": "This admin account is switched off. Please contact an administrator.",
+      "invalid_identifier": "Enter a valid 10-digit Indian mobile number.",
+      "channel_unsupported": "Sign-in codes are sent only by SMS. Please refresh the page and try again.",
+      "network": "Network error. Check your connection and try again.",
+      "unknown": "Something went wrong. Please try again."
+    },
+    "blocked": {
+      "title": "Account switched off",
+      "close": "Close"
+    }
+  },
   "notifications": {
     "eyebrow": "Notifications",
     "common": {
@@ -93,7 +150,7 @@
       "invalidPhone": "Enter a 10-digit Indian mobile number.",
       "invalidEmail": "Enter a valid email address.",
       "pushTargetLabel": "Send the push test to",
-      "riderTestUnavailable": "Rider app tests are not available: the backend test API accepts a customer phone or a seller login email only.",
+      "riderTestUnavailable": "Rider phone tests are not available yet: the backend test API does not accept riderPhone. Use the rider app on a real device to check trip notifications.",
       "pushServerMissingWarning": "Firebase server credentials are missing ({fields}). Upload the service account JSON first; the test will fail until then.",
       "sellerTestWebState": {
         "incomplete": "Browser push configuration is incomplete, so seller browsers cannot register for push yet. A test usually reports that no browser is registered.",
@@ -108,7 +165,13 @@
         "CUSTOMER": "Customer",
         "RIDER": "Rider",
         "UNKNOWN": "Other"
-      }
+      },
+      "fcmAcceptedNote": "Firebase (FCM) accepted the message for at least one install. That is not proof the phone or browser showed it: check the device.",
+      "providerAcceptedNote": "The provider accepted the message. Check the inbox or phone to confirm it arrived.",
+      "ownNumberRequired": "Confirm that this is your own number before sending a test SMS.",
+      "ownNumberConfirm": "This is my own number. I understand a real SMS will be sent to it.",
+      "pushTargetRider": "Rider phone",
+      "riderPhone": "Rider phone"
     },
     "channels": {
       "title": "Channels",
@@ -125,9 +188,9 @@
       "lastTestFailed": "Failed",
       "testBoxTitle": "Test channel",
       "testBoxHint": "Sends straight to the provider using saved settings, even while switched off.",
-      "smsTestHint": "Sends the OTP template to this mobile number.",
-      "emailTestHint": "Sends a test email to this address.",
-      "pushTestHint": "Send to a customer with the app installed (by phone) or a seller panel login (by email).",
+      "smsTestHint": "Sends the approved SmartTech / DLT one-time code template with the test code 000000, which can never sign anyone in. Send only to a number you own.",
+      "emailTestHint": "Sends an ordinary test email (never a sign-in code) to this address.",
+      "pushTestHint": "Send to exactly one target: a customer with the app (by phone) or a seller panel login (by email). Rider phone needs backend support.",
       "editTitle": "Configure {channel}",
       "editDescription": "Secrets are write-only. Leave password/username fields empty to keep the currently saved value.",
       "saveChanges": "Save channel",
@@ -164,7 +227,7 @@
       "pushCurrentClientEmail": "Client Email",
       "pushPrivateKey": "Private Key",
       "pushAndroidChannelId": "Android Channel ID",
-      "pushAndroidChannelIdHint": "Optional high-priority notification channel ID configured in the mobile app.",
+      "pushAndroidChannelIdHint": "Leave blank. The customer app and the rider app each use their own default Android channel; a value here would override both. Set it only for a channel both apps create.",
       "browserPushTitle": "Browser push (Web Push)",
       "browserPushHelp": "Firebase → Project settings → Your apps → Web app, and Cloud Messaging → Web Push certificates.",
       "webApiKey": "Web API Key",
@@ -207,7 +270,8 @@
         "ready": "Browser push configured",
         "channel_off": "Configured: switch the channel on",
         "server_missing": "Waiting for Firebase server",
-        "incomplete": "Browser push configuration incomplete"
+        "incomplete": "Browser push configuration incomplete",
+        "invalid": "Browser push configuration invalid"
       },
       "browserFormComplete": "All required web fields filled",
       "browserChecklistTitle": "Required for browser push",
@@ -217,7 +281,7 @@
       "webAuthDomainHint": "Optional. When empty, your-project-id.firebaseapp.com is used.",
       "webVapidKeyShort": "VAPID key",
       "webIconUrlShort": "Web icon",
-      "webVapidKeyHint": "Firebase → Project settings → Cloud Messaging → Web Push certificates → Key pair (the public key, about 87 characters, starting with B).",
+      "webVapidKeyHint": "Firebase → Project settings → Cloud Messaging → Web Push certificates → Key pair: the PUBLIC key (about 87 characters, starting with B). Never the private key.",
       "firebaseServerTitle": "Firebase server (apps and browsers)",
       "firebaseServerHelp": "The service account lets the backend send push messages. Its private key is stored encrypted and is never shown again.",
       "fromNewFile": "from the new file",
@@ -260,14 +324,52 @@
         "vapid_format": "This is not a VAPID public key. Copy the Key pair from Cloud Messaging → Web Push certificates (about 87 characters, starting with B).",
         "vapid_private": "This looks like the private key. Use the public Key pair value instead.",
         "icon_url_https": "Use a web address starting with https://.",
-        "auth_domain_format": "Enter only the domain, for example your-project.firebaseapp.com (no https://)."
+        "auth_domain_format": "Enter only the domain, for example your-project.firebaseapp.com (no https://).",
+        "api_key_is_app_id": "This is an app ID (1:[sender]:web:[id]), not an API key. The Web API Key starts with AIza. The two values look swapped.",
+        "app_id_is_api_key": "This is an API key (AIza…), not an app ID. The Web App ID looks like 1:[sender]:web:[id]. The two values look swapped."
       },
       "pushWarnings": {
         "sender_id_mismatch": "The web app ID belongs to sender {appIdSender}, which differs from the messaging sender ID. Both come from the same Firebase project.",
         "auth_domain_project": "The auth domain is not {projectId}.firebaseapp.com. Check that the web config is from the same project as the service account.",
-        "web_project_mismatch": "The pasted web config is for project {webProjectId}, but the service account is for {serverProjectId}. Browser push only works when both come from the same project."
+        "web_project_mismatch": "The pasted web config is for project {webProjectId}, but the service account is for {serverProjectId}. Browser push only works when both come from the same project.",
+        "api_key_app_id_swapped": "Web API Key and Web App ID hold each other's values. Swap them back: apiKey starts with AIza, appId looks like 1:[sender]:web:[id]."
       },
-      "maxPerMinuteInvalid": "Enter a whole number between 1 and 100,000."
+      "maxPerMinuteInvalid": "Enter a whole number between 1 and 100,000.",
+      "emailNoOtpNote": "Email never carries sign-in codes. Order updates, offers and other ordinary emails work as before.",
+      "smsReadinessTitle": "SMS readiness",
+      "smsRowCredentials": "SmartTech credentials",
+      "smsCredentialsReady": "Saved",
+      "smsCredentialsMissing": "Missing",
+      "smsRowOtpTemplate": "One-time code SMS (DLT)",
+      "smsRowOtpTemplateNote": "The built-in otp SMS template must be on and keep its approved DLT template ID.",
+      "otpTemplateState": {
+        "ready": "Active, DLT ID set",
+        "missing": "Not found",
+        "inactive": "Switched off",
+        "no_dlt": "DLT ID missing",
+        "unknown": "Could not check"
+      },
+      "smsRowOtpDelivery": "Sign-in codes",
+      "smsOtpAvailable": "Can be sent (SMS only)",
+      "smsOtpUnavailableShort": "Cannot be sent",
+      "smsOtpOnlyNote": "Every one-time code (admin, customer and rider sign-in, resend, recovery) goes only by SMS. There is no other channel.",
+      "smsOtpUnavailable": "SMS is not ready, so sign-in codes cannot be delivered: admin, customer and rider logins fail with OTP_DELIVERY_UNAVAILABLE. Nothing falls back to email or push. Fill in the SmartTech details, send a test to your own number, then switch SMS on.",
+      "pushBrowserInvalidNote": "A saved web value cannot work (see below). Only browser push is affected: app (Android / iOS) push uses the Firebase server credentials above.",
+      "pushRowDevice": "Devices (last test)",
+      "deviceState": {
+        "unknown": "Unknown: send a test",
+        "accepted": "FCM accepted the last test",
+        "none": "No registered device for the last test target"
+      },
+      "pushRowDeviceNote": "From the last channel test only. FCM accepting a message does not prove the device showed it.",
+      "swapWebKeys": "Swap the two values",
+      "webApiKeyHint": "apiKey in the Firebase web config: starts with AIza, 39 characters.",
+      "webAppIdHint": "appId in the Firebase web config: 1:[messaging sender ID]:web:[id].",
+      "webMessagingSenderIdHint": "messagingSenderId: digits only, the same number as in the app ID.",
+      "webIconUrlHint": "Optional. An https:// image address (no data: or http:// URLs).",
+      "pushAndroidChannelIdPlaceholder": "Blank: each app uses its default",
+      "emailPortInvalid": "Enter a valid SMTP port (1–65535), e.g. 465 or 587.",
+      "nothingChanged": "Nothing changed."
     },
     "templates": {
       "title": "Templates",
@@ -308,7 +410,7 @@
       "activeDescription": "Inactive templates cannot be selected for new campaigns or active automations.",
       "otpLockedHint": "OTP system templates cannot be switched off (logins depend on them).",
       "systemNotice": "This is a system template ({code}). Code, channel, and category are locked.",
-      "otpNotice": "OTP templates cannot be switched off or deleted. Only the wording and DLT template ID can be updated.",
+      "otpNotice": "This is the only template that sends sign-in codes, by SMS. It cannot be switched off or deleted. Keep '{{otp}}' and the words exactly as approved on DLT.",
       "subjectLabel": "Email subject",
       "subjectPlaceholder": "Your order #'{{orderNumber}}' is confirmed",
       "titleLabel": "Push title",
@@ -411,7 +513,16 @@
       },
       "linkMismatchWarning": "This trigger notifies the {audience}, but the link opens a {kind} screen.",
       "testChannelIsOff": "The {channel} channel is switched off. Template tests need it on: switch it on under Notifications → Channels first.",
-      "testUsesSampleValues": "The test uses the {count} sample values you edited in the editor."
+      "testUsesSampleValues": "The test uses the {count} sample values you edited in the editor.",
+      "retiredTitle": "Retired: one-time codes go only by SMS",
+      "retiredNotice": "This OTP template can no longer send, be changed or be tested. It stays here for history. Sign-in codes use only the built-in SMS template.",
+      "retiredBadge": "Retired",
+      "otpSmsOnlyBadge": "Sign-in codes (SMS only)",
+      "otpIssues": {
+        "reserved_code": "Codes starting with \"otp\" are reserved for the built-in one-time code SMS.",
+        "otp_variable_outside_sms": "'{{otp}}' can only be used in the built-in one-time code SMS.",
+        "otp_sms_missing_variable": "The one-time code SMS must contain '{{otp}}', exactly as in its DLT template."
+      }
     },
     "automations": {
       "title": "Automations",
@@ -419,7 +530,7 @@
       "newAutomation": "New automation",
       "editAutomation": "Edit automation",
       "noteActivatedFromNow": "Switching an automation on counts only from now — past events are not sent (and events older than 2 hours are skipped).",
-      "noteSellerRecipients": "Seller automations reach every active seller login that handles orders (owner or orders.manage), including the seller panel bell.",
+      "noteSellerRecipients": "Seller automations reach the store owner and every active login whose role has the trigger's permission (shown under each trigger), including the seller panel bell.",
       "noteCartDelay": "CART_ABANDONED requires a delay of 30 minutes or more.",
       "allTriggers": "All triggers",
       "allStatuses": "All statuses",
@@ -462,7 +573,7 @@
       "tabOther": "Other",
       "countActive": "{active}/{total} on",
       "audienceNote": {
-        "SELLER": "Seller automations reach every active seller login that handles orders (the owner, or a role with orders.manage). A push template also writes an entry to the seller panel bell, even while push is off.",
+        "SELLER": "Seller automations reach the owner and every active login whose role has the trigger's permission. A store setting can stop some triggers. A push template also writes an entry to the seller panel bell, even while push is off.",
         "CUSTOMER": "Customer automations send SMS to the login number, email only to a verified address, and push to every app install (also added to the app's notification list)."
       },
       "deliveryLabel": "Delivery channels",
@@ -512,7 +623,19 @@
         "rider_app": "rider app screen",
         "customer_app": "customer app screen",
         "invalid": "invalid link"
-      }
+      },
+      "noteCreatedOff": "A new automation starts switched off unless you switch it on here.",
+      "slaTimingLink": "Timing: SLA reminders",
+      "slaNoDelay": "Deadline reminders have no delay: they go out at the times set under SLA reminders, counted back from each package's accept-by / pack-by time.",
+      "legacyOtpWarning": "This automation still points at a one-time code template. One-time codes are never sent by automations: choose another template.",
+      "recipientsOwnerAndPermission": "Owner + logins with {permission}",
+      "recipientsOwnerOnly": "Store owner only",
+      "preferenceStops": "Seller can turn it off: {preference}",
+      "preferenceNone": "Always sent (no store setting)",
+      "compatOtpBlocked": "{channel}: one-time code templates (and '{{otp}}') cannot be used in automations.",
+      "otpTemplateRefused": "One-time code templates (and '{{otp}}') cannot be used in automations.",
+      "otpBlockedOption": "blocked: one-time code",
+      "nothingChanged": "Nothing changed."
     },
     "campaigns": {
       "title": "Campaigns",
@@ -662,7 +785,7 @@
       "bodyTitle": "Message body",
       "bodyTabPreview": "Preview",
       "bodyTabCode": "HTML Code",
-      "bodyRedactedNote": "OTP message bodies are redacted after delivery.",
+      "bodyRedactedNote": "One-time code messages never show their words or code here.",
       "bodyEmpty": "No body stored for this message.",
       "attemptsTitle": "Attempt log",
       "attemptsEmpty": "No attempts recorded yet.",
@@ -702,7 +825,20 @@
       "riderId": "Rider ID",
       "pushLink": "Push link",
       "subjectLabel": "Subject",
-      "titleLabel": "Title"
+      "titleLabel": "Title",
+      "statsScopeNote": "Totals cover every message of the last {days} days. The filters below change the list only: the stats API takes no filters.",
+      "recipientTypeLabel": "Recipient type",
+      "allRecipientTypes": "All recipient types",
+      "recipientTypeUnavailable": "Needs backend support: the message API has no recipientType filter yet.",
+      "filtersBlockedNote": "Filtering by recipient type and by several triggers at once needs backend support (not in the message API yet), so those filters are off. The Recipient column shows who each message was for.",
+      "fcmAcceptedShort": "FCM accepted",
+      "deliveryLabel": "Delivery",
+      "deliveryMeaning": {
+        "provider_accepted": "Accepted by the provider (arrival not reported)",
+        "fcm_accepted": "Accepted by Firebase (FCM); the device showing it is not reported",
+        "not_sent": "Not sent",
+        "in_progress": "Waiting / sending"
+      }
     },
     "issues": {
       "no_device": {
@@ -765,6 +901,55 @@
         "title": "Cannot be sent again",
         "action": "Only failed, cancelled or skipped messages can be sent again, and never OTPs. The list has been refreshed."
       }
+    },
+    "slaReminders": {
+      "title": "SLA reminders",
+      "description": "How long before a package's deadlines its seller is reminded, for each delivery type.",
+      "readOnlyNotice": "Changing reminder timings requires notification.manage.",
+      "noteDeadlines": "Deadlines belong to each package (from the warehouse hours and handling time, set at checkout). This screen only sets how early the reminder goes.",
+      "noteAcceptPack": "The accept reminder counts back from acceptBy; the packing and dispatch reminders count back from packBy.",
+      "noteOff": "Whole minutes from {min} to {max}. Leave a field empty to switch that reminder off.",
+      "noteAutomations": "The reminder automations (and SLA breached) must also be switched on; switching on applies from then onward.",
+      "openAutomations": "Open seller automations",
+      "noteSellerSetting": "Each seller can stop these with the store setting dispatch_sla_reminders.",
+      "emptyTitle": "No reminder settings",
+      "emptyDescription": "The API returned no delivery types.",
+      "deliveryTypes": {
+        "STANDARD": "Standard delivery",
+        "SAME_DAY": "Same-day (Quick Drop)"
+      },
+      "unsaved": "Unsaved changes",
+      "updatedAt": "Last saved {date}",
+      "neverSaved": "Never saved: every reminder is off until a value is saved.",
+      "problems": {
+        "zero": "0 is not allowed. Leave the field empty to switch the reminder off.",
+        "out_of_range": "Enter whole minutes from {min} to {max}.",
+        "not_whole": "Enter whole minutes only (no decimals, signs or words)."
+      },
+      "off": "Off",
+      "minutes": "{count} min",
+      "hoursMinutes": "{hours} h {minutes} min",
+      "beforeDeadline": "{time} before {deadline}",
+      "offPlaceholder": "Off",
+      "minutesUnit": "minutes",
+      "fields": {
+        "acceptLeadMinutes": {
+          "label": "Accept reminder",
+          "hint": "Minutes before acceptBy, while the package is still new."
+        },
+        "packLeadMinutes": {
+          "label": "Packing reminder",
+          "hint": "Minutes before packBy, while the package is new or accepted."
+        },
+        "dispatchLeadMinutes": {
+          "label": "Dispatch reminder",
+          "hint": "Minutes before packBy, while the package is packed but not handed over."
+        }
+      },
+      "discard": "Discard changes",
+      "save": "Save",
+      "savedToast": "{type} reminder timings saved.",
+      "missingType": "The API did not return settings for {type}, so nothing is shown for it."
     }
   }
 }

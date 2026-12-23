@@ -37,6 +37,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useUser } from "@/context/UserContext";
 import { notificationsAdminService } from "@/features/admin/notifications/api.service";
+import { isOtpRestrictedTemplate } from "@/features/admin/notifications/otp-policy";
 import { useAdminQuery } from "@/hooks/use-admin-query";
 import useDebounce from "@/hooks/use-debounce";
 import {
@@ -117,7 +118,8 @@ export function CampaignWizardView({ campaignId }: { campaignId?: string }) {
     () =>
       notificationsAdminService
         .listTemplates({ isActive: true, limit: 100 })
-        .then((r) => r.items.filter((tpl) => tpl.category !== "OTP"))
+        // No OTP templates and nothing using {{otp}}: one-time codes are never campaign content.
+        .then((r) => r.items.filter((tpl) => !isOtpRestrictedTemplate(tpl)))
   );
 
   if (user && !canSend) {

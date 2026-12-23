@@ -8,6 +8,7 @@ import type {
   CreateAutomationInput,
   CreateCampaignInput,
   CreateTemplateInput,
+  DeliveryType,
   MessageStats,
   NotificationAutomation,
   NotificationCampaign,
@@ -22,6 +23,8 @@ import type {
   NotificationTrigger,
   PreviewTemplateInput,
   SaveChannelInput,
+  SaveSlaReminderInput,
+  SlaReminderSetting,
   TemplatePreview,
   TemplateTestInput,
   UpdateAutomationInput,
@@ -162,6 +165,28 @@ export const notificationsAdminService = {
     });
   },
 
+  // ── Seller SLA reminders ──────────────────────────────────────────────────
+  /** `notification.read`. data.settings: one row per delivery type; null = that reminder off. */
+  listSlaReminders() {
+    return adminRequest<{ settings: SlaReminderSetting[] }>({
+      method: "GET",
+      url: "/notifications/sla-reminders",
+    });
+  },
+
+  /**
+   * `notification.manage`. Send only the fields that change (sla-rules.ts buildSlaPatch); a field
+   * left out keeps its value, null switches it off. `keepNulls` keeps those nulls.
+   */
+  saveSlaReminder(deliveryType: DeliveryType, body: SaveSlaReminderInput) {
+    return adminRequest<SlaReminderSetting>({
+      method: "PUT",
+      url: `/notifications/sla-reminders/${encodeURIComponent(deliveryType)}`,
+      data: { ...body },
+      keepNulls: true,
+    });
+  },
+
   // ── Automations ───────────────────────────────────────────────────────────
   listAutomations(query: { trigger?: string; isActive?: boolean } = {}) {
     return adminRequest<{ automations: NotificationAutomation[] }>({
@@ -295,6 +320,11 @@ export const notificationsAdminService = {
   },
 
   // ── Messages ──────────────────────────────────────────────────────────────
+  /**
+   * Filters are applied by the server across all pages. `recipientType` and a list of triggers
+   * are the agreed contract but not in MessageListQueryDto yet; notification-rules.ts
+   * buildMessageListQuery never sends them until MESSAGE_FILTER_SUPPORT says so.
+   */
   listMessages(
     query: {
       channel?: NotificationChannel;
@@ -303,7 +333,8 @@ export const notificationsAdminService = {
       campaignId?: string;
       automationId?: string;
       userId?: string;
-      trigger?: string;
+      trigger?: string | string[];
+      recipientType?: string;
       q?: string;
       from?: string;
       to?: string;

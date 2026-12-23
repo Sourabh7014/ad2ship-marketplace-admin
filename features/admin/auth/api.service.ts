@@ -1,6 +1,15 @@
+import type { AxiosRequestConfig } from "axios";
 import BaseService from "@/lib/api.service";
 import apiClient from "@/lib/axios";
-import type { AdminProfile, SendOTPData, VerifyOTPResult } from "./types";
+import { AdminApiError } from "@/lib/admin-api";
+import { checkOtpSent } from "./auth-rules";
+import type { AdminProfile, OtpRequestResult, VerifyOTPResult } from "./types";
+
+/**
+ * Sign-in calls skip the global error toast (the screens show their own, non-revealing copy) and
+ * BaseService (which logs every response): the number, the code and the token stay out of logs.
+ */
+const SIGN_IN_CONFIG = { silentErrorToast: true } as AxiosRequestConfig;
 
 // "/api/auth/*" is rewritten to the backend's "/admin/auth/*" (next.config.ts).
 class authService extends BaseService {
@@ -8,20 +17,45 @@ class authService extends BaseService {
     super("auth");
   }
 
-  // identifier: email ("admin@ad2ship.com") or mobile ("+91 98765 43210")
-  async sendOTP(data: { identifier: string }): Promise<SendOTPData> {
-    return await this.post("send-otp", data, {}, false);
+  /**
+   * POST /admin/auth/send-otp { identifier }. The identifier is always the normalised 10-digit
+   * mobile (auth-rules.ts parseLoginMobile): codes go only by SMS. The answer is the same whether
+   * or not an admin has this number; anything but channel SMS is refused, never used.
+   */
+  async sendOTP(data: { identifier: string }): Promise<OtpRequestResult> {
+    return this.requestCode("send-otp", data);
   }
 
-  async resendOTP(data: { identifier: string }): Promise<SendOTPData> {
-    return await this.post("resend-otp", data, {}, false);
+  /** POST /admin/auth/resend-otp: a new SMS code for the same number (only the newest works). */
+  async resendOTP(data: { identifier: string }): Promise<OtpRequestResult> {
+    return this.requestCode("resend-otp", data);
+  }
+
+  private async requestCode(
+    path: "send-otp" | "resend-otp",
+    data: { identifier: string }
+  ): Promise<OtpRequestResult> {
+    const res: any = await apiClient.post(`/auth/${path}`, { identifier: data.identifier }, SIGN_IN_CONFIG);
+    const check = checkOtpSent(res?.data);
+    if (!check.ok) {
+      throw new AdminApiError({
+        message: "Sign-in codes are sent only by SMS.",
+        statusCode: 0,
+        code: "OTP_CHANNEL_UNSUPPORTED",
+      });
+    }
+    return { channel: "SMS", expiresInSeconds: check.expiresInSeconds };
   }
 
   // Calls apiClient directly: BaseService drops auth_token from what it returns.
   async verifyOTP(data: { identifier: string; otp: string }): Promise<VerifyOTPResult> {
-    const res: any = await apiClient.post("/auth/verify-otp", data);
+    const res: any = await apiClient.post("/auth/verify-otp", data, SIGN_IN_CONFIG);
     if (!res || res.status === false) {
-      throw new Error(res?.message || "Invalid OTP. Please try again.");
+      throw new AdminApiError({
+        message: "The code is incorrect or has expired.",
+        statusCode: 400,
+        code: "OTP_INVALID",
+      });
     }
     return { admin: res.data, token: res.auth_token };
   }
@@ -46,27 +80,9 @@ class authService extends BaseService {
     return await apiClient.post("/auth/logout");
   }
 
-
-  async requestOTP(data: { email: string }) {
-    return await this.post("otp/request", data, {}, false);
-  }
-
-
-  async login(data: { email: string; password: string }) {
-    return await this.post("login", data);
-  }
-
-  async forgotPassword(data: { email: string }) {
-    return await this.post("forgot-password", data);
-  }
-
-  async resetPassword(data: {
-    otp: string;
-    password: string;
-    password_confirmation: string;
-  }) {
-    return await this.post("reset-password", data);
-  }
+  // There is no password login, email code or email recovery for admins: the old
+  // otp/request, login, forgot-password and reset-password calls (no backend route) are gone.
+  // Sign-in and recovery are the same thing: a new SMS code to the registered mobile.
 }
 
 export default new authService();

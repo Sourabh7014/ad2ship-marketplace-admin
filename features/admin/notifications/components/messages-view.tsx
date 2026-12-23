@@ -62,13 +62,19 @@ import {
 import { useUser } from "@/context/UserContext";
 import { notificationsAdminService } from "@/features/admin/notifications/api.service";
 import {
+  buildMessageListQuery,
+  buildMessageStatsQuery,
   classifyNotificationIssue,
+  deliveryMeaning,
   describeRecipient,
+  MESSAGE_FILTER_SUPPORT,
   recipientTypeOf,
   redactSensitive,
   retryStateOf,
+  type MessageFilters,
   type RetryState,
 } from "@/features/admin/notifications/notification-rules";
+import { redactOtpMessage } from "@/features/admin/notifications/otp-policy";
 import {
   useAdminList,
   useAdminQuery,
@@ -79,13 +85,7 @@ import useDebounce from "@/hooks/use-debounce";
 import { parseAdminApiError } from "@/lib/admin-api";
 import { isValidUuid, type BadgeTone } from "@/lib/admin-format";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
-import type {
-  NotificationCategory,
-  NotificationChannel,
-  NotificationMessage,
-  NotificationStatus,
-  NotificationTrigger,
-} from "@/types/notifications";
+import type { NotificationMessage, NotificationTrigger } from "@/types/notifications";
 import {
   CategoryBadge,
   ChannelBadge,
@@ -190,25 +190,38 @@ export function MessagesView() {
     ? `notifications:messages:${channel}:${status}:${category}:${trigger}:${campaignId}:${automationId}:${debouncedSearch.trim()}:${fromIso ?? ""}:${toIso ?? ""}:${page}:${limit}`
     : null;
 
+  // Every filter goes to the server, which applies it across all pages; filters the API cannot
+  // apply yet (recipient type, several triggers) are never sent (MESSAGE_FILTER_SUPPORT).
+  const filters: MessageFilters = {
+    channel,
+    status,
+    category,
+    triggers: trigger ? [trigger] : [],
+    recipientType: "",
+    campaignId,
+    automationId,
+    q: debouncedSearch,
+    from: fromDate,
+    to: toDate,
+  };
+
   const list = useAdminList(listKey, () =>
-    notificationsAdminService.listMessages({
-      channel: (channel || undefined) as NotificationChannel | undefined,
-      status: (status || undefined) as NotificationStatus | undefined,
-      category: (category || undefined) as NotificationCategory | undefined,
-      trigger: trigger || undefined,
-      campaignId: campaignId && isValidUuid(campaignId) ? campaignId : undefined,
-      automationId: automationId && isValidUuid(automationId) ? automationId : undefined,
-      q: debouncedSearch.trim() || undefined,
-      from: fromIso,
-      to: toIso,
-      page,
-      limit,
-    })
+    notificationsAdminService
+      .listMessages(
+        buildMessageListQuery(filters, page, limit) as Parameters<
+          typeof notificationsAdminService.listMessages
+        >[0]
+      )
+      // OTP rows never show their words or digits, whatever the server sent.
+      .then((res) => ({ ...res, items: res.items.map(redactOtpMessage) }))
   );
 
   const statsQuery = useAdminQuery(
     canRead ? `notifications:messages:stats:${statsDays}` : null,
-    () => notificationsAdminService.getMessageStats(statsDays).then((r) => r.data)
+    () =>
+      notificationsAdminService
+        .getMessageStats(buildMessageStatsQuery(statsDays).days)
+        .then((r) => r.data)
   );
 
   const triggersQuery = useAdminQuery(canRead ? "notifications:triggers" : null, () =>
@@ -402,6 +415,9 @@ export function MessagesView() {
             </CardContent>
           </Card>
 
+          <p className="md:col-span-2 xl:col-span-4 -mt-1 text-[11px] text-muted-foreground leading-relaxed order-last">
+            {t("statsScopeNote", { days: stats.days })}
+          </p>
           {stats.channels.map((c) => (
             <Card key={c.channel} className="border-border/80 py-0 gap-0 shadow-xs">
               <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
@@ -566,6 +582,24 @@ export function MessagesView() {
                 }))}
               />
             </div>
+            <div className="space-y-1 w-full sm:w-auto">
+              <Label htmlFor="msg-recipient-type" className="text-[11px] text-muted-foreground">
+                {t("recipientTypeLabel")}
+              </Label>
+              <Select value={ALL} disabled={!MESSAGE_FILTER_SUPPORT.recipientType}>
+                <SelectTrigger
+                  id="msg-recipient-type"
+                  title={t("recipientTypeUnavailable")}
+                  aria-describedby="msg-filters-blocked"
+                  className="h-9 w-full sm:w-[170px] text-[13px]"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>{t("allRecipientTypes")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div className="space-y-1">
               <Label htmlFor="msg-from" className="text-[11px] text-muted-foreground">
                 {t("fromDate")}
@@ -619,6 +653,11 @@ export function MessagesView() {
             </p>
           )}
           <p className="text-[11px] text-muted-foreground">{t("datesIstNote")}</p>
+          {(!MESSAGE_FILTER_SUPPORT.recipientType || !MESSAGE_FILTER_SUPPORT.multipleTriggers) && (
+            <p id="msg-filters-blocked" className="text-[11px] text-muted-foreground leading-relaxed">
+              {t("filtersBlockedNote")}
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -673,6 +712,11 @@ export function MessagesView() {
                         </TableCell>
                         <TableCell>
                           <MessageStatusBadge status={msg.status} />
+                          {deliveryMeaning(msg.channel, msg.status) === "fcm_accepted" && (
+                            <div className="mt-1 text-[10px] text-muted-foreground whitespace-nowrap">
+                              {t("fcmAcceptedShort")}
+                            </div>
+                          )}
                         </TableCell>
                         <TableCell className="max-w-[210px]">
                           <div className="flex flex-col gap-1 items-start min-w-0">
@@ -852,6 +896,8 @@ export function MessagesView() {
           tone="warning"
           size="sm"
           onSubmit={async () => {
+            // Never for an OTP: a new code is the only way (the person asks for one).
+            if (retryStateOf(retrying) !== "manual") return;
             try {
               const res = await notificationsAdminService.retryMessage(retrying.id);
               markRetried(res.data);
@@ -965,7 +1011,8 @@ function MessageDetailDrawer({
     () => notificationsAdminService.getMessage(messageId!).then((r) => r.data)
   );
 
-  const msg = query.data;
+  // OTP rows never show their words or digits, whatever the server sent.
+  const msg = query.data ? redactOtpMessage(query.data) : null;
   const tr = msg ? lookupTrigger(msg.trigger) : null;
   const recipientType = msg ? recipientTypeOf(msg, (key) => lookupTrigger(key).audience) : null;
   const retryState = msg ? retryStateOf(msg) : null;
@@ -1046,6 +1093,10 @@ function MessageDetailDrawer({
                     { label: t("sellerUserId"), value: msg.sellerUserId, mono: true },
                     ...(msg.riderId ? [{ label: t("riderId"), value: msg.riderId, mono: true }] : []),
                     {
+                      label: t("deliveryLabel"),
+                      value: t(`deliveryMeaning.${deliveryMeaning(msg.channel, msg.status)}`),
+                    },
+                    {
                       label: t("colAttempts"),
                       value: `${msg.attempts} / ${msg.maxAttempts}`,
                     },
@@ -1124,7 +1175,6 @@ function MessageDetailDrawer({
 
                   {msg.category === "OTP" ? (
                     <p className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-                      {msg.body ? `${msg.body} — ` : ""}
                       {t("bodyRedactedNote")}
                     </p>
                   ) : !msg.body ? (
@@ -1213,6 +1263,7 @@ function MessageDetailDrawer({
           tone="warning"
           size="sm"
           onSubmit={async () => {
+            if (retryStateOf(msg) !== "manual") return;
             try {
               const res = await notificationsAdminService.retryMessage(msg.id);
               query.setData(() => res.data);

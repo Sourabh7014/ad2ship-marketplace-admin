@@ -168,7 +168,16 @@ export function AdminsListView() {
                       <div className="text-xs text-muted-foreground wrap-anywhere">{a.email}</div>
                     </TableCell>
                     <TableCell className="text-xs tabular-nums whitespace-nowrap">
-                      {a.mobile ? `${a.countryCode ?? ""} ${a.mobile}`.trim() : "—"}
+                      {a.mobile ? (
+                        `${a.countryCode ?? ""} ${a.mobile}`.trim()
+                      ) : (
+                        <span
+                          className="font-medium text-[var(--admin-warning-fg,#8A5300)]"
+                          title="Sign-in codes go only by SMS: this admin cannot sign in until a mobile is added."
+                        >
+                          No mobile · cannot sign in
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell className="text-xs whitespace-normal">
                       <div className="font-medium text-foreground">{a.role?.name ?? "—"}</div>

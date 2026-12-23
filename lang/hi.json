@@ -1,4 +1,61 @@
 {
+  "auth": {
+    "login": {
+      "badge": "एडमिन कंसोल",
+      "title": "फिर से स्वागत है",
+      "subtitle": "अपने रजिस्टर्ड मोबाइल नंबर से साइन इन करें।",
+      "mobileLabel": "रजिस्टर्ड मोबाइल नंबर",
+      "mobilePlaceholder": "98765 43210",
+      "smsOnlyNote": "हम इस नंबर पर SMS से 6 अंकों का साइन-इन कोड भेजेंगे। साइन-इन कोड सिर्फ़ SMS से भेजे जाते हैं।",
+      "submit": "SMS से कोड भेजें",
+      "sending": "कोड भेजा जा रहा है…",
+      "secureFooter": "सुरक्षित एडमिन सेशन",
+      "errors": {
+        "empty": "अपना रजिस्टर्ड मोबाइल नंबर डालें।",
+        "emailNotSupported": "ईमेल से साइन-इन उपलब्ध नहीं है। अपना रजिस्टर्ड मोबाइल नंबर डालें; कोड SMS से आएगा।",
+        "invalid": "10 अंकों का सही भारतीय मोबाइल नंबर डालें।"
+      }
+    },
+    "verify": {
+      "badge": "दो-चरण सत्यापन",
+      "panelText": "अपने एडमिन अकाउंट को सुरक्षित रखें। रजिस्टर्ड मोबाइल नंबर पर SMS से भेजा गया 6 अंकों का कोड डालें।",
+      "title": "पुष्टि करें कि यह आप हैं",
+      "sentBySms": "SMS से भेजा गया 6 अंकों का कोड डालें, नंबर:",
+      "genericSent": "अगर यह नंबर किसी सक्रिय एडमिन अकाउंट का है, तो कोड भेजा जा रहा है। इसमें एक मिनट लग सकता है।",
+      "changeNumber": "नंबर बदलें",
+      "codeLabel": "साइन-इन कोड",
+      "enterAllDigits": "कोड के सभी 6 अंक डालें।",
+      "expiresIn": "कोड की समय-सीमा:",
+      "expired": "इस कोड की समय-सीमा खत्म हो गई। SMS से नया कोड मंगाएँ।",
+      "smsOnlyHint": "इस फ़ोन का SMS इनबॉक्स देखें। कोड सिर्फ़ SMS से भेजे जाते हैं।",
+      "submit": "सत्यापित करें और साइन इन करें",
+      "verifying": "सत्यापित हो रहा है…",
+      "didntGet": "SMS नहीं मिला?",
+      "resend": "SMS से कोड दोबारा भेजें",
+      "resendIn": "{time} में कोड दोबारा भेजें",
+      "resending": "भेजा जा रहा है…",
+      "resent": "{mobile} पर SMS से नया कोड भेजा गया। सिर्फ़ सबसे नया कोड काम करता है।",
+      "success": "साइन इन हो गया।",
+      "startOver": "आपका साइन-इन खत्म हो गया। मोबाइल नंबर फिर से डालें।",
+      "oneTimeNote": "हर कोड एक बार ही काम करता है। सिर्फ़ सबसे नया कोड मान्य है।",
+      "help": "मदद चाहिए?"
+    },
+    "errors": {
+      "delivery_unavailable": "अभी SMS नहीं भेजा जा सका, इसलिए कोई कोड नहीं गया। कुछ मिनट बाद फिर कोशिश करें या अपने एडमिनिस्ट्रेटर से संपर्क करें।",
+      "rate_limited": "इस नंबर के लिए बहुत ज़्यादा कोड मंगाए गए। कुछ मिनट रुककर फिर कोशिश करें।",
+      "attempts_exceeded": "बहुत बार गलत कोड डाला गया। SMS से नया कोड मंगाएँ।",
+      "invalid_otp": "यह कोड गलत है या इसकी समय-सीमा खत्म हो गई। SMS देखें या नया कोड मंगाएँ।",
+      "inactive": "यह एडमिन अकाउंट बंद है। कृपया किसी एडमिनिस्ट्रेटर से संपर्क करें।",
+      "invalid_identifier": "10 अंकों का सही भारतीय मोबाइल नंबर डालें।",
+      "channel_unsupported": "साइन-इन कोड सिर्फ़ SMS से भेजे जाते हैं। पेज रिफ़्रेश करके फिर कोशिश करें।",
+      "network": "नेटवर्क त्रुटि। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+      "unknown": "कुछ गलत हो गया। कृपया फिर कोशिश करें।"
+    },
+    "blocked": {
+      "title": "अकाउंट बंद है",
+      "close": "बंद करें"
+    }
+  },
   "notifications": {
     "eyebrow": "सूचनाएँ",
     "common": {
@@ -93,7 +150,7 @@
       "invalidPhone": "10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
       "invalidEmail": "मान्य ईमेल पता दर्ज करें।",
       "pushTargetLabel": "पुश टेस्ट किसे भेजें",
-      "riderTestUnavailable": "राइडर ऐप टेस्ट उपलब्ध नहीं है: बैकएंड का टेस्ट API केवल ग्राहक का फ़ोन या सेलर लॉगिन ईमेल लेता है।",
+      "riderTestUnavailable": "राइडर फ़ोन टेस्ट अभी उपलब्ध नहीं है: बैकएंड टेस्ट API riderPhone स्वीकार नहीं करता। ट्रिप नोटिफ़िकेशन जाँचने के लिए असली डिवाइस पर राइडर ऐप इस्तेमाल करें।",
       "pushServerMissingWarning": "Firebase सर्वर क्रेडेंशियल नहीं हैं ({fields})। पहले सर्विस अकाउंट JSON अपलोड करें; तब तक टेस्ट विफल रहेगा।",
       "sellerTestWebState": {
         "incomplete": "ब्राउज़र पुश कॉन्फ़िगरेशन अधूरा है, इसलिए सेलर ब्राउज़र अभी पुश के लिए रजिस्टर नहीं हो सकते। टेस्ट आमतौर पर बताएगा कि कोई ब्राउज़र रजिस्टर नहीं है।",
@@ -108,7 +165,13 @@
         "CUSTOMER": "ग्राहक",
         "RIDER": "राइडर",
         "UNKNOWN": "अन्य"
-      }
+      },
+      "fcmAcceptedNote": "Firebase (FCM) ने कम से कम एक इंस्टॉल के लिए मैसेज स्वीकार किया। इसका मतलब यह नहीं कि फ़ोन या ब्राउज़र ने उसे दिखाया: डिवाइस पर जाँचें।",
+      "providerAcceptedNote": "प्रोवाइडर ने मैसेज स्वीकार किया। पहुँचने की पुष्टि के लिए इनबॉक्स या फ़ोन जाँचें।",
+      "ownNumberRequired": "टेस्ट SMS भेजने से पहले पुष्टि करें कि यह आपका अपना नंबर है।",
+      "ownNumberConfirm": "यह मेरा अपना नंबर है। मैं समझता/समझती हूँ कि इस पर असली SMS जाएगा।",
+      "pushTargetRider": "राइडर फ़ोन",
+      "riderPhone": "राइडर फ़ोन"
     },
     "channels": {
       "title": "चैनल",
@@ -125,9 +188,9 @@
       "lastTestFailed": "विफल",
       "testBoxTitle": "चैनल टेस्ट करें",
       "testBoxHint": "बंद होने पर भी सेव की गई सेटिंग्स से सीधे प्रोवाइडर को भेजता है।",
-      "smsTestHint": "इस मोबाइल नंबर पर OTP टेम्पलेट भेजता है।",
-      "emailTestHint": "इस पते पर टेस्ट ईमेल भेजता है।",
-      "pushTestHint": "ऐप वाले ग्राहक (फ़ोन से) या सेलर पैनल लॉगिन (ईमेल से) पर भेजें।",
+      "smsTestHint": "मंज़ूर SmartTech / DLT वन-टाइम कोड टेम्पलेट टेस्ट कोड 000000 के साथ भेजता है, जिससे कोई साइन इन नहीं कर सकता। सिर्फ़ अपने नंबर पर भेजें।",
+      "emailTestHint": "इस पते पर एक सामान्य टेस्ट ईमेल भेजता है (कभी साइन-इन कोड नहीं)।",
+      "pushTestHint": "सिर्फ़ एक लक्ष्य पर भेजें: ऐप वाला ग्राहक (फ़ोन से) या सेलर पैनल लॉगिन (ईमेल से)। राइडर फ़ोन के लिए बैकएंड सपोर्ट चाहिए।",
       "editTitle": "{channel} कॉन्फ़िगर करें",
       "editDescription": "सीक्रेट्स राइट-ओनली हैं। पहले से सेव मान रखने के लिए पासवर्ड/यूज़रनेम खाली छोड़ दें।",
       "saveChanges": "चैनल सेव करें",
@@ -164,7 +227,7 @@
       "pushCurrentClientEmail": "Client Email",
       "pushPrivateKey": "Private Key",
       "pushAndroidChannelId": "Android Channel ID",
-      "pushAndroidChannelIdHint": "मोबाइल ऐप में कॉन्फ़िगर वैकल्पिक नोटिफ़िकेशन चैनल ID।",
+      "pushAndroidChannelIdHint": "खाली छोड़ें। ग्राहक ऐप और राइडर ऐप अपना-अपना डिफ़ॉल्ट Android चैनल इस्तेमाल करते हैं; यहाँ वैल्यू देने से दोनों बदल जाएँगे। सिर्फ़ उस चैनल के लिए भरें जो दोनों ऐप बनाते हैं।",
       "browserPushTitle": "ब्राउज़र पुश (Web Push)",
       "browserPushHelp": "Firebase → Project settings → Your apps → Web app, और Cloud Messaging → Web Push certificates।",
       "webApiKey": "Web API Key",
@@ -207,7 +270,8 @@
         "ready": "ब्राउज़र पुश कॉन्फ़िगर है",
         "channel_off": "कॉन्फ़िगर है: चैनल चालू करें",
         "server_missing": "Firebase सर्वर का इंतज़ार",
-        "incomplete": "ब्राउज़र पुश कॉन्फ़िगरेशन अधूरा"
+        "incomplete": "ब्राउज़र पुश कॉन्फ़िगरेशन अधूरा",
+        "invalid": "ब्राउज़र पुश कॉन्फ़िगरेशन गलत है"
       },
       "browserFormComplete": "सभी ज़रूरी वेब फ़ील्ड भरे हैं",
       "browserChecklistTitle": "ब्राउज़र पुश के लिए ज़रूरी",
@@ -217,7 +281,7 @@
       "webAuthDomainHint": "वैकल्पिक। खाली रहने पर your-project-id.firebaseapp.com इस्तेमाल होता है।",
       "webVapidKeyShort": "VAPID key",
       "webIconUrlShort": "वेब आइकन",
-      "webVapidKeyHint": "Firebase → Project settings → Cloud Messaging → Web Push certificates → Key pair (पब्लिक key, लगभग 87 अक्षर, B से शुरू)।",
+      "webVapidKeyHint": "Firebase → Project settings → Cloud Messaging → Web Push certificates → Key pair: PUBLIC key (लगभग 87 अक्षर, B से शुरू)। प्राइवेट key कभी नहीं।",
       "firebaseServerTitle": "Firebase सर्वर (ऐप और ब्राउज़र)",
       "firebaseServerHelp": "सर्विस अकाउंट से बैकएंड पुश मैसेज भेजता है। इसकी प्राइवेट key एन्क्रिप्ट होकर सेव होती है और फिर कभी नहीं दिखाई जाती।",
       "fromNewFile": "नई फ़ाइल से",
@@ -260,14 +324,52 @@
         "vapid_format": "यह VAPID पब्लिक key नहीं है। Cloud Messaging → Web Push certificates से Key pair कॉपी करें (लगभग 87 अक्षर, B से शुरू)।",
         "vapid_private": "यह प्राइवेट key लगती है। इसकी जगह पब्लिक Key pair वैल्यू डालें।",
         "icon_url_https": "https:// से शुरू होने वाला वेब पता डालें।",
-        "auth_domain_format": "केवल डोमेन डालें, जैसे your-project.firebaseapp.com (https:// नहीं)।"
+        "auth_domain_format": "केवल डोमेन डालें, जैसे your-project.firebaseapp.com (https:// नहीं)।",
+        "api_key_is_app_id": "यह ऐप ID (1:[sender]:web:[id]) है, API key नहीं। Web API Key AIza से शुरू होती है। दोनों वैल्यू आपस में बदली हुई लगती हैं।",
+        "app_id_is_api_key": "यह API key (AIza…) है, ऐप ID नहीं। Web App ID 1:[sender]:web:[id] जैसा होता है। दोनों वैल्यू आपस में बदली हुई लगती हैं।"
       },
       "pushWarnings": {
         "sender_id_mismatch": "वेब ऐप ID सेंडर {appIdSender} की है, जो मैसेजिंग सेंडर ID से अलग है। दोनों एक ही Firebase प्रोजेक्ट से आते हैं।",
         "auth_domain_project": "Auth domain {projectId}.firebaseapp.com नहीं है। जांचें कि वेब कॉन्फ़िग सर्विस अकाउंट वाले प्रोजेक्ट का ही है।",
-        "web_project_mismatch": "पेस्ट किया गया वेब कॉन्फ़िग प्रोजेक्ट {webProjectId} का है, पर सर्विस अकाउंट {serverProjectId} का है। ब्राउज़र पुश तभी चलेगा जब दोनों एक ही प्रोजेक्ट के हों।"
+        "web_project_mismatch": "पेस्ट किया गया वेब कॉन्फ़िग प्रोजेक्ट {webProjectId} का है, पर सर्विस अकाउंट {serverProjectId} का है। ब्राउज़र पुश तभी चलेगा जब दोनों एक ही प्रोजेक्ट के हों।",
+        "api_key_app_id_swapped": "Web API Key और Web App ID में एक-दूसरे की वैल्यू है। इन्हें वापस बदलें: apiKey AIza से शुरू होती है, appId 1:[sender]:web:[id] जैसा होता है।"
       },
-      "maxPerMinuteInvalid": "1 से 1,00,000 के बीच पूर्ण संख्या दर्ज करें।"
+      "maxPerMinuteInvalid": "1 से 1,00,000 के बीच पूर्ण संख्या दर्ज करें।",
+      "emailNoOtpNote": "ईमेल से कभी साइन-इन कोड नहीं जाते। ऑर्डर अपडेट, ऑफ़र और बाकी सामान्य ईमेल पहले की तरह चलते हैं।",
+      "smsReadinessTitle": "SMS तैयारी",
+      "smsRowCredentials": "SmartTech क्रेडेंशियल",
+      "smsCredentialsReady": "सेव हैं",
+      "smsCredentialsMissing": "बाकी हैं",
+      "smsRowOtpTemplate": "वन-टाइम कोड SMS (DLT)",
+      "smsRowOtpTemplateNote": "बिल्ट-इन otp SMS टेम्पलेट चालू होना चाहिए और उसका मंज़ूर DLT टेम्पलेट ID बना रहना चाहिए।",
+      "otpTemplateState": {
+        "ready": "चालू, DLT ID भरा है",
+        "missing": "नहीं मिला",
+        "inactive": "बंद है",
+        "no_dlt": "DLT ID नहीं है",
+        "unknown": "जाँच नहीं हो सकी"
+      },
+      "smsRowOtpDelivery": "साइन-इन कोड",
+      "smsOtpAvailable": "भेजे जा सकते हैं (सिर्फ़ SMS)",
+      "smsOtpUnavailableShort": "नहीं भेजे जा सकते",
+      "smsOtpOnlyNote": "हर वन-टाइम कोड (एडमिन, ग्राहक और राइडर साइन-इन, दोबारा भेजना, रिकवरी) सिर्फ़ SMS से जाता है। कोई दूसरा चैनल नहीं है।",
+      "smsOtpUnavailable": "SMS तैयार नहीं है, इसलिए साइन-इन कोड नहीं भेजे जा सकते: एडमिन, ग्राहक और राइडर लॉगिन OTP_DELIVERY_UNAVAILABLE के साथ फ़ेल होंगे। ईमेल या पुश पर कुछ नहीं जाता। SmartTech विवरण भरें, अपने नंबर पर टेस्ट भेजें, फिर SMS चालू करें।",
+      "pushBrowserInvalidNote": "कोई सेव की गई वेब वैल्यू काम नहीं कर सकती (नीचे देखें)। सिर्फ़ ब्राउज़र पुश पर असर है: ऐप (Android / iOS) पुश ऊपर के Firebase सर्वर क्रेडेंशियल से चलता है।",
+      "pushRowDevice": "डिवाइस (पिछला टेस्ट)",
+      "deviceState": {
+        "unknown": "पता नहीं: टेस्ट भेजें",
+        "accepted": "FCM ने पिछला टेस्ट स्वीकार किया",
+        "none": "पिछले टेस्ट लक्ष्य का कोई रजिस्टर्ड डिवाइस नहीं"
+      },
+      "pushRowDeviceNote": "सिर्फ़ पिछले चैनल टेस्ट से। FCM का स्वीकार करना यह साबित नहीं करता कि डिवाइस ने उसे दिखाया।",
+      "swapWebKeys": "दोनों वैल्यू आपस में बदलें",
+      "webApiKeyHint": "Firebase वेब कॉन्फ़िग का apiKey: AIza से शुरू, 39 अक्षर।",
+      "webAppIdHint": "Firebase वेब कॉन्फ़िग का appId: 1:[messaging sender ID]:web:[id]।",
+      "webMessagingSenderIdHint": "messagingSenderId: सिर्फ़ अंक, ऐप ID वाला ही नंबर।",
+      "webIconUrlHint": "वैकल्पिक। https:// वाला इमेज पता (data: या http:// नहीं)।",
+      "pushAndroidChannelIdPlaceholder": "खाली: हर ऐप अपना डिफ़ॉल्ट इस्तेमाल करेगा",
+      "emailPortInvalid": "सही SMTP पोर्ट (1–65535) डालें, जैसे 465 या 587।",
+      "nothingChanged": "कुछ नहीं बदला।"
     },
     "templates": {
       "title": "टेम्पलेट्स",
@@ -308,7 +410,7 @@
       "activeDescription": "बंद टेम्पलेट्स नए अभियानों या सक्रिय ऑटोमेशन में उपयोग नहीं किए जा सकते।",
       "otpLockedHint": "OTP सिस्टम टेम्पलेट बंद नहीं किया जा सकता (लॉगिन इसी पर निर्भर हैं)।",
       "systemNotice": "यह एक सिस्टम टेम्पलेट है ({code})। कोड, चैनल और श्रेणी लॉक हैं।",
-      "otpNotice": "OTP टेम्पलेट बंद या हटाए नहीं जा सकते। केवल शब्द और DLT टेम्पलेट ID बदली जा सकती है।",
+      "otpNotice": "साइन-इन कोड भेजने वाला यही एक टेम्पलेट है, SMS से। इसे बंद या डिलीट नहीं किया जा सकता। '{{otp}}' और शब्द DLT पर मंज़ूर रूप में ही रखें।",
       "subjectLabel": "ईमेल विषय",
       "subjectPlaceholder": "आपका ऑर्डर #'{{orderNumber}}' कन्फ़र्म हो गया है",
       "titleLabel": "पुश शीर्षक",
@@ -411,7 +513,16 @@
       },
       "linkMismatchWarning": "यह ट्रिगर {audience} को सूचित करता है, पर लिंक {kind} स्क्रीन खोलता है।",
       "testChannelIsOff": "{channel} चैनल बंद है। टेम्पलेट टेस्ट के लिए चैनल चालू होना चाहिए: पहले Notifications → Channels में इसे चालू करें।",
-      "testUsesSampleValues": "टेस्ट में एडिटर में बदली गई {count} सैंपल वैल्यू इस्तेमाल होंगी।"
+      "testUsesSampleValues": "टेस्ट में एडिटर में बदली गई {count} सैंपल वैल्यू इस्तेमाल होंगी।",
+      "retiredTitle": "रिटायर: वन-टाइम कोड सिर्फ़ SMS से जाते हैं",
+      "retiredNotice": "यह OTP टेम्पलेट अब न भेज सकता है, न बदला जा सकता है, न टेस्ट हो सकता है। रिकॉर्ड के लिए यहाँ रहता है। साइन-इन कोड सिर्फ़ बिल्ट-इन SMS टेम्पलेट से जाते हैं।",
+      "retiredBadge": "रिटायर",
+      "otpSmsOnlyBadge": "साइन-इन कोड (सिर्फ़ SMS)",
+      "otpIssues": {
+        "reserved_code": "\"otp\" से शुरू होने वाले कोड बिल्ट-इन वन-टाइम कोड SMS के लिए आरक्षित हैं।",
+        "otp_variable_outside_sms": "'{{otp}}' सिर्फ़ बिल्ट-इन वन-टाइम कोड SMS में इस्तेमाल हो सकता है।",
+        "otp_sms_missing_variable": "वन-टाइम कोड SMS में '{{otp}}' होना ज़रूरी है, ठीक उसके DLT टेम्पलेट की तरह।"
+      }
     },
     "automations": {
       "title": "ऑटोमेशन",
@@ -419,7 +530,7 @@
       "newAutomation": "नया ऑटोमेशन",
       "editAutomation": "ऑटोमेशन संपादित करें",
       "noteActivatedFromNow": "ऑटोमेशन चालू करने पर गिनती केवल अभी से होती है — पुरानी घटनाओं के संदेश नहीं जाते (2 घंटे से पुरानी घटनाएँ भी छोड़ी जाती हैं)।",
-      "noteSellerRecipients": "सेलर ऑटोमेशन हर उस सक्रिय सेलर लॉगिन तक पहुँचते हैं जो ऑर्डर संभालता है (owner या orders.manage), साथ ही सेलर पैनल की घंटी (bell) में भी।",
+      "noteSellerRecipients": "सेलर ऑटोमेशन स्टोर ओनर और हर उस सक्रिय लॉगिन तक जाते हैं जिसके रोल में ट्रिगर की परमिशन है (हर ट्रिगर के नीचे दिखाई गई), सेलर पैनल की घंटी समेत।",
       "noteCartDelay": "CART_ABANDONED के लिए कम से कम 30 मिनट की देरी ज़रूरी है।",
       "allTriggers": "सभी ट्रिगर्स",
       "allStatuses": "सभी स्थितियाँ",
@@ -462,7 +573,7 @@
       "tabOther": "अन्य",
       "countActive": "{active}/{total} चालू",
       "audienceNote": {
-        "SELLER": "सेलर ऑटोमेशन हर उस सक्रिय सेलर लॉगिन तक पहुंचते हैं जो ऑर्डर संभालता है (मालिक, या orders.manage वाला रोल)। पुश टेम्पलेट सेलर पैनल की घंटी में भी एंट्री लिखता है, पुश बंद होने पर भी।",
+        "SELLER": "सेलर ऑटोमेशन ओनर और हर उस सक्रिय लॉगिन तक जाते हैं जिसके रोल में ट्रिगर की परमिशन है। स्टोर सेटिंग कुछ ट्रिगर रोक सकती है। पुश टेम्पलेट सेलर पैनल की घंटी में भी एंट्री लिखता है, पुश बंद होने पर भी।",
         "CUSTOMER": "ग्राहक ऑटोमेशन SMS लॉगिन नंबर पर, ईमेल केवल वेरिफ़ाइड पते पर, और पुश हर ऐप इंस्टॉल पर भेजते हैं (ऐप की नोटिफ़िकेशन सूची में भी जुड़ता है)।"
       },
       "deliveryLabel": "डिलीवरी चैनल",
@@ -512,7 +623,19 @@
         "rider_app": "राइडर ऐप स्क्रीन",
         "customer_app": "ग्राहक ऐप स्क्रीन",
         "invalid": "अमान्य लिंक"
-      }
+      },
+      "noteCreatedOff": "नया ऑटोमेशन बंद ही शुरू होता है, जब तक आप यहाँ उसे चालू न करें।",
+      "slaTimingLink": "समय: SLA रिमाइंडर",
+      "slaNoDelay": "डेडलाइन रिमाइंडर में देरी (delay) नहीं होती: वे SLA रिमाइंडर में तय समय पर जाते हैं, हर पैकेज के accept-by / pack-by समय से पीछे गिनकर।",
+      "legacyOtpWarning": "यह ऑटोमेशन अभी भी वन-टाइम कोड टेम्पलेट पर है। ऑटोमेशन से वन-टाइम कोड कभी नहीं भेजे जाते: कोई दूसरा टेम्पलेट चुनें।",
+      "recipientsOwnerAndPermission": "ओनर + {permission} वाले लॉगिन",
+      "recipientsOwnerOnly": "सिर्फ़ स्टोर ओनर",
+      "preferenceStops": "सेलर बंद कर सकता है: {preference}",
+      "preferenceNone": "हमेशा भेजा जाता है (कोई स्टोर सेटिंग नहीं)",
+      "compatOtpBlocked": "{channel}: वन-टाइम कोड टेम्पलेट (और '{{otp}}') ऑटोमेशन में इस्तेमाल नहीं हो सकते।",
+      "otpTemplateRefused": "वन-टाइम कोड टेम्पलेट (और '{{otp}}') ऑटोमेशन में इस्तेमाल नहीं हो सकते।",
+      "otpBlockedOption": "रोका गया: वन-टाइम कोड",
+      "nothingChanged": "कुछ नहीं बदला।"
     },
     "campaigns": {
       "title": "अभियान",
@@ -662,7 +785,7 @@
       "bodyTitle": "संदेश बॉडी",
       "bodyTabPreview": "प्रीव्यू",
       "bodyTabCode": "HTML कोड",
-      "bodyRedactedNote": "OTP संदेश की बॉडी डिलीवरी के बाद छुपा दी जाती है।",
+      "bodyRedactedNote": "वन-टाइम कोड वाले मैसेज के शब्द या कोड यहाँ कभी नहीं दिखते।",
       "bodyEmpty": "इस संदेश के लिए कोई बॉडी सेव नहीं है।",
       "attemptsTitle": "कोशिशों का लॉग",
       "attemptsEmpty": "अभी तक कोई कोशिश दर्ज नहीं।",
@@ -702,7 +825,20 @@
       "riderId": "राइडर ID",
       "pushLink": "पुश लिंक",
       "subjectLabel": "विषय",
-      "titleLabel": "शीर्षक"
+      "titleLabel": "शीर्षक",
+      "statsScopeNote": "कुल संख्या पिछले {days} दिनों के सभी मैसेज की है। नीचे के फ़िल्टर सिर्फ़ सूची बदलते हैं: stats API कोई फ़िल्टर नहीं लेता।",
+      "recipientTypeLabel": "प्राप्तकर्ता प्रकार",
+      "allRecipientTypes": "सभी प्राप्तकर्ता प्रकार",
+      "recipientTypeUnavailable": "बैकएंड सपोर्ट चाहिए: मैसेज API में अभी recipientType फ़िल्टर नहीं है।",
+      "filtersBlockedNote": "प्राप्तकर्ता प्रकार और एक साथ कई ट्रिगर से फ़िल्टर करने के लिए बैकएंड सपोर्ट चाहिए (मैसेज API में अभी नहीं), इसलिए ये फ़िल्टर बंद हैं। प्राप्तकर्ता कॉलम बताता है कि हर मैसेज किसके लिए था।",
+      "fcmAcceptedShort": "FCM ने स्वीकार किया",
+      "deliveryLabel": "डिलीवरी",
+      "deliveryMeaning": {
+        "provider_accepted": "प्रोवाइडर ने स्वीकार किया (पहुँचने की जानकारी नहीं आती)",
+        "fcm_accepted": "Firebase (FCM) ने स्वीकार किया; डिवाइस पर दिखने की जानकारी नहीं आती",
+        "not_sent": "नहीं भेजा गया",
+        "in_progress": "इंतज़ार / भेजा जा रहा है"
+      }
     },
     "issues": {
       "no_device": {
@@ -765,6 +901,55 @@
         "title": "दोबारा नहीं भेजा जा सकता",
         "action": "केवल विफल, रद्द या छोड़े गए मैसेज दोबारा भेजे जा सकते हैं, और OTP कभी नहीं। सूची रीफ़्रेश कर दी गई है।"
       }
+    },
+    "slaReminders": {
+      "title": "SLA रिमाइंडर",
+      "description": "हर डिलीवरी प्रकार के लिए, पैकेज की डेडलाइन से कितना पहले सेलर को याद दिलाया जाए।",
+      "readOnlyNotice": "रिमाइंडर समय बदलने के लिए notification.manage आवश्यक है।",
+      "noteDeadlines": "डेडलाइन हर पैकेज की अपनी होती है (वेयरहाउस के समय और हैंडलिंग टाइम से, चेकआउट पर तय)। यह स्क्रीन सिर्फ़ तय करती है कि रिमाइंडर कितना पहले जाए।",
+      "noteAcceptPack": "स्वीकार रिमाइंडर acceptBy से पीछे गिनता है; पैकिंग और डिस्पैच रिमाइंडर packBy से।",
+      "noteOff": "{min} से {max} तक पूरे मिनट। रिमाइंडर बंद करने के लिए फ़ील्ड खाली छोड़ें।",
+      "noteAutomations": "रिमाइंडर ऑटोमेशन (और SLA breached) भी चालू होने चाहिए; चालू करने के बाद से ही लागू होते हैं।",
+      "openAutomations": "सेलर ऑटोमेशन खोलें",
+      "noteSellerSetting": "हर सेलर इन्हें स्टोर सेटिंग dispatch_sla_reminders से रोक सकता है।",
+      "emptyTitle": "कोई रिमाइंडर सेटिंग नहीं",
+      "emptyDescription": "API ने कोई डिलीवरी प्रकार नहीं भेजा।",
+      "deliveryTypes": {
+        "STANDARD": "स्टैंडर्ड डिलीवरी",
+        "SAME_DAY": "उसी दिन (Quick Drop)"
+      },
+      "unsaved": "बिना सेव बदलाव",
+      "updatedAt": "आखिरी बार सेव: {date}",
+      "neverSaved": "कभी सेव नहीं हुआ: वैल्यू सेव होने तक हर रिमाइंडर बंद है।",
+      "problems": {
+        "zero": "0 की अनुमति नहीं है। रिमाइंडर बंद करने के लिए फ़ील्ड खाली छोड़ें।",
+        "out_of_range": "{min} से {max} तक पूरे मिनट डालें।",
+        "not_whole": "सिर्फ़ पूरे मिनट डालें (दशमलव, चिह्न या शब्द नहीं)।"
+      },
+      "off": "बंद",
+      "minutes": "{count} मिनट",
+      "hoursMinutes": "{hours} घंटे {minutes} मिनट",
+      "beforeDeadline": "{deadline} से {time} पहले",
+      "offPlaceholder": "बंद",
+      "minutesUnit": "मिनट",
+      "fields": {
+        "acceptLeadMinutes": {
+          "label": "स्वीकार रिमाइंडर",
+          "hint": "acceptBy से इतने मिनट पहले, जब पैकेज अभी नया हो।"
+        },
+        "packLeadMinutes": {
+          "label": "पैकिंग रिमाइंडर",
+          "hint": "packBy से इतने मिनट पहले, जब पैकेज नया या स्वीकार हो।"
+        },
+        "dispatchLeadMinutes": {
+          "label": "डिस्पैच रिमाइंडर",
+          "hint": "packBy से इतने मिनट पहले, जब पैकेज पैक हो पर सौंपा न गया हो।"
+        }
+      },
+      "discard": "बदलाव हटाएँ",
+      "save": "सेव करें",
+      "savedToast": "{type} रिमाइंडर समय सेव हो गए।",
+      "missingType": "API ने {type} की सेटिंग नहीं भेजी, इसलिए उसके लिए कुछ नहीं दिखाया गया।"
     }
   }
 }

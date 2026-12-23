@@ -21,12 +21,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ErrorBanner } from "@/components/admin/error-banner";
 import {
+  buildTestTarget,
   classifyNotificationIssue,
-  isEmailAddress,
-  normalizeIndianMobile,
+  deliveryMeaning,
   redactSensitive,
+  RIDER_PUSH_TEST_SUPPORTED,
   type NotificationIssue,
   type PushReadiness,
+  type PushTestTarget,
   type RecipientType,
 } from "@/features/admin/notifications/notification-rules";
 import { parseAdminApiError, type AdminApiError } from "@/lib/admin-api";
@@ -242,11 +244,19 @@ export function RecipientTypeBadge({ type }: { type: RecipientType }) {
 }
 
 /** Displays the result of a channel/template/campaign test call. */
-export function TestResultCard({ result }: { result: NotificationTestResult }) {
+export function TestResultCard({
+  result,
+  channel,
+}: {
+  result: NotificationTestResult;
+  /** Push: "sent" only means Firebase accepted it; the card says so. */
+  channel?: NotificationChannel;
+}) {
   const t = useTranslations("notifications.common");
   const error = redactSensitive(result.error);
   const providerResponse = redactSensitive(result.providerResponse);
   const issue = result.ok ? null : classifyNotificationIssue(result.error);
+  const meaning = channel && result.ok ? deliveryMeaning(channel, result.status) : null;
   return (
     <div
       className={cn(
@@ -267,6 +277,13 @@ export function TestResultCard({ result }: { result: NotificationTestResult }) {
         </div>
         <span className="font-mono text-[11px] uppercase">{result.status}</span>
       </div>
+
+      {meaning === "fcm_accepted" && (
+        <p className="leading-relaxed text-foreground/80">{t("fcmAcceptedNote")}</p>
+      )}
+      {meaning === "provider_accepted" && (
+        <p className="leading-relaxed text-foreground/80">{t("providerAcceptedNote")}</p>
+      )}
 
       {error && (
         <div className="space-y-0.5">
@@ -299,12 +316,14 @@ export function TestResultCard({ result }: { result: NotificationTestResult }) {
 }
 
 /**
- * Reusable test recipient form (SMS phone, Email address, or Push customer phone / seller email).
+ * Reusable test recipient form: SMS phone, Email address, or for Push exactly one of Customer
+ * phone, Seller login email or Rider phone.
  *
  * `kind` says where the test comes from: a channel test goes straight to the provider and is not
  * logged; template and campaign tests are logged as trigger TEST. No test adds an entry to a
- * customer's notification list or a seller's bell. Rider tests are not offered: the backend's
- * test API takes a customer (phone / id) or a seller login (email) only.
+ * customer's notification list or a seller's bell. The Rider phone target uses the agreed
+ * `riderPhone` field, which the backend's test API does not accept yet: it stays disabled with
+ * the reason shown (notification-rules.ts RIDER_PUSH_TEST_SUPPORTED).
  */
 export function TestRecipientBox({
   channel,
@@ -316,6 +335,8 @@ export function TestRecipientBox({
   compact,
   kind = "message",
   pushReadiness: readiness,
+  confirmOwnNumber = false,
+  preferredTarget,
 }: {
   channel: NotificationChannel;
   onSend: (target: ChannelTestInput) => Promise<NotificationTestResult>;
@@ -328,12 +349,20 @@ export function TestRecipientBox({
   kind?: "channel" | "message";
   /** Push channel readiness, to warn before a test that cannot reach a browser. */
   pushReadiness?: PushReadiness | null;
+  /** SMS: the admin confirms the number is their own before a test goes out. */
+  confirmOwnNumber?: boolean;
+  /** Push: the target to start on (the rider template starts on Rider). */
+  preferredTarget?: PushTestTarget;
 }) {
   const t = useTranslations("notifications.common");
-  const [pushMode, setPushMode] = React.useState<"customer" | "seller">("customer");
+  const initialTarget: PushTestTarget =
+    preferredTarget === "rider" && !RIDER_PUSH_TEST_SUPPORTED ? "customer" : (preferredTarget ?? "customer");
+  const [pushMode, setPushMode] = React.useState<PushTestTarget>(initialTarget);
   const [phone, setPhone] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [sellerEmail, setSellerEmail] = React.useState("");
+  const [riderPhone, setRiderPhone] = React.useState("");
+  const [ownNumber, setOwnNumber] = React.useState(false);
   const [sending, setSending] = React.useState(false);
   const [inputError, setInputError] = React.useState<string | null>(null);
   const [error, setError] = React.useState<AdminApiError | null>(null);
@@ -342,6 +371,18 @@ export function TestRecipientBox({
   const idPrefix = React.useId();
   const inputErrorId = `${idPrefix}-input-error`;
 
+  /** Switching target clears what was typed under the others, so only one value can be sent. */
+  const selectTarget = (next: PushTestTarget) => {
+    if (next === "rider" && !RIDER_PUSH_TEST_SUPPORTED) return;
+    setPushMode(next);
+    setPhone("");
+    setSellerEmail("");
+    setRiderPhone("");
+    setError(null);
+    setInputError(null);
+    setResult(null);
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sending || disabled) return;
@@ -349,27 +390,25 @@ export function TestRecipientBox({
     setResult(null);
     setInputError(null);
 
-    const wantsPhone = channel === "SMS" || (channel === "PUSH" && pushMode === "customer");
-    let payload: ChannelTestInput;
-    if (wantsPhone) {
-      const mobile = normalizeIndianMobile(phone);
-      if (!mobile) {
-        setInputError(t("invalidPhone"));
-        return;
-      }
-      payload = { phone: mobile };
-    } else {
-      const address = (channel === "EMAIL" ? email : sellerEmail).trim();
-      if (!isEmailAddress(address)) {
-        setInputError(t("invalidEmail"));
-        return;
-      }
-      payload = channel === "EMAIL" ? { email: address } : { sellerEmail: address };
+    if (channel === "SMS" && confirmOwnNumber && !ownNumber) {
+      setInputError(t("ownNumberRequired"));
+      return;
+    }
+    const built = buildTestTarget(channel, pushMode, { phone, email, sellerEmail, riderPhone });
+    if (!built.ok) {
+      setInputError(
+        built.problem === "invalid_phone"
+          ? t("invalidPhone")
+          : built.problem === "invalid_email"
+            ? t("invalidEmail")
+            : t("riderTestUnavailable")
+      );
+      return;
     }
 
     setSending(true);
     try {
-      const res = await onSend(payload);
+      const res = await onSend(built.payload);
       setResult(res);
       onComplete?.(res);
     } catch (err) {
@@ -379,16 +418,22 @@ export function TestRecipientBox({
     }
   };
 
+  const currentValue =
+    channel === "SMS"
+      ? phone
+      : channel === "EMAIL"
+        ? email
+        : pushMode === "seller"
+          ? sellerEmail
+          : pushMode === "rider"
+            ? riderPhone
+            : phone;
   const canSubmit =
     !sending &&
     !disabled &&
-    (channel === "SMS"
-      ? phone.trim().length > 0
-      : channel === "EMAIL"
-        ? email.trim().length > 0
-        : pushMode === "seller"
-          ? sellerEmail.trim().length > 0
-          : phone.trim().length > 0);
+    currentValue.trim().length > 0 &&
+    !(channel === "PUSH" && pushMode === "rider" && !RIDER_PUSH_TEST_SUPPORTED) &&
+    !(channel === "SMS" && confirmOwnNumber && !ownNumber);
 
   const serverMissing =
     channel === "PUSH" && readiness && !readiness.server.configured
@@ -403,6 +448,12 @@ export function TestRecipientBox({
   const inputClass = cn("h-9 text-sm", inputError && "border-[var(--admin-danger-border,#F5BCBC)]");
   const describedBy = inputError ? inputErrorId : undefined;
 
+  const targets: { value: PushTestTarget; label: string; disabled?: boolean }[] = [
+    { value: "customer", label: t("pushTargetCustomer") },
+    { value: "seller", label: t("pushTargetSeller") },
+    { value: "rider", label: t("pushTargetRider"), disabled: !RIDER_PUSH_TEST_SUPPORTED },
+  ];
+
   return (
     <form onSubmit={submit} className={cn("space-y-2.5", compact && "space-y-2")} noValidate>
       {hint && <p className="text-xs text-muted-foreground leading-relaxed">{hint}</p>}
@@ -411,37 +462,27 @@ export function TestRecipientBox({
 
       {channel === "PUSH" && (
         <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("pushTargetLabel")}>
-            <Button
-              type="button"
-              size="sm"
-              variant={pushMode === "customer" ? "default" : "outline"}
-              aria-pressed={pushMode === "customer"}
-              onClick={() => {
-                setPushMode("customer");
-                setError(null);
-                setInputError(null);
-              }}
-              className="h-7 rounded-md px-2.5 text-xs"
-            >
-              {t("pushTargetCustomer")}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={pushMode === "seller" ? "default" : "outline"}
-              aria-pressed={pushMode === "seller"}
-              onClick={() => {
-                setPushMode("seller");
-                setError(null);
-                setInputError(null);
-              }}
-              className="h-7 rounded-md px-2.5 text-xs"
-            >
-              {t("pushTargetSeller")}
-            </Button>
+          <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label={t("pushTargetLabel")}>
+            {targets.map((target) => (
+              <Button
+                key={target.value}
+                type="button"
+                size="sm"
+                role="radio"
+                variant={pushMode === target.value ? "default" : "outline"}
+                aria-checked={pushMode === target.value}
+                disabled={target.disabled || sending}
+                title={target.disabled ? t("riderTestUnavailable") : undefined}
+                onClick={() => selectTarget(target.value)}
+                className="h-7 rounded-md px-2.5 text-xs"
+              >
+                {target.label}
+              </Button>
+            ))}
           </div>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">{t("riderTestUnavailable")}</p>
+          {!RIDER_PUSH_TEST_SUPPORTED && (
+            <p className="text-[11px] text-muted-foreground leading-relaxed">{t("riderTestUnavailable")}</p>
+          )}
         </div>
       )}
 
@@ -532,6 +573,26 @@ export function TestRecipientBox({
               />
             </>
           )}
+          {channel === "PUSH" && pushMode === "rider" && (
+            <>
+              <Label htmlFor={`${idPrefix}-rider-phone`} className="sr-only">
+                {t("riderPhone")}
+              </Label>
+              <Input
+                id={`${idPrefix}-rider-phone`}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="off"
+                value={riderPhone}
+                onChange={(e) => setRiderPhone(e.target.value)}
+                placeholder={t("phonePlaceholder")}
+                disabled={disabled || sending || !RIDER_PUSH_TEST_SUPPORTED}
+                aria-invalid={Boolean(inputError)}
+                aria-describedby={describedBy}
+                className={inputClass}
+              />
+            </>
+          )}
         </div>
         <Button type="submit" size="sm" disabled={!canSubmit} className="h-9 shrink-0 gap-1.5 px-3">
           {sending ? (
@@ -542,6 +603,22 @@ export function TestRecipientBox({
           {sending ? t("testing") : t("sendTest")}
         </Button>
       </div>
+
+      {channel === "SMS" && confirmOwnNumber && (
+        <label className="flex items-start gap-2 text-[11px] text-muted-foreground leading-relaxed">
+          <input
+            type="checkbox"
+            checked={ownNumber}
+            onChange={(e) => {
+              setOwnNumber(e.target.checked);
+              setInputError(null);
+            }}
+            disabled={disabled || sending}
+            className="mt-0.5 h-3.5 w-3.5 accent-[var(--primary)]"
+          />
+          <span>{t("ownNumberConfirm")}</span>
+        </label>
+      )}
 
       {inputError && (
         <p id={inputErrorId} className="text-xs font-medium text-[var(--admin-danger-fg,#B91C1C)]">
@@ -558,7 +635,7 @@ export function TestRecipientBox({
 
       {error && <ErrorBanner error={error} />}
       {error && <IssueHint issue={errorIssue} />}
-      {result && <TestResultCard result={result} />}
+      {result && <TestResultCard result={result} channel={channel} />}
     </form>
   );
 }

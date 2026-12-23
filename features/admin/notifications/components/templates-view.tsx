@@ -50,6 +50,12 @@ import { useUser } from "@/context/UserContext";
 import { notificationsAdminService } from "@/features/admin/notifications/api.service";
 import { pushReadiness } from "@/features/admin/notifications/notification-rules";
 import {
+  canEditTemplate,
+  canTestTemplate,
+  isOtpSmsTemplate,
+  isRetiredOtpTemplate,
+} from "@/features/admin/notifications/otp-policy";
+import {
   useAdminList,
   useAdminQuery,
   usePageState,
@@ -66,6 +72,8 @@ import type {
 import { CategoryBadge, ChannelBadge, TestRecipientBox } from "./notifications-shared";
 
 const NO_TRIGGER = "__none__";
+/** The system push the rider app gets for a new trip (not an automation). */
+const RIDER_TRIP_TEMPLATE_CODE = "rider_trip_assigned";
 
 export function TemplatesView() {
   const tn = useTranslations("notifications");
@@ -272,6 +280,12 @@ export function TemplatesView() {
                                 {tc("system")}
                               </span>
                             )}
+                            {isRetiredOtpTemplate(tpl) && (
+                              <StatusBadge label={t("retiredBadge")} tone="danger" />
+                            )}
+                            {isOtpSmsTemplate(tpl) && (
+                              <StatusBadge label={t("otpSmsOnlyBadge")} tone="info" />
+                            )}
                           </div>
                           <div className="font-mono text-xs text-muted-foreground mt-0.5">
                             {tpl.code}
@@ -320,10 +334,10 @@ export function TemplatesView() {
                             >
                               <Link href={`/admin/notifications/templates/${tpl.id}`}>
                                 <Pencil className="h-3 w-3" aria-hidden="true" />
-                                {canManage ? tc("edit") : tc("view")}
+                                {canManage && canEditTemplate(tpl) ? tc("edit") : tc("view")}
                               </Link>
                             </Button>
-                            {canManage && (
+                            {canManage && canTestTemplate(tpl) && (
                               <Button
                                 type="button"
                                 size="sm"
@@ -462,6 +476,9 @@ export function TemplateTestDialog({
           <TestRecipientBox
             channel={template.channel}
             pushReadiness={readiness}
+            preferredTarget={template.code === RIDER_TRIP_TEMPLATE_CODE ? "rider" : undefined}
+            confirmOwnNumber={template.channel === "SMS"}
+            disabled={!canTestTemplate(template)}
             extra={
               template.category !== "OTP" && triggers.length > 0 ? (
                 <div className="space-y-1.5">

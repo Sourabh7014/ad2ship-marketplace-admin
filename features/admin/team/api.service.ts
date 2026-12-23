@@ -12,8 +12,13 @@ import type {
 
 export interface AdminInput {
   name?: string;
+  /** Contact address. Sign-in codes never go to it. */
   email?: string;
-  /** Any Indian format; null on update removes it. */
+  /**
+   * The admin's mobile: every sign-in code goes to it by SMS. Required on create; the form never
+   * sends null for an admin who can sign in (team-rules.ts). A changed number is unverified
+   * until the admin signs in with it.
+   */
   mobile?: string | null;
   roleId?: string;
 }
@@ -43,7 +48,7 @@ export const teamAdminService = {
     return adminRequest<AdminAccountDetail>({ method: "GET", url: `/admins/${id}` });
   },
 
-  createAdmin(body: Required<Pick<AdminInput, "name" | "email" | "roleId">> & Pick<AdminInput, "mobile">) {
+  createAdmin(body: Required<Pick<AdminInput, "name" | "email" | "roleId">> & { mobile: string }) {
     return adminRequest<AdminAccountDetail>({
       method: "POST",
       url: "/admins",

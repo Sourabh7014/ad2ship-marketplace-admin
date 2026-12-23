@@ -11,11 +11,17 @@
  */
 
 import type {
+  ChannelTestInput,
+  NotificationAutomation,
   NotificationCategory,
+  NotificationChannel,
   NotificationChannelView,
   NotificationStatus,
   NotificationTrigger,
+  SaveChannelInput,
+  UpdateAutomationInput,
 } from "@/types/notifications";
+import { maskIndianMobile, normalizeIndianMobile } from "@/lib/indian-mobile";
 
 // ─────────────────────────────────────────────────────────── Firebase: server
 
@@ -222,7 +228,11 @@ export type WebPushRequiredField = (typeof WEB_PUSH_REQUIRED)[number];
 export type PushFieldProblem =
   | "too_long"
   | "api_key_format"
+  /** The Web API Key field holds an app id (1:<sender>:web:<id>): the two values are swapped. */
+  | "api_key_is_app_id"
   | "app_id_format"
+  /** The Web App ID field holds an API key (AIza…): the two values are swapped. */
+  | "app_id_is_api_key"
   | "app_id_not_web"
   | "sender_id_format"
   | "vapid_format"
@@ -231,9 +241,30 @@ export type PushFieldProblem =
   | "auth_domain_format";
 
 export type PushFormWarning =
+  /** Web API Key and Web App ID hold each other's value: one click swaps them back. */
+  | { kind: "api_key_app_id_swapped" }
   | { kind: "sender_id_mismatch"; appIdSender: string }
   | { kind: "auth_domain_project"; projectId: string }
   | { kind: "web_project_mismatch"; webProjectId: string; serverProjectId: string };
+
+const API_KEY_RE = /^AIza[0-9A-Za-z_-]{35}$/;
+const ANY_APP_ID_RE = /^1:\d+:(web|android|ios):[0-9a-f]+$/i;
+const WEB_APP_ID_RE = /^1:\d+:web:[0-9a-f]+$/i;
+
+/** Looks like a Firebase API key (AIza…, 39 characters). */
+export function looksLikeFirebaseApiKey(value: string | null | undefined): boolean {
+  return API_KEY_RE.test((value ?? "").trim());
+}
+
+/** Looks like a Firebase app id (1:<sender>:web|android|ios:<hex>). */
+export function looksLikeFirebaseAppId(value: string | null | undefined): boolean {
+  return ANY_APP_ID_RE.test((value ?? "").trim());
+}
+
+/** Web API Key and Web App ID hold each other's value (the audited mistake). */
+export function webKeysSwapped(values: Pick<PushFormValues, "webApiKey" | "webAppId">): boolean {
+  return looksLikeFirebaseAppId(values.webApiKey) && looksLikeFirebaseApiKey(values.webAppId);
+}
 
 /** Backend cleanSettings() refuses longer values. */
 const SETTING_MAX = 500;
@@ -275,14 +306,17 @@ export function validatePushForm(
     if (v[key].length > SETTING_MAX) errors[key] = "too_long";
   }
 
-  if (v.webApiKey && !errors.webApiKey && !/^AIza[0-9A-Za-z_-]{35}$/.test(v.webApiKey)) {
-    errors.webApiKey = "api_key_format";
+  if (v.webApiKey && !errors.webApiKey && !API_KEY_RE.test(v.webApiKey)) {
+    errors.webApiKey = looksLikeFirebaseAppId(v.webApiKey) ? "api_key_is_app_id" : "api_key_format";
   }
 
   if (v.webAppId && !errors.webAppId) {
-    if (/^1:\d+:(android|ios):[0-9a-f]+$/i.test(v.webAppId)) errors.webAppId = "app_id_not_web";
-    else if (!/^1:\d+:web:[0-9a-f]+$/i.test(v.webAppId)) errors.webAppId = "app_id_format";
+    if (looksLikeFirebaseApiKey(v.webAppId)) errors.webAppId = "app_id_is_api_key";
+    else if (/^1:\d+:(android|ios):[0-9a-f]+$/i.test(v.webAppId)) errors.webAppId = "app_id_not_web";
+    else if (!WEB_APP_ID_RE.test(v.webAppId)) errors.webAppId = "app_id_format";
   }
+
+  if (webKeysSwapped(v)) warnings.push({ kind: "api_key_app_id_swapped" });
 
   if (
     v.webMessagingSenderId &&
@@ -351,19 +385,42 @@ export type BrowserPushState =
   | "channel_off"
   /** Web fields are filled but the Firebase server credentials are not. */
   | "server_missing"
+  /** A saved web value cannot work (swapped key and app id, wrong VAPID key, http icon …). */
+  | "invalid"
   /** One or more of the four web fields is empty. */
   | "incomplete";
 
 export interface PushReadiness {
   enabled: boolean;
+  /** Firebase server credentials: apps (Android / iOS) and browsers both need these. */
   server: { configured: boolean; missing: string[]; unreadable: boolean };
-  browser: { state: BrowserPushState; missing: WebPushRequiredField[] };
+  /**
+   * Browser (web) push only. `invalid` lists saved web values that cannot work; a bad web config
+   * never changes `server`, so it never says app push is down.
+   */
+  browser: {
+    state: BrowserPushState;
+    missing: WebPushRequiredField[];
+    invalid: PushFormField[];
+    problems: Partial<Record<PushFormField, PushFieldProblem>>;
+    warnings: PushFormWarning[];
+  };
+}
+
+/** The saved Push settings as the form's values (missing ones empty). */
+export function pushFormFromSettings(settings: Record<string, unknown> | null | undefined): PushFormValues {
+  const s = settings ?? {};
+  return Object.fromEntries(
+    PUSH_FORM_FIELDS.map((k) => [k, s[k] === null || s[k] === undefined ? "" : String(s[k])])
+  ) as PushFormValues;
 }
 
 /**
  * Firebase server readiness (service account) apart from browser readiness (web config), as the
  * backend decides them: browser push is offered only when the channel is on, the server part is
- * complete and the four web fields are set (channel-config.service.ts webPushConfig()).
+ * complete and the four web fields are set (channel-config.service.ts webPushConfig()). The saved
+ * web values are also checked here, so a swapped key / app id shows as "invalid" even though the
+ * backend would hand it out.
  */
 export function pushReadiness(
   view: Pick<NotificationChannelView, "isEnabled" | "settings" | "secretsSet" | "secretsUnreadable">
@@ -377,17 +434,26 @@ export function pushReadiness(
   ];
   const serverConfigured = missing.length === 0;
   const webMissing = WEB_PUSH_REQUIRED.filter((k) => !present(settings[k]));
-  const state: BrowserPushState = webMissing.length
-    ? "incomplete"
-    : !serverConfigured
-      ? "server_missing"
-      : !view.isEnabled
-        ? "channel_off"
-        : "ready";
+  const saved = validatePushForm(pushFormFromSettings(settings), {
+    projectId: present(settings.projectId) ? String(settings.projectId) : null,
+  });
+  // Android Channel ID is an app setting, not part of the browser config.
+  const problems = { ...saved.errors };
+  delete problems.androidChannelId;
+  const invalid = (Object.keys(problems) as PushFormField[]).filter((k) => present(settings[k]));
+  const state: BrowserPushState = invalid.length
+    ? "invalid"
+    : webMissing.length
+      ? "incomplete"
+      : !serverConfigured
+        ? "server_missing"
+        : !view.isEnabled
+          ? "channel_off"
+          : "ready";
   return {
     enabled: Boolean(view.isEnabled),
     server: { configured: serverConfigured, missing, unreadable },
-    browser: { state, missing: webMissing },
+    browser: { state, missing: webMissing, invalid, problems, warnings: saved.warnings },
   };
 }
 
@@ -642,19 +708,454 @@ export const MAX_DELAY_MINUTES = 43_200;
 /** Backend MIN_CART_DELAY_MINUTES: a bag counts as left only after this long. */
 export const MIN_CART_DELAY_MINUTES = 30;
 
-/** A 10-digit Indian mobile from "+91 98765 43210" and the like; null when it is not one. */
-export function normalizeIndianMobile(raw: string): string | null {
-  const digits = (raw ?? "").replace(/\D/g, "");
-  const last10 =
-    digits.length === 12 && digits.startsWith("91")
-      ? digits.slice(2)
-      : digits.length === 11 && digits.startsWith("0")
-        ? digits.slice(1)
-        : digits;
-  return /^[6-9]\d{9}$/.test(last10) ? last10 : null;
-}
+/** A 10-digit Indian mobile from "+91 98765 43210" and the like (lib/indian-mobile.ts). */
+export { maskIndianMobile, normalizeIndianMobile };
 
 export function isEmailAddress(value: string): boolean {
   const v = (value ?? "").trim();
   return v.length <= 160 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+}
+
+// ─────────────────────────────────────────────────────────── Channel saving
+
+/** Settings the edit form may send per channel (backend KNOWN_FIELDS, minus server-only ones). */
+export const CHANNEL_FORM_SETTINGS: Record<NotificationChannel, readonly string[]> = {
+  SMS: ["senderId", "entityId", "baseUrl"],
+  EMAIL: ["host", "port", "secure", "username", "fromEmail", "fromName", "replyTo"],
+  PUSH: PUSH_FORM_FIELDS,
+};
+
+/** Never sent from the form: they come only from the uploaded service account file. */
+const PUSH_FILE_ONLY = new Set(["projectId", "clientEmail", "privateKey"]);
+
+export interface ChannelFormState {
+  isEnabled: boolean;
+  maxPerMinute: number;
+  /** Every field the form shows, as typed (strings, numbers, flags). */
+  settings: Record<string, unknown>;
+  /** Write-only fields: only the ones the admin typed something into. */
+  secrets: Record<string, string>;
+  /** Push: the text of a newly chosen, checked service account file. */
+  serviceAccountJson?: string | null;
+}
+
+/** How the backend's cleanSettings() stores a value: trimmed text or null, numbers, flags. */
+function normalizeSetting(key: string, value: unknown): unknown {
+  if (key === "port") {
+    const n = Number(value);
+    return Number.isFinite(n) && String(value ?? "").trim() !== "" ? n : null;
+  }
+  if (key === "secure") return value === true || value === "true";
+  if (value === null || value === undefined) return null;
+  const text = key === "webVapidKey" ? String(value).replace(/\s+/g, "") : String(value).trim();
+  return text === "" ? null : text;
+}
+
+/**
+ * The PUT /admin/notifications/channels/:channel body for what the admin deliberately changed:
+ * the switch and rate only when they differ, settings only where the stored value differs, secrets
+ * only when something was typed (an empty secret field keeps the saved one), and the service
+ * account file only when a new one was chosen. Push never sends projectId / clientEmail /
+ * privateKey here, so a web-only change keeps the saved Firebase credentials.
+ */
+export function buildChannelSave(
+  channel: NotificationChannel,
+  saved: Pick<NotificationChannelView, "isEnabled" | "maxPerMinute" | "settings">,
+  form: ChannelFormState
+): { payload: SaveChannelInput; changed: string[] } {
+  const payload: SaveChannelInput = {};
+  const changed: string[] = [];
+  if (form.isEnabled !== saved.isEnabled) {
+    payload.isEnabled = form.isEnabled;
+    changed.push("isEnabled");
+  }
+  if (form.maxPerMinute !== saved.maxPerMinute) {
+    payload.maxPerMinute = form.maxPerMinute;
+    changed.push("maxPerMinute");
+  }
+
+  const settings: Record<string, unknown> = {};
+  for (const key of CHANNEL_FORM_SETTINGS[channel]) {
+    if (!(key in form.settings)) continue;
+    if (channel === "PUSH" && PUSH_FILE_ONLY.has(key)) continue;
+    const next = normalizeSetting(key, form.settings[key]);
+    const before = normalizeSetting(key, saved.settings?.[key]);
+    if (next !== before) {
+      settings[key] = next;
+      changed.push(`settings.${key}`);
+    }
+  }
+  if (Object.keys(settings).length) payload.settings = settings;
+
+  const secrets: Record<string, string> = {};
+  for (const [key, value] of Object.entries(form.secrets ?? {})) {
+    if (channel === "PUSH" && PUSH_FILE_ONLY.has(key)) continue;
+    const text = key === "password" ? String(value ?? "") : String(value ?? "").trim();
+    if (text) {
+      secrets[key] = text;
+      changed.push(`secrets.${key}`);
+    }
+  }
+  if (Object.keys(secrets).length) payload.secrets = secrets;
+
+  if (channel === "PUSH" && form.serviceAccountJson && form.serviceAccountJson.trim()) {
+    payload.serviceAccountJson = form.serviceAccountJson;
+    changed.push("serviceAccountJson");
+  }
+  return { payload, changed };
+}
+
+// ───────────────────────────────────────────────────────── Channel states
+
+export type LastTestState = "never" | "passed" | "failed";
+
+/**
+ * The last channel test, apart from what it says about devices. A passed push test means Firebase
+ * accepted the message for at least one install; it does not prove the phone showed it.
+ */
+export function lastTestOutcome(
+  view: Pick<NotificationChannelView, "channel" | "lastTestedAt" | "lastTestError">
+): { test: LastTestState; device: "unknown" | "accepted" | "none"; issue: NotificationIssue | null } {
+  if (!view.lastTestedAt) return { test: "never", device: "unknown", issue: null };
+  if (!view.lastTestError) {
+    return { test: "passed", device: view.channel === "PUSH" ? "accepted" : "unknown", issue: null };
+  }
+  const issue = classifyNotificationIssue(view.lastTestError);
+  const none = issue === "no_device" || issue === "all_devices_stale" || issue === "invalid_token";
+  return { test: "failed", device: view.channel === "PUSH" && none ? "none" : "unknown", issue };
+}
+
+/** SMS needs these secrets (backend REQUIRED_FIELDS for SmartTech). */
+export const SMS_REQUIRED_SECRETS = ["username", "password"] as const;
+export const SMS_REQUIRED_SETTINGS = ["senderId", "entityId"] as const;
+
+export type OtpTemplateState = "ready" | "missing" | "inactive" | "no_dlt" | "unknown";
+
+export interface SmsReadiness {
+  enabled: boolean;
+  /** Settings / secrets the channel still needs (from the server's `missing`, plus our check). */
+  missing: string[];
+  credentialsSaved: boolean;
+  otpTemplate: OtpTemplateState;
+  /**
+   * Sign-in codes can go out: the channel is on, nothing is missing and the built-in OTP SMS is
+   * active with its DLT id. When false, every OTP request fails with OTP_DELIVERY_UNAVAILABLE:
+   * there is no other channel.
+   */
+  otpDeliveryAvailable: boolean;
+}
+
+export function smsReadiness(
+  view: Pick<NotificationChannelView, "isEnabled" | "settings" | "secretsSet" | "secretsUnreadable" | "missing">,
+  otpTemplate: { isActive: boolean; dltTemplateId: string | null } | null | undefined
+): SmsReadiness {
+  const settings = view.settings ?? {};
+  const secrets = view.secretsSet ?? {};
+  const unreadable = Boolean(view.secretsUnreadable);
+  const missing = [
+    ...new Set([
+      ...(view.missing ?? []),
+      ...SMS_REQUIRED_SETTINGS.filter((k) => !present(settings[k])),
+      ...SMS_REQUIRED_SECRETS.filter((k) => unreadable || !secrets[k]),
+    ]),
+  ];
+  const credentialsSaved = SMS_REQUIRED_SECRETS.every((k) => secrets[k]) && !unreadable;
+  const tplState: OtpTemplateState =
+    otpTemplate === undefined
+      ? "unknown"
+      : otpTemplate === null
+        ? "missing"
+        : !otpTemplate.isActive
+          ? "inactive"
+          : !present(otpTemplate.dltTemplateId)
+            ? "no_dlt"
+            : "ready";
+  return {
+    enabled: Boolean(view.isEnabled),
+    missing,
+    credentialsSaved,
+    otpTemplate: tplState,
+    otpDeliveryAvailable:
+      Boolean(view.isEnabled) && missing.length === 0 && (tplState === "ready" || tplState === "unknown"),
+  };
+}
+
+// ───────────────────────────────────────────────────────────── Test targets
+
+export type PushTestTarget = "customer" | "seller" | "rider";
+
+/**
+ * The agreed `riderPhone` test target is not in the backend's ChannelTestDto yet, and the API
+ * silently drops unknown fields (ValidationPipe whitelist without forbidNonWhitelisted): a rider
+ * test would quietly look for a customer instead. Keep it off until the backend accepts it.
+ */
+export const RIDER_PUSH_TEST_SUPPORTED = false;
+
+export type TestTargetProblem = "invalid_phone" | "invalid_email" | "unsupported_target";
+
+/**
+ * The test body: exactly one recipient field, picked by the channel and (for push) the selected
+ * target. Values typed under other targets are never sent.
+ */
+export function buildTestTarget(
+  channel: NotificationChannel,
+  target: PushTestTarget,
+  values: { phone?: string; email?: string; sellerEmail?: string; riderPhone?: string },
+  support: { rider: boolean } = { rider: RIDER_PUSH_TEST_SUPPORTED }
+): { ok: true; payload: ChannelTestInput } | { ok: false; problem: TestTargetProblem } {
+  if (channel === "SMS") {
+    const mobile = normalizeIndianMobile(values.phone ?? "");
+    return mobile ? { ok: true, payload: { phone: mobile } } : { ok: false, problem: "invalid_phone" };
+  }
+  if (channel === "EMAIL") {
+    const email = (values.email ?? "").trim();
+    return isEmailAddress(email)
+      ? { ok: true, payload: { email } }
+      : { ok: false, problem: "invalid_email" };
+  }
+  if (target === "seller") {
+    const email = (values.sellerEmail ?? "").trim();
+    return isEmailAddress(email)
+      ? { ok: true, payload: { sellerEmail: email } }
+      : { ok: false, problem: "invalid_email" };
+  }
+  if (target === "rider") {
+    if (!support.rider) return { ok: false, problem: "unsupported_target" };
+    const mobile = normalizeIndianMobile(values.riderPhone ?? "");
+    return mobile
+      ? { ok: true, payload: { riderPhone: mobile } }
+      : { ok: false, problem: "invalid_phone" };
+  }
+  const mobile = normalizeIndianMobile(values.phone ?? "");
+  return mobile ? { ok: true, payload: { phone: mobile } } : { ok: false, problem: "invalid_phone" };
+}
+
+/**
+ * What a provider's "sent" means. SMS / email: the provider accepted it. Push: Firebase (FCM)
+ * accepted it for at least one install; whether the phone or browser showed it is not reported.
+ */
+export function deliveryMeaning(
+  channel: NotificationChannel,
+  status: NotificationStatus
+): "provider_accepted" | "fcm_accepted" | "not_sent" | "in_progress" {
+  if (status === "SENT") return channel === "PUSH" ? "fcm_accepted" : "provider_accepted";
+  if (status === "PENDING" || status === "SENDING") return "in_progress";
+  return "not_sent";
+}
+
+// ────────────────────────────────────────────────────────────── Automations
+
+/** Seller deadline triggers: timing comes from the SLA reminders screen, never from a delay. */
+export const SLA_TRIGGERS = [
+  "SELLER_ORDER_ACCEPTANCE_REMINDER",
+  "SELLER_PACKING_REMINDER",
+  "SELLER_DISPATCH_REMINDER",
+  "SELLER_SLA_BREACHED",
+] as const;
+
+export function isSlaTrigger(trigger: string | null | undefined): boolean {
+  return (SLA_TRIGGERS as readonly string[]).includes(trigger ?? "");
+}
+
+/** How an automation's timing works for a trigger. */
+export function delayPolicy(trigger: string | null | undefined):
+  | { mode: "sla" }
+  | { mode: "delay"; min: number; max: number } {
+  if (isSlaTrigger(trigger)) return { mode: "sla" };
+  return {
+    mode: "delay",
+    min: trigger === "CART_ABANDONED" ? MIN_CART_DELAY_MINUTES : 0,
+    max: MAX_DELAY_MINUTES,
+  };
+}
+
+/** Who gets a SELLER trigger: the owner always, plus logins with `permission`. */
+export function sellerRecipients(trigger: Pick<NotificationTrigger, "audience" | "sellerPermission" | "preference">):
+  | null
+  | { owner: true; permission: string | null; preference: string | null } {
+  if (trigger.audience !== "SELLER") return null;
+  return {
+    owner: true,
+    permission: trigger.sellerPermission ?? null,
+    preference: trigger.preference ?? null,
+  };
+}
+
+export interface AutomationFormState {
+  name: string;
+  /** As typed; ignored for SLA triggers. */
+  delayMinutes: string;
+  slots: Record<NotificationChannel, string>;
+  isActive: boolean;
+}
+
+export type AutomationFormProblem =
+  | "name_required"
+  | "delay_range"
+  | "cart_delay_min"
+  | "no_template"
+  | "otp_template";
+
+type SlotField = "smsTemplateId" | "emailTemplateId" | "pushTemplateId";
+const SLOT_OF: Record<NotificationChannel, SlotField> = {
+  SMS: "smsTemplateId",
+  EMAIL: "emailTemplateId",
+  PUSH: "pushTemplateId",
+};
+
+/**
+ * Checks the automation form and builds the request body.
+ * - SLA triggers never send a positive delay: nothing on create (the backend default is 0), and
+ *   0 on edit only to repair a stored non-zero delay.
+ * - On edit only the fields that changed are sent, so another admin's template choices are not
+ *   overwritten, and nothing is switched on unless the admin turned the switch on.
+ * - A template that is an OTP template (or uses {{otp}}) blocks saving, even when it was already
+ *   stored or cached.
+ */
+export function buildAutomationBody(
+  trigger: string,
+  form: AutomationFormState,
+  original:
+    | (Pick<NotificationAutomation, "name" | "delayMinutes" | "isActive"> & {
+        slots: Record<NotificationChannel, string>;
+      })
+    | null,
+  restricted: (templateId: string) => boolean
+):
+  | { ok: true; body: UpdateAutomationInput; changed: string[] }
+  | { ok: false; errors: Partial<Record<"name" | "delayMinutes" | SlotField, AutomationFormProblem>> } {
+  const errors: Partial<Record<"name" | "delayMinutes" | SlotField, AutomationFormProblem>> = {};
+  const name = form.name.trim();
+  if (!name) errors.name = "name_required";
+
+  const policy = delayPolicy(trigger);
+  let delay: number | undefined;
+  if (policy.mode === "delay") {
+    const text = form.delayMinutes.trim();
+    const n = /^\d+$/.test(text) ? Number(text) : NaN;
+    if (!Number.isInteger(n) || n < 0 || n > policy.max) errors.delayMinutes = "delay_range";
+    else if (n < policy.min) errors.delayMinutes = "cart_delay_min";
+    else delay = n;
+  }
+
+  const channels: NotificationChannel[] = ["SMS", "EMAIL", "PUSH"];
+  if (!channels.some((c) => form.slots[c])) errors.smsTemplateId = "no_template";
+  for (const c of channels) {
+    const id = form.slots[c];
+    if (id && restricted(id)) errors[SLOT_OF[c]] = "otp_template";
+  }
+  if (Object.keys(errors).length) return { ok: false, errors };
+
+  const body: UpdateAutomationInput = {};
+  const changed: string[] = [];
+  const set = <K extends keyof UpdateAutomationInput>(key: K, value: UpdateAutomationInput[K]) => {
+    body[key] = value;
+    changed.push(key);
+  };
+
+  if (!original) {
+    set("name", name);
+    if (policy.mode === "delay") set("delayMinutes", delay);
+    for (const c of channels) set(SLOT_OF[c], form.slots[c] || null);
+    set("isActive", form.isActive);
+    return { ok: true, body, changed };
+  }
+
+  if (name !== original.name) set("name", name);
+  if (policy.mode === "sla") {
+    if (original.delayMinutes !== 0) set("delayMinutes", 0);
+  } else if (delay !== original.delayMinutes) {
+    set("delayMinutes", delay);
+  }
+  for (const c of channels) {
+    if ((form.slots[c] || "") !== (original.slots[c] || "")) set(SLOT_OF[c], form.slots[c] || null);
+  }
+  if (form.isActive !== original.isActive) set("isActive", form.isActive);
+  return { ok: true, body, changed };
+}
+
+// ───────────────────────────────────────────────────────────── Message log
+
+export interface MessageFilters {
+  channel: string;
+  status: string;
+  category: string;
+  /** Trigger keys. The backend takes one; see MESSAGE_FILTER_SUPPORT.multipleTriggers. */
+  triggers: string[];
+  /** CUSTOMER / SELLER / RIDER. Needs backend support (MESSAGE_FILTER_SUPPORT.recipientType). */
+  recipientType: string;
+  campaignId: string;
+  automationId: string;
+  q: string;
+  /** yyyy-mm-dd (IST). */
+  from: string;
+  to: string;
+}
+
+export const EMPTY_MESSAGE_FILTERS: MessageFilters = {
+  channel: "",
+  status: "",
+  category: "",
+  triggers: [],
+  recipientType: "",
+  campaignId: "",
+  automationId: "",
+  q: "",
+  from: "",
+  to: "",
+};
+
+/**
+ * What GET /admin/notifications/messages accepts today (MessageListQueryDto): one `trigger`, no
+ * `recipientType`. Unknown query fields are silently dropped by the API, so sending them would
+ * look filtered while returning everything: they stay off until the backend supports them.
+ */
+export const MESSAGE_FILTER_SUPPORT = { recipientType: false, multipleTriggers: false } as const;
+
+export function hasMessageFilters(f: MessageFilters): boolean {
+  return Boolean(
+    f.channel ||
+      f.status ||
+      f.category ||
+      f.triggers.length ||
+      f.recipientType ||
+      f.campaignId ||
+      f.automationId ||
+      f.q.trim() ||
+      f.from ||
+      f.to
+  );
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The list request for the filters, applied by the server across all pages (never by filtering
+ * the page on screen). Filters the backend cannot apply are left out, never faked.
+ */
+export function buildMessageListQuery(
+  f: MessageFilters,
+  page: number,
+  limit: number,
+  support: { recipientType: boolean; multipleTriggers: boolean } = MESSAGE_FILTER_SUPPORT
+): Record<string, string | number | string[]> {
+  const query: Record<string, string | number | string[]> = { page, limit };
+  if (f.channel) query.channel = f.channel;
+  if (f.status) query.status = f.status;
+  if (f.category) query.category = f.category;
+  if (f.triggers.length === 1) query.trigger = f.triggers[0];
+  else if (f.triggers.length > 1 && support.multipleTriggers) query.trigger = [...f.triggers];
+  if (f.recipientType && support.recipientType) query.recipientType = f.recipientType;
+  if (f.campaignId && UUID_RE.test(f.campaignId)) query.campaignId = f.campaignId;
+  if (f.automationId && UUID_RE.test(f.automationId)) query.automationId = f.automationId;
+  if (f.q.trim()) query.q = f.q.trim();
+  const rangeOk = !(f.from && f.to && f.from > f.to);
+  if (f.from && rangeOk) query.from = `${f.from}T00:00:00+05:30`;
+  if (f.to && rangeOk) query.to = `${f.to}T23:59:59+05:30`;
+  return query;
+}
+
+/** Message stats take only `days`: list filters never change the totals. */
+export function buildMessageStatsQuery(days: number): { days: number } {
+  return { days: Math.min(90, Math.max(1, Math.floor(days) || 7)) };
 }

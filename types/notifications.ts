@@ -62,6 +62,12 @@ export interface ChannelTestInput {
   email?: string;
   userId?: string;
   sellerEmail?: string;
+  /**
+   * Push to a rider app by the rider's mobile. Agreed contract, not in the backend's
+   * ChannelTestDto yet: the panel keeps the Rider target disabled until it is
+   * (notification-rules.ts RIDER_PUSH_TEST_SUPPORTED). Never sent today.
+   */
+  riderPhone?: string;
 }
 
 export interface NotificationTestResult {
@@ -93,6 +99,11 @@ export interface NotificationTemplate {
   dltTemplateId: string | null;
   isActive: boolean;
   isSystem: boolean;
+  /**
+   * An OTP template that can no longer send (the old email OTP template). Sent by newer backends;
+   * otp-policy.ts isRetiredOtpTemplate() works it out when it is missing.
+   */
+  retired?: boolean;
   variables: string[];
   usage: TemplateUsage;
   createdAt: IsoDate;
@@ -167,6 +178,16 @@ export interface NotificationTrigger {
   description: string;
   variables: string[];
   sample: Record<string, string>;
+  /**
+   * SELLER triggers: the seller login permission that receives it besides the owner
+   * (orders.manage, finance.read …). null: owner only, or not a seller trigger.
+   */
+  sellerPermission?: string | null;
+  /**
+   * SELLER triggers: the seller's store setting that switches it off (new_order_alerts,
+   * dispatch_sla_reminders, settlement_payout_confirmations). null: always sent.
+   */
+  preference?: string | null;
 }
 
 export interface AudienceSegmentOption {
@@ -353,3 +374,21 @@ export interface MessageStats {
   queue: QueueStatus;
   channels: ChannelMessageStats[];
 }
+
+// ── Seller SLA reminders ────────────────────────────────────────────────────
+
+export type DeliveryType = "STANDARD" | "SAME_DAY" | (string & {});
+
+export type SlaLeadField = "acceptLeadMinutes" | "packLeadMinutes" | "dispatchLeadMinutes";
+
+/** GET /admin/notifications/sla-reminders → data.settings[]. null = that reminder is off. */
+export interface SlaReminderSetting {
+  deliveryType: DeliveryType;
+  acceptLeadMinutes: number | null;
+  packLeadMinutes: number | null;
+  dispatchLeadMinutes: number | null;
+  updatedAt: IsoDate | null;
+}
+
+/** PUT /admin/notifications/sla-reminders/:deliveryType — only the fields that change. */
+export type SaveSlaReminderInput = Partial<Record<SlaLeadField, number | null>>;

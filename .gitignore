@@ -26,3 +26,6 @@ tsconfig.tsbuildinfo
 
 .agents/
 docs/*
+
+.planning/*
+__tests__/*
