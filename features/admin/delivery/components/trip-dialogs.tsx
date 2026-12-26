@@ -89,7 +89,7 @@ export function AssignRiderDialog({ trip, onClose, onSaved }: DialogProps & { tr
         required
         hint={trip.rider ? `Now with ${trip.rider.name}.` : undefined}
       >
-        <RiderPicker id="riderId" value={rider} onChange={setRider} />
+        <RiderPicker dispatchable id="riderId" value={rider} onChange={setRider} />
       </FormField>
       <FormField label="Reason" name="reason" hint="Optional, kept in the audit log.">
         <Input
@@ -320,6 +320,7 @@ export function PlanDialog({
         hint="Optional. Without one the delivery waits under “Needs a rider”."
       >
         <RiderPicker
+          dispatchable
           id="riderId"
           value={rider}
           onChange={setRider}

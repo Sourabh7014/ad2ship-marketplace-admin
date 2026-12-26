@@ -70,6 +70,14 @@ export const warehouseAdminService = {
     });
   },
 
+  setQuickAreaStatus(warehouseId: string, areaId: string, isActive: boolean) {
+    return adminRequest<ServiceArea>({
+      method: "PATCH",
+      url: `/warehouses/${warehouseId}/service-areas/${areaId}/quick-drop`,
+      data: { isActive },
+    });
+  },
+
   // 5. PUT /admin/warehouses/:id/service-areas
   putServiceAreas(
     warehouseId: string,

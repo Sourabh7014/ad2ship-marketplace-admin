@@ -3,8 +3,9 @@ import type { DeliveryType, Id, IsoDate } from "./admin";
 // Quick Drop: settings, riders, their cash and delivery trips.
 
 export interface QuickDropLimits {
-  /** The delivery time check. false: same-day keeps its old promise, without riders and distances. */
+  /** The delivery time check. false: same-day keeps its old promise, without rider scheduling. */
   isEtaEnabled: boolean;
+  nearbyOnly: boolean;
   /** The buffer is included. */
   maxDeliveryMinutes: number;
   /** From the store to the customer, in a straight line. */

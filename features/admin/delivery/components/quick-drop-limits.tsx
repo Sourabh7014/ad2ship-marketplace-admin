@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import { AlertTriangle, RotateCcw, Save } from "lucide-react";
 import { SectionCard } from "@/components/admin/detail-kit";
@@ -16,7 +17,9 @@ import { getFieldErrorsMap, notifyAdminApiError, parseAdminApiError } from "@/li
 import { formatDateTime } from "@/lib/admin-format";
 import type { QuickDropLimits, QuickDropSettings } from "@/types/delivery";
 
-type NumberKey = Exclude<keyof QuickDropLimits, "isEtaEnabled">;
+const CoveragePreview = dynamic(() => import("./coverage-preview"), { ssr: false });
+
+type NumberKey = Exclude<keyof QuickDropLimits, "isEtaEnabled" | "nearbyOnly">;
 
 interface LimitField {
   key: NumberKey;
@@ -114,10 +117,11 @@ const GROUPS: { title: string; fields: LimitField[] }[] = [
 ];
 const FIELDS = GROUPS.flatMap((g) => g.fields);
 
-type Form = { isEtaEnabled: boolean } & Record<NumberKey, string>;
+type Form = { isEtaEnabled: boolean; nearbyOnly: boolean } & Record<NumberKey, string>;
 
 const toForm = (s: QuickDropSettings): Form => ({
   isEtaEnabled: s.isEtaEnabled,
+  nearbyOnly: s.nearbyOnly ?? false,
   ...(Object.fromEntries(FIELDS.map((f) => [f.key, String(s[f.key])])) as Record<
     NumberKey,
     string
@@ -162,6 +166,7 @@ export function QuickDropLimitsCard({ isDeliveryOn }: { isDeliveryOn: boolean })
   const query = useAdminQuery("settings:quick-drop", () =>
     quickDropService.get().then((r) => r.data)
   );
+  const [preview, setPreview] = React.useState(false);
   const [edited, setEdited] = React.useState<Form | null>(null);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [saving, setSaving] = React.useState(false);
@@ -186,6 +191,7 @@ export function QuickDropLimitsCard({ isDeliveryOn }: { isDeliveryOn: boolean })
   const save = async () => {
     const limits = {
       isEtaEnabled: form.isEtaEnabled,
+      nearbyOnly: form.nearbyOnly,
       ...Object.fromEntries(FIELDS.map((f) => [f.key, Number(form[f.key])])),
     } as QuickDropLimits;
     const res = await quickDropService.save(limits);
@@ -252,11 +258,18 @@ export function QuickDropLimitsCard({ isDeliveryOn }: { isDeliveryOn: boolean })
           contentClassName="space-y-6"
         >
           <SwitchField
+            label="Nearby only"
+            description="Require a mapped address within the maximum distance of an approved warehouse, even when the delivery time check is off. A PIN code alone will no longer qualify."
+            checked={form.nearbyOnly}
+            disabled={saving}
+            onCheckedChange={(nearbyOnly) => change({ nearbyOnly })}
+          />
+          <SwitchField
             label="Delivery time check"
             description={
               form.isEtaEnabled
                 ? "Quick Drop is offered only when a rider on duty can bring it in time. Customers see the minutes."
-                : "Quick Drop uses each warehouse’s opening hours. Riders and distances do not count."
+                : "Quick Drop uses each warehouse’s opening hours. Rider availability is ignored."
             }
             checked={form.isEtaEnabled}
             disabled={saving}
@@ -325,6 +338,15 @@ export function QuickDropLimitsCard({ isDeliveryOn }: { isDeliveryOn: boolean })
               </div>
             </fieldset>
           ))}
+
+          <Button type="button" variant="outline" aria-expanded={preview} onClick={() => setPreview(!preview)}>
+            {preview ? "Hide coverage map" : "Preview coverage map"}
+          </Button>
+          {preview && (
+            <fieldset disabled={saving}>
+              <CoveragePreview km={Number(form.maxDistanceKm)} change={(maxDistanceKm) => change({ maxDistanceKm })} />
+            </fieldset>
+          )}
 
           {minutes !== null && (
             <p className="rounded-lg bg-muted/60 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">

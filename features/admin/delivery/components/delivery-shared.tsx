@@ -77,8 +77,9 @@ export function PromiseText({ trip, now }: { trip: Trip; now: number }) {
   );
 }
 
-/** Active riders only, those on duty first (needs delivery.manage). */
-export function RiderPicker(props: {
+/** Assignment needs fresh GPS. Trip history can still filter by an off-duty rider. */
+export function RiderPicker({ dispatchable, ...props }: {
+  dispatchable?: boolean;
   value: PickerOption | null;
   onChange: (next: PickerOption | null) => void;
   id?: string;
@@ -86,7 +87,12 @@ export function RiderPicker(props: {
   className?: string;
 }) {
   const search = React.useCallback(async (q: string) => {
-    const res = await ridersAdminService.list({ status: "ACTIVE", q: q || undefined, limit: 20 });
+    const res = await ridersAdminService.list({
+      status: "ACTIVE",
+      dispatchable,
+      q: q || undefined,
+      limit: 20,
+    });
     return res.items.map((r) => ({
       id: r.id,
       label: r.name,
@@ -96,7 +102,7 @@ export function RiderPicker(props: {
         r.openTrips ? `${r.openTrips} open` : "Free",
       ].join(" · "),
     }));
-  }, []);
+  }, [dispatchable]);
 
   return (
     <EntityPicker
@@ -104,7 +110,9 @@ export function RiderPicker(props: {
       search={search}
       placeholder={props.placeholder ?? "Select rider"}
       searchPlaceholder="Search name or phone…"
-      emptyText="No active riders match."
+      emptyText={
+        dispatchable ? "No matching on-duty riders with fresh GPS." : "No active riders match."
+      }
     />
   );
 }

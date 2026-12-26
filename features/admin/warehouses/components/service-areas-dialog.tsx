@@ -171,6 +171,8 @@ function ServiceAreasBody({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    // The dialog can be opened from the delivery limits form.
+    e.stopPropagation();
     if (sameDayLocked) return;
 
     const nextErrors: Record<string, string> = {};
@@ -268,7 +270,7 @@ function ServiceAreasBody({
           {saveError && <ErrorBanner error={saveError} />}
 
           <div className="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/60 dark:bg-blue-950/20 px-3.5 py-2.5 text-xs text-blue-800 dark:text-blue-300">
-            Saving replaces the entire pincode list for <strong>{deliveryType}</strong>. Pincodes omitted from this list are deleted; the other delivery type&apos;s list remains untouched.
+            Saving replaces the entire pincode list for <strong>{deliveryType}</strong>. Omitted PIN codes are deleted. Paused Quick Drop PIN codes kept in the list stay paused. The other delivery type stays unchanged.
           </div>
 
           {isSameDay && (

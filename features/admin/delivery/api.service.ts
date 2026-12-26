@@ -51,6 +51,7 @@ export const ridersAdminService = {
     query: {
       status?: RiderStatus;
       isOnline?: boolean;
+      dispatchable?: boolean;
       q?: string;
       page?: number;
       limit?: number;
