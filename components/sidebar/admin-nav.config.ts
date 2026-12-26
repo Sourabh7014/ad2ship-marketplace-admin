@@ -117,6 +117,7 @@ const ADMIN_NAV: NavGroupItem[] = [
       { title: "TCS / TDS Rates", url: "/admin/settings/statutory" },
       { title: "Checkout Fees", url: "/admin/settings/checkout" },
       { title: "Quick Delivery", url: "/admin/settings/quick-delivery" },
+      { title: "Cache", url: "/admin/settings/cache" },
     ],
   },
   {

@@ -10,6 +10,13 @@ import type {
   TaxPreview,
   TaxRule,
 } from "@/types/admin";
+import type {
+  CacheArea,
+  CacheAreaChange,
+  CacheReport,
+  CacheReportPeriod,
+  CacheSettings,
+} from "@/types/cache";
 
 /**
  * settings.manage. A rule that has started cannot be edited or deleted: end it and create a
@@ -200,6 +207,37 @@ export const settingsAdminService = {
       method: "PUT",
       url: "/settings/same-day-delivery",
       data: { isEnabled },
+    });
+  },
+
+  // ── Cache ─────────────────────────────────────────────────────────────────
+  getCache() {
+    return adminRequest<CacheSettings>({ method: "GET", url: "/settings/cache" });
+  },
+
+  /** What is left out stays as it is. Changed areas start empty again. */
+  saveCache(body: { isEnabled?: boolean; areas?: CacheAreaChange[] }) {
+    return adminRequest<CacheSettings>({
+      method: "PUT",
+      url: "/settings/cache",
+      data: { ...body },
+    });
+  },
+
+  /** Areas of kind SERVER; without a list all of them. */
+  clearCache(areas?: CacheArea[]) {
+    return adminRequest<{ removed: number }>({
+      method: "POST",
+      url: "/settings/cache/clear",
+      data: { areas },
+    });
+  },
+
+  getCacheReport(period: CacheReportPeriod) {
+    return adminRequest<CacheReport>({
+      method: "GET",
+      url: "/settings/cache/report",
+      params: { period },
     });
   },
 };
