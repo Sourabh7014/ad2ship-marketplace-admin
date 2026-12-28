@@ -26,6 +26,7 @@ import {
   ProductsActiveRing,
   WorkloadDonutChart,
 } from "./dashboard-charts";
+import { OrderPerformance } from "./order-performance";
 import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 import {
@@ -437,6 +438,8 @@ export function AdminDashboardView() {
           </Button>
         }
       />
+
+      {canOrders && <OrderPerformance refresh={refreshTick} finance={canPayouts} />}
 
       {data?.error && <ErrorBanner error={data.error} onRetry={reload} />}
 

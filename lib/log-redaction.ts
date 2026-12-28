@@ -7,6 +7,7 @@ const SIGN_IN_PATH = /(^|\/)auth\//;
 
 export function redactForLog(url: string | null | undefined, body: unknown): unknown {
   if (SIGN_IN_PATH.test(String(url ?? ""))) return "[sign-in data hidden]";
+  if (url?.includes("/settings/quick-drop/availability")) return "[location check hidden]";
   return body;
 }
 

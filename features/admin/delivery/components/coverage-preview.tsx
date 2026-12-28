@@ -1,8 +1,9 @@
 "use client";
 
-import "maplibre-gl/dist/maplibre-gl.css";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl } from "maplibre-gl";
+import { googleMapsEnabled, loadGoogleMaps, onMapsAuthFailure } from "@/lib/google-maps";
+import { createGoogleRadius } from "./google-radius";
 import { warehouseAdminService } from "@/features/admin/warehouses/api.service";
 import { ServiceAreasDialog } from "@/features/admin/warehouses/components/service-areas-dialog";
 import { notifyAdminApiError } from "@/lib/admin-api";
@@ -12,87 +13,41 @@ import type { AdminWarehouse, ServiceArea } from "@/types/admin";
 import { useAdminQuery } from "@/hooks/use-admin-query";
 import { Button } from "@/components/ui/button";
 
-setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
+const OpenRadiusMap = dynamic(() => import("./open-radius-map"), { ssr: false });
+const RadiusMap = googleMapsEnabled ? GoogleRadiusMap : OpenRadiusMap;
 
-// Points on the same 6371 km sphere as the backend distance check.
-function circle(lat: number, lng: number, km: number) {
-  const rad = Math.PI / 180;
-  const a = lat * rad;
-  const d = km / 6371;
-  return Array.from({ length: 97 }, (_, i) => {
-    const b = ((i % 96) * 2 * Math.PI) / 96;
-    const y = Math.asin(Math.sin(a) * Math.cos(d) + Math.cos(a) * Math.sin(d) * Math.cos(b));
-    const x = Math.atan2(
-      Math.sin(b) * Math.sin(d) * Math.cos(a),
-      Math.cos(d) - Math.sin(a) * Math.sin(y),
-    );
-    return [lng + x / rad, y / rad];
-  });
-}
-
-function RadiusMap({ lat, lng, km }: { lat: number; lng: number; km: number }) {
+function GoogleRadiusMap({ lat, lng, km }: { lat: number; lng: number; km: number }) {
   const box = useRef<HTMLDivElement>(null);
-  const [map, setMap] = useState<MapLibre | null>(null);
+  const view = useRef<ReturnType<typeof createGoogleRadius> | null>(null);
+  const distance = useRef(km);
   const [failed, setFailed] = useState(false);
+
   useEffect(() => {
-    if (!box.current) return;
-    let view: MapLibre;
-    try {
-      view = new MapLibre({
-        container: box.current,
-        center: [lng, lat],
-        zoom: 12,
-        style: "https://tiles.openfreemap.org/styles/liberty",
-        scrollZoom: false,
+    distance.current = km;
+    view.current?.setDistance(km);
+  }, [km]);
+
+  useEffect(() => {
+    let closed = false;
+    const fail = () => { if (!closed) setFailed(true); };
+    const timer = window.setTimeout(fail, 20000);
+    const unsubscribe = onMapsAuthFailure(fail);
+    void loadGoogleMaps().then(libraries => {
+      if (closed || !box.current) return;
+      view.current = createGoogleRadius(libraries, box.current, { lat, lng }, () => {
+        window.clearTimeout(timer);
       });
-    } catch {
-      const errorTimer = window.setTimeout(() => setFailed(true), 0);
-      return () => clearTimeout(errorTimer);
-    }
-    const timer = window.setTimeout(() => setFailed(true), 20000);
-    view.addControl(new NavigationControl());
-    new Marker().setLngLat([lng, lat]).addTo(view);
-    view.once("load", () => {
-      clearTimeout(timer);
-      setFailed(false);
-      view.addSource("coverage", {
-        type: "geojson",
-        data: { type: "FeatureCollection", features: [] },
-      });
-      view.addLayer({
-        id: "radius",
-        type: "fill",
-        source: "coverage",
-        paint: { "fill-color": "#087f67", "fill-opacity": 0.18 },
-      });
-      view.addLayer({
-        id: "edge",
-        type: "line",
-        source: "coverage",
-        paint: { "line-color": "#087f67", "line-width": 2 },
-      });
-      setMap(view);
-    });
+      view.current.setDistance(distance.current);
+    }).catch(fail);
     return () => {
-      clearTimeout(timer);
-      view.remove();
+      closed = true;
+      window.clearTimeout(timer);
+      unsubscribe();
+      view.current?.remove();
+      view.current = null;
     };
   }, [lat, lng]);
-  useEffect(() => {
-    if (!map) return;
-    const ring = circle(lat, lng, km);
-    map.getSource<import("maplibre-gl").GeoJSONSource>("coverage")?.setData({
-      type: "Feature",
-      properties: {},
-      geometry: { type: "Polygon", coordinates: [ring] },
-    });
-    const xs = ring.map((p) => p[0]),
-      ys = ring.map((p) => p[1]);
-    map.fitBounds([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], {
-      padding: 26,
-      duration: 0,
-    });
-  }, [map, lat, lng, km]);
+
   return (
     <>
       <div ref={box} className="h-80 w-full overflow-hidden rounded-xl border" />

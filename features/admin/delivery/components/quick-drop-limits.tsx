@@ -162,7 +162,13 @@ function example(form: Form): number {
 }
 
 /** The limits of Quick Drop: PUT /admin/settings/quick-drop. New orders follow them at once. */
-export function QuickDropLimitsCard({ isDeliveryOn }: { isDeliveryOn: boolean }) {
+export function QuickDropLimitsCard({
+  isDeliveryOn,
+  onSaved,
+}: {
+  isDeliveryOn: boolean;
+  onSaved?: () => void;
+}) {
   const query = useAdminQuery("settings:quick-drop", () =>
     quickDropService.get().then((r) => r.data)
   );
@@ -196,6 +202,7 @@ export function QuickDropLimitsCard({ isDeliveryOn }: { isDeliveryOn: boolean })
     } as QuickDropLimits;
     const res = await quickDropService.save(limits);
     query.setData(() => res.data);
+    onSaved?.();
     reset();
     toast.success(res.message);
   };

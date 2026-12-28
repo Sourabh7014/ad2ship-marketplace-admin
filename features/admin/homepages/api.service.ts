@@ -1,3 +1,4 @@
+import { telemetryHeaders } from "@/lib/api-telemetry";
 import { AdminApiError, adminListRequest, adminRequest } from "@/lib/admin-api";
 import type { DeliveryType, PaginatedResult } from "@/types/admin";
 import type {
@@ -432,6 +433,7 @@ export const homepagesAdminService = {
     const res = await fetch(`/api/user/home/${platform}${qs ? `?${qs}` : ""}`, {
       method: "GET",
       credentials: "omit",
+      headers: telemetryHeaders("HOMEPAGE_PREVIEW"),
       cache: "no-store",
       signal,
     });
@@ -441,7 +443,7 @@ export const homepagesAdminService = {
         message: body?.message || `Failed to load live ${platform} homepage.`,
         statusCode: body?.statusCode ?? res.status,
         code: body?.code || "INTERNAL_ERROR",
-        requestId: body?.requestId,
+        requestId: res.headers?.get("x-request-id") || body?.requestId,
       });
     }
     return body.data as PublicAppHomeResponse | PublicWebHomeResponse;

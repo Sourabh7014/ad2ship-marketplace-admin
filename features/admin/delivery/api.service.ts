@@ -2,6 +2,8 @@ import { adminListRequest, adminRequest } from "@/lib/admin-api";
 import type { PaginatedResult } from "@/types/admin";
 import type {
   DeliveryFailure,
+  QuickDropAvailability,
+  QuickDropCheck,
   QuickDropLimits,
   QuickDropSettings,
   Rider,
@@ -31,6 +33,14 @@ const riderBody = (form: RiderForm) => ({
 
 /** settings.manage */
 export const quickDropService = {
+  checkAvailability(input: QuickDropCheck) {
+    return adminRequest<QuickDropAvailability>({
+      method: "POST",
+      url: "/settings/quick-drop/availability",
+      data: { ...input },
+    });
+  },
+
   get() {
     return adminRequest<QuickDropSettings>({ method: "GET", url: "/settings/quick-drop" });
   },

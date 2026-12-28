@@ -24,6 +24,42 @@ export interface QuickDropSettings extends QuickDropLimits {
   warnings: string[];
 }
 
+export type QuickDropCheck = {
+  pincode: string;
+  latitude?: number;
+  longitude?: number;
+};
+
+export type AvailabilityIssue =
+  | "TURNED_OFF" | "PINCODE_REQUIRED" | "PINCODE_NOT_SERVED" | "PIN_PAUSED"
+  | "WAREHOUSE_UNAVAILABLE" | "WAREHOUSE_LOCATION_MISSING" | "NO_STOCK"
+  | "CLOSED_TODAY" | "CUTOFF_PASSED" | "NO_CAPACITY"
+  | "QUICK_BUSY" | "LOCATION_REQUIRED" | "TOO_FAR";
+
+export interface QuickDropAvailability {
+  pincode: string;
+  checkedAt: IsoDate;
+  hasCoordinates: boolean;
+  enabled: boolean;
+  etaEnabled: boolean;
+  nearbyOnly: boolean;
+  maxDistanceKm: number;
+  maxDeliveryMinutes: number;
+  locationValidSeconds: number;
+  riders: { registered: number; active: number; onDuty: number; fresh: number };
+  inStockProducts: number;
+  visibleProducts: number;
+  issue: AvailabilityIssue | null;
+  warehouses: {
+    name: string;
+    code: string;
+    products: number | null;
+    units: number | null;
+    issue: AvailabilityIssue | null;
+    etaMinutes: number | null;
+  }[];
+}
+
 export type RiderStatus = "ACTIVE" | "INACTIVE";
 export type RiderVehicle = "MOTORCYCLE" | "SCOOTER" | "ELECTRIC" | "BICYCLE";
 

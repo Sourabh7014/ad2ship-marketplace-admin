@@ -298,6 +298,8 @@ function FilePreviewBody({
               title={title}
               className="w-full h-[68vh] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white"
             />
+          ) : contentType.toLowerCase().startsWith("video/mp4") ? (
+            <video controls playsInline aria-label={title} src={objectUrl} className="max-h-[68vh] w-full bg-black" />
           ) : isImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img

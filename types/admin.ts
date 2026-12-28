@@ -1084,7 +1084,7 @@ export interface ReturnRequest {
       paymentStatus: PaymentStatus;
     };
   };
-  exchangeVariant: { id: Id; size: string; variantCode: string } | null;
+  exchangeVariant: { id: Id; catalogProduct?: {baseColour:string}; size: string; variantCode: string } | null;
   shipments: Shipment[];
   refunds: Refund[];
   decidedAt: IsoDate | null;

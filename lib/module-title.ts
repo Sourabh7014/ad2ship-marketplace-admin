@@ -53,6 +53,7 @@ const MODULE_TITLES: [prefix: string, title: string][] = [
   ["/admin/settings/statutory", "TCS / TDS Rates"],
   ["/admin/settings/quick-delivery", "Quick Delivery"],
   ["/admin/settings/cache", "Cache"],
+  ["/admin/settings/api-monitoring", "API Monitoring"],
   ["/admin/settings", "Settings"],
   ["/admin/team/admins/", "Admin Details"],
   ["/admin/team/admins", "Admins"],

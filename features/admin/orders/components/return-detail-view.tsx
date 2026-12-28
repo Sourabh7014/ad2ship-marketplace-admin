@@ -9,6 +9,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { ErrorBanner } from "@/components/admin/error-banner";
 import { PermissionRequiredCard } from "@/components/admin/permission-card";
+import { FormDialog, FormField } from "@/components/admin/form-dialog";
+import { Input } from "@/components/ui/input";
 import { ReasonDecisionDialog } from "@/components/admin/reason-decision-dialog";
 import { RefreshButton } from "@/components/admin/list-kit";
 import {
@@ -36,6 +38,8 @@ import type { ReturnRequest } from "@/types/admin";
 type ReturnDialog =
   | "approve"
   | "reject"
+  | "shipment"
+  | "qc-damaged"
   | "qc-pass"
   | "qc-fail"
   | "cancel"
@@ -51,6 +55,9 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
   );
   const ret = query.data;
   const [dialog, setDialog] = React.useState<ReturnDialog>(null);
+
+  const [partnerCode, setPartnerCode] = React.useState("");
+  const [awbNumber, setAwbNumber] = React.useState("");
 
   const apply = (next: ReturnRequest, message: string, fallback: string) => {
     toast.success(message || fallback);
@@ -84,6 +91,15 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
   const canQc = RETURN_ACTIONS.qualityCheck.includes(ret.status);
   const canCancel = RETURN_ACTIONS.cancel.includes(ret.status);
   const item = ret.orderItem;
+  const step = ret.status === "APPROVED" ? "pickup"
+    : ret.status === "PICKED_UP" ? "receive"
+    : ret.status === "QC_PASSED" && ret.type === "EXCHANGE" ? "exchange-dispatch"
+    : ret.status === "EXCHANGE_DISPATCHED" ? "exchange-delivery" : null;
+  const handover = step === "pickup" || step === "exchange-dispatch";
+  const shipmentTitle = step === "pickup" ? "Record return pickup"
+    : step === "receive" ? "Confirm warehouse receipt"
+    : step === "exchange-dispatch" ? "Record replacement dispatch" : "Confirm replacement delivery";
+  const damaged = dialog === "qc-damaged";
 
   return (
     <div className="p-4 sm:p-6 space-y-5 max-w-[1400px] mx-auto">
@@ -114,6 +130,13 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {step && (
+                <Button type="button" onClick={() => {
+                  setPartnerCode("");
+                  setAwbNumber("");
+                  setDialog("shipment");
+                }}>{shipmentTitle}</Button>
+              )}
               {canDecide && (
                 <>
                   <Button
@@ -152,9 +175,14 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
                     className="h-9 bg-[#146C36] hover:bg-[#10572B] text-white rounded-lg gap-1.5 text-[13px]"
                   >
                     <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-                    QC passed
+                    Accept and restock
                   </Button>
                 </>
+              )}
+              {canQc && (
+                <Button variant="outline" onClick={() => setDialog("qc-damaged")}>
+                  Accept as damaged
+                </Button>
               )}
               {canCancel && (
                 <Button
@@ -204,7 +232,7 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
               },
               ret.exchangeVariant && {
                 label: "Exchange for",
-                value: `Size ${ret.exchangeVariant.size} (${ret.exchangeVariant.variantCode})`,
+                value: `${ret.exchangeVariant.catalogProduct?.baseColour ?? item.colour} · Size ${ret.exchangeVariant.size} (${ret.exchangeVariant.variantCode})`,
               },
             ]}
           />
@@ -257,6 +285,34 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
         </SectionCard>
       </div>
 
+      {step && <FormDialog
+        open={dialog === "shipment"}
+        onOpenChange={v => !v && setDialog(null)}
+        title={shipmentTitle}
+        description={`${ret.returnNumber} · ${item.productTitle} × ${ret.quantity}`}
+        notice={handover ? "Record an existing courier handover. This does not book a shipment."
+          : "Confirm only after verifying delivery with the recipient."}
+        submitLabel={shipmentTitle}
+        submitDisabled={handover && (!partnerCode.trim() || !awbNumber.trim())}
+        onSubmit={async () => {
+          try {
+            const res = await returnsAdminService.shipment(ret.id, step, handover
+              ? {partnerCode: partnerCode.trim(), awbNumber: awbNumber.trim()} : undefined);
+            apply(res.data, res.message, "Shipment updated.");
+          } catch (err) {
+            fail(err);
+          }
+        }}
+      >
+        {handover && <>
+          <FormField name="partnerCode" label="Courier" required>
+            <Input maxLength={40} value={partnerCode} onChange={e => setPartnerCode(e.target.value)} />
+          </FormField>
+          <FormField name="awbNumber" label="AWB number" required>
+            <Input maxLength={40} value={awbNumber} onChange={e => setAwbNumber(e.target.value)} />
+          </FormField>
+        </>}
+      </FormDialog>}
       <ReasonDecisionDialog
         open={dialog === "approve"}
         onOpenChange={(v) => !v && setDialog(null)}
@@ -297,9 +353,10 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
         }}
       />
       <ReasonDecisionDialog
-        open={dialog === "qc-pass"}
+        open={dialog === "qc-pass" || damaged}
         onOpenChange={(v) => !v && setDialog(null)}
-        title="Quality check passed"
+        title={damaged ? "Accept as damaged" : "Accept and restock"}
+        notice={`${ret.quantity} unit(s) will be added to ${damaged ? "damaged" : "sellable"} stock at the original warehouse. ${ret.type === "EXCHANGE" ? "The replacement can then be dispatched." : "This can initiate a refund."}`}
         description={`${ret.returnNumber} · ${item.productTitle}`}
         confirmLabel="Mark QC passed"
         variant="approve"
@@ -309,6 +366,7 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
           try {
             const res = await returnsAdminService.qualityCheck(ret.id, {
               result: "PASSED",
+              condition: damaged ? "DAMAGED" : "SELLABLE",
               notes: notes || undefined,
             });
             apply(res.data, res.message, "Quality check recorded.");

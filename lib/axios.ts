@@ -1,3 +1,4 @@
+import { isMarketplaceUrl, telemetryHeaders } from "./api-telemetry";
 import axios, {
   AxiosError,
   AxiosResponse,
@@ -22,6 +23,11 @@ export const ADMIN_AUTH_NOTICE_KEY = "admin_auth_notice";
 
 sellerApiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    const url = sellerApiClient.getUri({ baseURL: config.baseURL, url: config.url });
+    if (!isMarketplaceUrl(url)) return config;
+    for (const [name, value] of Object.entries(telemetryHeaders())) {
+      config.headers.set(name, value, false);
+    }
     const isUserRequest = config.url?.startsWith("user/") || config.url?.startsWith("/user/") || config.url?.startsWith("user-details") || config.url?.startsWith("/user-details");
     const isSellerRequest = config.url?.startsWith("seller-api/") || config.url?.startsWith("/seller-api/");
     
@@ -76,9 +82,16 @@ sellerApiClient.interceptors.response.use(
         redactForLog(response.config?.url, response.data)
       );
     }
+    const id = response.headers?.["x-request-id"];
+    if (response.data?.status === false && typeof id === "string" && id) {
+      return { ...response.data, requestId: id };
+    }
     return response.data;
   },
   (error: AxiosError) => {
+    if (error.config && !isMarketplaceUrl(sellerApiClient.getUri({
+      baseURL: error.config.baseURL, url: error.config.url,
+    }))) return Promise.reject(error);
     // The error object holds the request body (a sign-in code) and headers (the token).
     console.error(
       "[Seller API Response Error]",

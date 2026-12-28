@@ -1,3 +1,4 @@
+import { isMarketplaceUrl, telemetryHeaders } from "./api-telemetry";
 import axios, { type AxiosRequestConfig } from "axios";
 import { toast } from "sonner";
 import apiClient from "@/lib/axios";
@@ -70,12 +71,12 @@ export function parseAdminApiError(error: unknown): AdminApiError {
         code,
         errors: Array.isArray(payload.errors) ? payload.errors : [],
         details: payload.details,
-        requestId: payload.requestId,
+        requestId: error.response?.headers?.["x-request-id"] || payload.requestId,
         timestamp: payload.timestamp,
       });
     }
 
-    if (error.request) {
+    if (!error.response && error.request) {
       return new AdminApiError({
         message: "Network error. Please check your connection and try again.",
         statusCode: 0,
@@ -86,6 +87,7 @@ export function parseAdminApiError(error: unknown): AdminApiError {
     return new AdminApiError({
       message: error.message || "Request failed.",
       statusCode,
+      requestId: error.response?.headers?.["x-request-id"],
       code: "INTERNAL_ERROR",
     });
   }
@@ -429,10 +431,9 @@ export async function fetchAdminFileBlob(
       ? cookieService.getCookie("admin_token") || cookieService.getCookie("authToken")
       : null;
 
-  const headers: HeadersInit = {
-    "ngrok-skip-browser-warning": "true",
-  };
-  if (token) {
+  const firstParty = isMarketplaceUrl(url);
+  const headers: HeadersInit = firstParty ? { ...telemetryHeaders(), "ngrok-skip-browser-warning": "true" } : {};
+  if (firstParty && token) {
     headers.Authorization = `Bearer ${token}`;
   }
 
@@ -451,7 +452,7 @@ export async function fetchAdminFileBlob(
       payload = null;
     }
 
-    if (response.status === 401 && typeof window !== "undefined") {
+    if (firstParty && response.status === 401 && typeof window !== "undefined") {
       cookieService.deleteCookie("authToken");
       cookieService.deleteCookie("admin_token");
       cookieService.deleteCookie("refreshToken");
@@ -476,7 +477,7 @@ export async function fetchAdminFileBlob(
               : "INTERNAL_ERROR"),
       errors: Array.isArray(payload?.errors) ? payload.errors : [],
       details: payload?.details,
-      requestId: payload?.requestId,
+      requestId: response.headers.get("x-request-id") || payload?.requestId,
       timestamp: payload?.timestamp,
     });
   }
