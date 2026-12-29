@@ -15,9 +15,11 @@ import {
 } from "@/components/ui/form";
 import { cookieService } from "@/lib/cookie";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ADMIN_AUTH_NOTICE_KEY } from "@/lib/axios";
+import { parseAdminApiError } from "@/lib/admin-api";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,37 +30,63 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  Phone, ArrowRight, ShieldCheck, Users, ShoppingBag,
+  Phone, ArrowRight, ShieldCheck, Users, ShoppingBag, MessageSquare, AlertCircle,
   Package, BarChart3, Globe, Shield, Activity, Users2, ShieldAlert,
 } from "lucide-react";
 import authService from "../api.service";
+import {
+  classifyAuthError,
+  LEGACY_PENDING_COOKIES,
+  parseLoginMobile,
+  PENDING_LOGIN_KEY,
+  pendingLoginAfterSend,
+  serializePendingLogin,
+  type AuthErrorKind,
+} from "../auth-rules";
 import Image from "next/image";
 
-const loginSchema = z.object({
-  identifier: z.string().min(1, "Please enter your Email or Mobile Number").refine(val => {
-    const v = val.trim();
-    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-    // Accepts "9876543210" and "+91 98765 43210"
-    const isMobile = /^(\+?91)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, ""));
-    return isEmail || isMobile;
-  }, "Please enter a valid Email Address or a 10-digit Mobile Number"),
-});
+type LoginFormData = { mobile: string };
 
-type LoginFormData = z.infer<typeof loginSchema>;
-
+/**
+ * Admin sign-in, step 1: the registered mobile number. The code goes only by SMS; the identifier
+ * sent is the normalised 10-digit number (backend contract `{ identifier }`).
+ */
 export function LoginForm() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [isBlockedModalOpen, setIsBlockedModalOpen] = useState(false);
-  const [blockedMessage, setBlockedMessage] = useState("");
+  const [errorKind, setErrorKind] = useState<AuthErrorKind | null>(null);
+
+  const loginSchema = useMemo(
+    () =>
+      z.object({
+        mobile: z.string().superRefine((value, ctx) => {
+          const parsed = parseLoginMobile(value);
+          if (parsed.ok) return;
+          ctx.addIssue({
+            code: "custom",
+            message:
+              parsed.problem === "empty"
+                ? t("login.errors.empty")
+                : parsed.problem === "email_not_supported"
+                  ? t("login.errors.emailNotSupported")
+                  : t("login.errors.invalid"),
+          });
+        }),
+      }),
+    [t]
+  );
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { identifier: "" },
+    defaultValues: { mobile: "" },
   });
 
-  // Set by lib/axios when the API answered 401 SESSION_EXPIRED.
+  // Set by lib/axios when the API answered 401 SESSION_EXPIRED. Also clears the old cookies
+  // that used to carry the identifier between the two screens.
   useEffect(() => {
+    for (const name of LEGACY_PENDING_COOKIES) cookieService.deleteCookie(name);
     try {
       const notice = sessionStorage.getItem(ADMIN_AUTH_NOTICE_KEY);
       if (notice) {
@@ -69,38 +97,27 @@ export function LoginForm() {
   }, []);
 
   const onSubmit = async (values: LoginFormData) => {
+    const parsed = parseLoginMobile(values.mobile);
+    if (!parsed.ok) return;
     setLoading(true);
+    setErrorKind(null);
     try {
-      const identifier = values.identifier.trim();
-      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
-      const response = await authService.sendOTP({ identifier });
-      if (response) {
-        if (isEmail) {
-          cookieService.setCookie("pendingEmail", identifier);
-          cookieService.deleteCookie("pendingMobile");
-        } else {
-          cookieService.setCookie("pendingMobile", identifier);
-          cookieService.deleteCookie("pendingEmail");
-        }
-        router.push("/auth/verify-otp");
+      const sent = await authService.sendOTP({ identifier: parsed.mobile });
+      try {
+        sessionStorage.setItem(
+          PENDING_LOGIN_KEY,
+          serializePendingLogin(pendingLoginAfterSend(parsed.mobile, sent.expiresInSeconds))
+        );
+      } catch {
+        setErrorKind("unknown");
+        return;
       }
+      router.push("/auth/verify-otp");
     } catch (error: unknown) {
-      const apiErr = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      const msg =
-        apiErr?.response?.data?.message ||
-        apiErr?.message ||
-        "Admin with this mobile number was not found.";
-      if (
-        msg.toLowerCase().includes("not active") ||
-        msg.toLowerCase().includes("blocked") ||
-        msg.toLowerCase().includes("maximum attempts")
-      ) {
-        setBlockedMessage(msg);
-        setIsBlockedModalOpen(true);
-      }
+      const err = parseAdminApiError(error);
+      const kind = classifyAuthError(err.code, err.statusCode);
+      if (kind === "inactive") setIsBlockedModalOpen(true);
+      else setErrorKind(kind);
     } finally {
       setLoading(false);
     }
@@ -226,7 +243,7 @@ export function LoginForm() {
             className="object-contain"
           />
           <span className="text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary px-3 py-1 rounded-full border border-primary/20">
-            Admin Console
+            {t("login.badge")}
           </span>
         </div>
 
@@ -244,22 +261,22 @@ export function LoginForm() {
 
               <div className="text-center mb-7">
                 <h2 className="text-[1.75rem] font-extrabold text-foreground tracking-tight">
-                  Welcome <span className="text-primary">Back</span>
+                  {t("login.title")}
                 </h2>
                 <p className="text-muted-foreground mt-1.5 text-xs font-medium">
-                  Enter your mobile number or email to receive a secure OTP code
+                  {t("login.subtitle")}
                 </p>
               </div>
 
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
                   <FormField
                     control={form.control}
-                    name="identifier"
+                    name="mobile"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-muted-foreground font-semibold text-[11px] uppercase tracking-wider">
-                          Mobile Number or Email
+                          {t("login.mobileLabel")}
                         </FormLabel>
                         <FormControl>
                           <div className="relative group/input">
@@ -267,12 +284,21 @@ export function LoginForm() {
                               className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within/input:text-primary transition-colors pointer-events-none"
                               aria-hidden="true"
                             />
+                            <span className="absolute left-10 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-muted-foreground pointer-events-none">
+                              +91
+                            </span>
                             <Input
                               {...field}
-                              type="text"
-                              onChange={(e) => field.onChange(e.target.value.trim())}
-                              placeholder="Enter Email or 10-digit mobile number"
-                              className="h-12 pl-10 bg-muted/40 border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-ring/20 text-[13px]"
+                              type="tel"
+                              inputMode="tel"
+                              autoComplete="tel-national"
+                              maxLength={16}
+                              onChange={(e) => {
+                                setErrorKind(null);
+                                field.onChange(e.target.value);
+                              }}
+                              placeholder={t("login.mobilePlaceholder")}
+                              className="h-12 pl-18 bg-muted/40 border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-ring/20 text-[13px] tabular-nums"
                             />
                           </div>
                         </FormControl>
@@ -282,28 +308,41 @@ export function LoginForm() {
                   />
 
                   <div className="bg-primary/8 border border-primary/20 rounded-xl p-3.5 flex gap-3">
-                    <ShieldCheck
-                      className="w-4 h-4 text-primary flex-shrink-0 mt-0.5"
+                    <MessageSquare
+                      className="w-4 h-4 text-primary shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <p className="text-xs text-foreground/85 leading-relaxed font-medium">
-                      A 6-digit verification code will be sent to your registered mobile number or email for secure two-step login.
+                      {t("login.smsOnlyNote")}
                     </p>
                   </div>
+
+                  {errorKind && (
+                    <div
+                      role="alert"
+                      className="flex gap-2.5 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 p-3.5 text-left"
+                    >
+                      <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+                      <p className="text-xs font-medium text-rose-900 dark:text-rose-200 leading-relaxed">
+                        {t(`errors.${errorKind}`)}
+                      </p>
+                    </div>
+                  )}
 
                   <Button
                     type="submit"
                     disabled={loading}
+                    aria-busy={loading}
                     className="w-full h-12 rounded-xl font-bold text-sm bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <>
-                        <span className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-                        Processing...
+                        <span className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" aria-hidden="true" />
+                        {t("login.sending")}
                       </>
                     ) : (
                       <>
-                        Send Verification OTP
+                        {t("login.submit")}
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </>
                     )}
@@ -313,7 +352,7 @@ export function LoginForm() {
 
               <div className="mt-6 flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
-                256-bit encrypted · Secure admin session
+                {t("login.secureFooter")}
               </div>
             </div>
           </div>
@@ -328,10 +367,10 @@ export function LoginForm() {
               <ShieldAlert className="w-8 h-8 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
             </div>
             <AlertDialogTitle className="text-lg font-extrabold text-foreground">
-              Account Blocked / Deactivated
+              {t("blocked.title")}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-xs font-medium text-muted-foreground leading-relaxed mt-2">
-              {blockedMessage || "Your account has been deactivated due to security limits (Maximum failed OTP attempts). Please contact the administrator to unblock your account."}
+              {t("errors.inactive")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4 sm:justify-center">
@@ -339,7 +378,7 @@ export function LoginForm() {
               onClick={() => setIsBlockedModalOpen(false)}
               className="w-full sm:w-auto h-10 px-6 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-lg shadow-rose-600/20"
             >
-              Understand &amp; Close
+              {t("blocked.close")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

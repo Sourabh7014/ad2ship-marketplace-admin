@@ -11,28 +11,37 @@ import { PermissionRequiredCard } from "@/components/admin/permission-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useUser } from "@/context/UserContext";
+import { QuickDropAvailabilityCard } from "@/features/admin/delivery/components/quick-drop-availability";
+import { QuickDropLimitsCard } from "@/features/admin/delivery/components/quick-drop-limits";
 import { settingsAdminService } from "@/features/admin/settings/api.service";
 import { useAdminQuery } from "@/hooks/use-admin-query";
 import { notifyAdminApiError } from "@/lib/admin-api";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 
-/** One switch for quick (same-day) delivery everywhere. Switching it off asks first. */
+const subscribeNoop = () => () => {};
+
+/** One switch for quick (same-day) delivery everywhere (off asks first), and its time and limits. */
 export function QuickDeliveryView() {
   const { user } = useUser();
-  const canManage = hasAdminPermission(user, ADMIN_PERMISSIONS.SETTINGS_MANAGE);
+  // The admin cookie is only available in the browser.
+  const mounted = React.useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const canManage = mounted && hasAdminPermission(user, ADMIN_PERMISSIONS.SETTINGS_MANAGE);
   const [confirmOff, setConfirmOff] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
+  const [revision, setRevision] = React.useState(0);
 
   const query = useAdminQuery(canManage ? "settings:same-day-delivery" : null, () =>
     settingsAdminService.getSameDayDelivery().then((r) => r.data)
   );
   const isOn = query.data?.isEnabled ?? false;
+  // Also before the signed-in admin is known, so the server draws the same thing.
+  const firstLoad = !query.data && !query.error;
 
-  if (user && !canManage) {
+  if (mounted && user && !canManage) {
     return (
       <PermissionRequiredCard
         permission="settings.manage"
-        description="to switch quick delivery on or off."
+        description="to check availability and manage quick delivery."
       />
     );
   }
@@ -60,12 +69,12 @@ export function QuickDeliveryView() {
         eyebrow="Settings"
         title="Quick Delivery"
         description="Same-day delivery (Quick Drop) for the seller panel, the website and the app."
-        actions={<RefreshButton loading={query.loading} onClick={query.reload} />}
+        actions={<RefreshButton loading={query.loading && !firstLoad} onClick={query.reload} />}
       />
 
       {query.error && <ErrorBanner error={query.error} onRetry={query.reload} />}
 
-      {query.loading && !query.data ? (
+      {firstLoad ? (
         <ListSkeleton />
       ) : (
         query.data && (
@@ -96,6 +105,13 @@ export function QuickDeliveryView() {
             </CardContent>
           </Card>
         )
+      )}
+
+      {canManage && query.data && (
+        <>
+          <QuickDropAvailabilityCard key={String(isOn) + revision} />
+          <QuickDropLimitsCard isDeliveryOn={isOn} onSaved={() => setRevision((n) => n + 1)} />
+        </>
       )}
 
       {confirmOff && (

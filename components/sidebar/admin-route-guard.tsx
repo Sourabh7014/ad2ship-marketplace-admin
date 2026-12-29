@@ -26,7 +26,8 @@ export function AdminRouteGuard({ children }: { children: React.ReactNode }) {
     if (!required || hasAdminPermission(user, required)) return;
 
     toast.error(
-      "Access Denied: You do not have permission to access this module."
+      "You do not have permission to access this module.",
+      { id: "admin-access-denied" }
     );
     router.push("/admin/dashboard");
   }, [pathname, user, router]);

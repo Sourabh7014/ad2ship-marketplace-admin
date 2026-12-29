@@ -123,12 +123,12 @@ export function AdminDetailView({ adminId }: { adminId: string }) {
         <SectionCard title="Account">
           <DetailGrid
             items={[
-              { label: "Email", value: `${admin.email}${admin.isEmailVerified ? " · verified" : " · not verified"}` },
+              { label: "Email (contact)", value: `${admin.email}${admin.isEmailVerified ? " · verified" : " · not verified"}` },
               {
-                label: "Mobile",
+                label: "Mobile (SMS sign-in)",
                 value: admin.mobile
                   ? `${admin.countryCode ?? ""} ${admin.mobile}${admin.isMobileVerified ? " · verified" : " · not verified"}`.trim()
-                  : null,
+                  : "None: this admin cannot sign in until a mobile is added (Edit).",
               },
               { label: "Role", value: admin.role ? `${admin.role.name} (${admin.role.code})` : null },
               { label: "Active sessions", value: admin.activeSessions },

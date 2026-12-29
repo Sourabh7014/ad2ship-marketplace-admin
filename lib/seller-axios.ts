@@ -1,3 +1,4 @@
+import { isMarketplaceUrl, telemetryHeaders } from "./api-telemetry";
 import axios, {
   AxiosError,
   AxiosResponse,
@@ -25,10 +26,13 @@ const sellerApiClient = axios.create({
   },
 });
 
-const debug = process.env.NODE_ENV !== "production";
-
 sellerApiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    const url = sellerApiClient.getUri({ baseURL: config.baseURL, url: config.url });
+    if (!isMarketplaceUrl(url)) return config;
+    for (const [name, value] of Object.entries(telemetryHeaders())) {
+      config.headers.set(name, value, false);
+    }
     const token =
       typeof window !== "undefined"
         ? cookieService.getCookie("seller_token")
@@ -38,32 +42,25 @@ sellerApiClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    if (debug) {
-      console.log(
-        `[Seller API Request] ${config.method?.toUpperCase()} ${config.url}`,
-        {
-          headers: config.headers,
-          data: config.data,
-        }
-      );
-    }
-
     return config;
   },
   (error: AxiosError) => {
-    console.error("[Seller API Request Error]", error);
     return Promise.reject(error);
   }
 );
 
 sellerApiClient.interceptors.response.use(
   (response: AxiosResponse) => {
-    if (debug) {
-      console.log(`[Seller API Response] ${response.status}`, response.data);
+    const id = response.headers?.["x-request-id"];
+    if (response.data?.status === false && typeof id === "string" && id) {
+      return { ...response.data, requestId: id };
     }
     return response.data;
   },
   (error: AxiosError) => {
+    if (error.config && !isMarketplaceUrl(sellerApiClient.getUri({
+      baseURL: error.config.baseURL, url: error.config.url,
+    }))) return Promise.reject(error);
     // Suppress 404 for packages endpoint as it's not implemented yet
     if (error.response?.status === 404 && error.config?.url?.includes("packages")) {
       return Promise.reject(error);
@@ -74,8 +71,6 @@ sellerApiClient.interceptors.response.use(
     if ((error.config as { silent?: boolean } | undefined)?.silent) {
       return Promise.reject(error);
     }
-
-    console.error("[Seller API Response Error]", error);
 
     if (error.response) {
       const status = error.response.status;

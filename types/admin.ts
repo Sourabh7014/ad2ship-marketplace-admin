@@ -171,7 +171,6 @@ export interface Warehouse {
   sameDay: {
     status: SameDayStatus;
     statusLabel: string;
-    cutoff: string | null; // "HH:MM"
     handlingMinutes: number;
     dailyCapacity: number | null;
     decisionReason: string | null;
@@ -192,7 +191,8 @@ export interface ServiceArea {
   pincode: string;
   deliveryType: DeliveryType;
   deliveryTypeLabel: string;
-  tatHours: number;
+  /** null for SAME_DAY, which runs on the warehouse's opening and closing time. */
+  tatHours: number | null;
   partnerCode: string | null;
   codAllowed: boolean;
   /** Rupees per shipment; null = not known. Chooses between warehouses that deliver equally fast. */
@@ -529,7 +529,6 @@ export type AdminErrorCode =
   | "WAREHOUSE_SELLER_NOT_ACTIVE"
   | "SAME_DAY_SELLER_NOT_ACTIVE"
   | "SAME_DAY_NO_LOCATION"
-  | "SAME_DAY_CUTOFF_OUTSIDE_HOURS"
   | "SAME_DAY_CAPACITY_REQUIRED"
   | "SAME_DAY_REJECT_NOT_PENDING"
   | "SAME_DAY_PAUSE_NOT_ACTIVE"
@@ -902,6 +901,7 @@ export interface Order {
 }
 
 export interface Shipment {
+  returnRiderName?: string | null;
   id: Id;
   direction: "FORWARD" | "RETURN";
   partnerCode: string | null;
@@ -1085,7 +1085,7 @@ export interface ReturnRequest {
       paymentStatus: PaymentStatus;
     };
   };
-  exchangeVariant: { id: Id; size: string; variantCode: string } | null;
+  exchangeVariant: { id: Id; catalogProduct?: {baseColour:string}; size: string; variantCode: string } | null;
   shipments: Shipment[];
   refunds: Refund[];
   decidedAt: IsoDate | null;

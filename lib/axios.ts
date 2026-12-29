@@ -1,3 +1,4 @@
+import { isMarketplaceUrl, telemetryHeaders } from "./api-telemetry";
 import axios, {
   AxiosError,
   AxiosResponse,
@@ -5,6 +6,7 @@ import axios, {
 } from "axios";
 import { toast } from "sonner";
 import { cookieService } from "./cookie";
+import { headersForLog, redactForLog } from "./log-redaction";
 
 const sellerApiClient = axios.create({
   baseURL: "/api",
@@ -21,6 +23,11 @@ export const ADMIN_AUTH_NOTICE_KEY = "admin_auth_notice";
 
 sellerApiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    const url = sellerApiClient.getUri({ baseURL: config.baseURL, url: config.url });
+    if (!isMarketplaceUrl(url)) return config;
+    for (const [name, value] of Object.entries(telemetryHeaders())) {
+      config.headers.set(name, value, false);
+    }
     const isUserRequest = config.url?.startsWith("user/") || config.url?.startsWith("/user/") || config.url?.startsWith("user-details") || config.url?.startsWith("/user-details");
     const isSellerRequest = config.url?.startsWith("seller-api/") || config.url?.startsWith("/seller-api/");
     
@@ -48,11 +55,12 @@ sellerApiClient.interceptors.request.use(
     }
 
     if (debug) {
+      // Never the Authorization header, nor sign-in bodies (mobile, one-time code).
       console.log(
         `[Seller API Request] ${config.method?.toUpperCase()} ${config.url}`,
         {
-          headers: config.headers,
-          data: config.data,
+          headers: headersForLog(config.headers),
+          data: redactForLog(config.url, config.data),
         }
       );
     }
@@ -60,7 +68,7 @@ sellerApiClient.interceptors.request.use(
     return config;
   },
   (error: AxiosError) => {
-    console.error("[Seller API Request Error]", error);
+    console.error("[Seller API Request Error]", error.message, error.config?.url ?? "");
     return Promise.reject(error);
   }
 );
@@ -68,12 +76,29 @@ sellerApiClient.interceptors.request.use(
 sellerApiClient.interceptors.response.use(
   (response: AxiosResponse) => {
     if (debug) {
-      console.log(`[Seller API Response] ${response.status}`, response.data);
+      // Sign-in answers carry the number and the session token: never logged.
+      console.log(
+        `[Seller API Response] ${response.status}`,
+        redactForLog(response.config?.url, response.data)
+      );
+    }
+    const id = response.headers?.["x-request-id"];
+    if (response.data?.status === false && typeof id === "string" && id) {
+      return { ...response.data, requestId: id };
     }
     return response.data;
   },
   (error: AxiosError) => {
-      console.error("[Seller API Response Error]", error);
+    if (error.config && !isMarketplaceUrl(sellerApiClient.getUri({
+      baseURL: error.config.baseURL, url: error.config.url,
+    }))) return Promise.reject(error);
+    // The error object holds the request body (a sign-in code) and headers (the token).
+    console.error(
+      "[Seller API Response Error]",
+      error.response?.status ?? "",
+      error.config?.url ?? "",
+      redactForLog(error.config?.url, error.response?.data)
+    );
 
     if (error.response) {
       const status = error.response.status;

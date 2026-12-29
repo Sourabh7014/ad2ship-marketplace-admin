@@ -1,7 +1,14 @@
-// POST /admin/auth/send-otp | resend-otp → data
+// POST /admin/auth/send-otp | resend-otp → data. The backend's `destination` echoes the number;
+// the screens never show it (they show their own masked copy, auth-rules.ts maskIndianMobile).
 export interface SendOTPData {
-  channel: "EMAIL" | "SMS";
+  channel: "SMS" | (string & {});
   destination: string;
+  expiresInSeconds: number;
+}
+
+/** What the sign-in screens get back from a send / resend: always SMS (anything else throws). */
+export interface OtpRequestResult {
+  channel: "SMS";
   expiresInSeconds: number;
 }
 

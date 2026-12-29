@@ -207,7 +207,7 @@ export function WarehousesView() {
       <AdminPageHeader
         eyebrow="Fulfillment"
         title="Warehouses & Same-Day Delivery"
-        description="Review seller same-day delivery applications, set cutoff/capacity rules, and configure serviceable pincodes."
+        description="Review seller same-day delivery applications, set packing time and daily capacity, and configure serviceable pincodes."
         actions={
           <Button
             type="button"
@@ -378,11 +378,7 @@ export function WarehousesView() {
                               pulse={wh.sameDay.status === "REQUESTED"}
                             />
                             <div className="text-xs text-muted-foreground tabular-nums">
-                              Cutoff:{" "}
-                              <strong className="text-foreground">
-                                {wh.sameDay.cutoff || "—"}
-                              </strong>{" "}
-                              · Cap:{" "}
+                              Cap:{" "}
                               <strong className="text-foreground">
                                 {wh.sameDay.dailyCapacity ?? "—"}
                               </strong>{" "}
@@ -496,8 +492,7 @@ export function WarehousesView() {
                     </div>
 
                     <div className="text-xs text-muted-foreground tabular-nums">
-                      Hours: {wh.openTime}–{wh.closeTime} · Cutoff:{" "}
-                      {wh.sameDay.cutoff || "—"} · Cap:{" "}
+                      Hours: {wh.openTime}–{wh.closeTime} · Cap:{" "}
                       {wh.sameDay.dailyCapacity ?? "—"}
                     </div>
 

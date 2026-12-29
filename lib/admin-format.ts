@@ -53,7 +53,8 @@ export function formatFileSize(bytes?: number | null): string {
   if (bytes === null || bytes === undefined) return "—";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(2)} MB`;
+  return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
 }
 
 export type BadgeTone =
@@ -217,6 +218,13 @@ const INR = new Intl.NumberFormat("en-IN", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+
+const COUNT = new Intl.NumberFormat("en-IN");
+
+/** 123456 → "1,23,456". */
+export function formatCount(value: number): string {
+  return COUNT.format(value);
+}
 
 /** API amounts are rupees: numbers from the DB (1048), strings when computed ("1048.00"). */
 export function toAmount(value: number | string | null | undefined): number | null {

@@ -45,7 +45,6 @@ export const warehouseAdminService = {
     warehouseId: string,
     body: {
       decision: SameDayDecision;
-      cutoff?: string;
       dailyCapacity?: number;
       handlingMinutes?: number;
       reason?: string;
@@ -56,7 +55,6 @@ export const warehouseAdminService = {
       url: `/warehouses/${warehouseId}/same-day-decision`,
       data: {
         decision: body.decision,
-        cutoff: body.cutoff?.trim(),
         dailyCapacity: body.dailyCapacity,
         handlingMinutes: body.handlingMinutes,
         reason: body.reason?.trim(),
@@ -72,12 +70,21 @@ export const warehouseAdminService = {
     });
   },
 
+  setQuickAreaStatus(warehouseId: string, areaId: string, isActive: boolean) {
+    return adminRequest<ServiceArea>({
+      method: "PATCH",
+      url: `/warehouses/${warehouseId}/service-areas/${areaId}/quick-drop`,
+      data: { isActive },
+    });
+  },
+
   // 5. PUT /admin/warehouses/:id/service-areas
   putServiceAreas(
     warehouseId: string,
     body: {
       deliveryType: DeliveryType;
-      tatHours: number;
+      /** STANDARD only; same-day runs on the warehouse's hours. */
+      tatHours?: number;
       partnerCode?: string;
       codAllowed?: boolean;
       fulfillmentCost?: number;

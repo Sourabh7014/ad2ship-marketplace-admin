@@ -311,7 +311,12 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                   key={m.id}
                   className="group rounded-xl border border-border overflow-hidden bg-muted/40"
                 >
-                  <AuthenticatedImage
+                  {m.mediaType === "VIDEO" ? (
+                    <button type="button" className="w-full aspect-square bg-zinc-900 text-white text-sm"
+                      onClick={() => setPreviewMedia({url: m.url || catalogAdminService.getProductMediaFilePath(product.id,m.id), title: product.title})}>
+                      Play video
+                    </button>
+                  ) : <AuthenticatedImage
                     srcPath={
                       m.url ||
                       catalogAdminService.getProductMediaFilePath(
@@ -333,7 +338,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                     }
                     className="w-full aspect-square object-cover transition-transform group-hover:scale-105"
                     fallbackClassName="w-full aspect-square"
-                  />
+                  />}
                   <div className="px-2.5 py-1.5 text-xs flex items-center justify-between text-muted-foreground">
                     <span className="font-semibold truncate">{m.mediaType}</span>
                     <span className="tabular-nums">#{m.sortOrder}</span>

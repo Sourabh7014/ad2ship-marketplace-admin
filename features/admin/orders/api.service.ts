@@ -43,6 +43,15 @@ export type DeliveryScan = "IN_TRANSIT" | "OUT_FOR_DELIVERY" | "DELIVERED";
 
 /** order.manage */
 export const ordersAdminService = {
+  metrics(from: string, to: string) {
+    return adminRequest<{
+      orders: number; quick: number; standard: number; mixed: number;
+      customers: number; sellers: number; cancelled: number; delivered: number;
+      onTime: number; timed: number; gmv: number; collected: number; refunds: number;
+      averageOrder: number | null; bookedFees: number | null;
+    }>({ method: "GET", url: "/orders/metrics", params: {from, to} });
+  },
+
   list(query: ListOrdersQuery = {}): Promise<PaginatedResult<Order>> {
     return adminListRequest<"orders", Order>({
       url: "/orders",
@@ -138,12 +147,21 @@ export const returnsAdminService = {
     });
   },
 
-  /** Only while PICKED_UP or RECEIVED_BY_SELLER. notes are required on FAILED. */
-  qualityCheck(id: string, body: { result: "PASSED" | "FAILED"; notes?: string }) {
+  shipment(id: string, step: "book-pickup" | "cancel-pickup" | "pickup" | "receive" | "exchange-dispatch" | "exchange-delivery",
+    body?: { partnerCode: string; awbNumber: string }) {
+    return adminRequest<ReturnRequest>({
+      method: "POST",
+      url: `/returns/${id}/${step}`,
+      data: body ?? {},
+    });
+  },
+
+  /** Inspect only after receipt at the warehouse. */
+  qualityCheck(id: string, body: { result: "PASSED"; condition: "SELLABLE" | "DAMAGED"; notes?: string } | { result: "FAILED"; notes: string }) {
     return adminRequest<ReturnRequest>({
       method: "POST",
       url: `/returns/${id}/quality-check`,
-      data: { result: body.result, notes: body.notes?.trim() },
+      data: { ...body, notes: body.notes?.trim() },
     });
   },
 
@@ -160,7 +178,7 @@ export const returnsAdminService = {
 /** Which return actions the backend accepts in each status. */
 export const RETURN_ACTIONS = {
   decision: ["REQUESTED"] as ReturnStatus[],
-  qualityCheck: ["PICKED_UP", "RECEIVED_BY_SELLER"] as ReturnStatus[],
+  qualityCheck: ["RECEIVED_BY_SELLER"] as ReturnStatus[],
   cancel: ["REQUESTED", "APPROVED", "PICKUP_SCHEDULED"] as ReturnStatus[],
 };
 

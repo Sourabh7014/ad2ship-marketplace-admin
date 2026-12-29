@@ -4,6 +4,7 @@ export type AdminPermission =
   | "seller.kyc.approve"
   | "seller.manage"
   | "warehouse.same_day.manage"
+  | "delivery.manage"
   | "catalog.qc"
   | "catalog.taxonomy.manage"
   | "order.manage"
@@ -21,7 +22,11 @@ export type AdminPermission =
   | "homepage.read"
   | "homepage.manage"
   | "homepage.content.manage"
-  | "homepage.publish";
+  | "homepage.publish"
+  | "notification.read"
+  | "notification.manage"
+  | "notification.send"
+  | "notification.channels.manage";
 
 export const ADMIN_PERMISSIONS = {
   SELLER_KYC_READ: "seller.kyc.read" as AdminPermission,
@@ -30,6 +35,8 @@ export const ADMIN_PERMISSIONS = {
   /** Suspend / reactivate sellers, block / unblock listings. */
   SELLER_MANAGE: "seller.manage" as AdminPermission,
   WAREHOUSE_SAME_DAY_MANAGE: "warehouse.same_day.manage" as AdminPermission,
+  /** Riders, their cash, and delivery trips. */
+  DELIVERY_MANAGE: "delivery.manage" as AdminPermission,
   CATALOG_QC: "catalog.qc" as AdminPermission,
   /** Categories, attributes, size groups and brands. */
   TAXONOMY_MANAGE: "catalog.taxonomy.manage" as AdminPermission,
@@ -54,6 +61,11 @@ export const ADMIN_PERMISSIONS = {
   HOMEPAGE_MANAGE: "homepage.manage" as AdminPermission,
   HOMEPAGE_CONTENT: "homepage.content.manage" as AdminPermission,
   HOMEPAGE_PUBLISH: "homepage.publish" as AdminPermission,
+  /** Notifications: channels, templates, automations, campaigns and message log. */
+  NOTIFICATION_READ: "notification.read" as AdminPermission,
+  NOTIFICATION_MANAGE: "notification.manage" as AdminPermission,
+  NOTIFICATION_SEND: "notification.send" as AdminPermission,
+  NOTIFICATION_CHANNELS_MANAGE: "notification.channels.manage" as AdminPermission,
 };
 
 /**
@@ -63,6 +75,8 @@ export const ADMIN_PERMISSIONS = {
 export const ADMIN_ROUTE_PERMISSIONS: { prefix: string; permission: AdminPermission }[] = [
   { prefix: "/admin/sellers", permission: ADMIN_PERMISSIONS.SELLER_KYC_READ },
   { prefix: "/admin/warehouses", permission: ADMIN_PERMISSIONS.WAREHOUSE_SAME_DAY_MANAGE },
+  { prefix: "/admin/deliveries", permission: ADMIN_PERMISSIONS.DELIVERY_MANAGE },
+  { prefix: "/admin/riders", permission: ADMIN_PERMISSIONS.DELIVERY_MANAGE },
   { prefix: "/admin/catalog/brands", permission: ADMIN_PERMISSIONS.TAXONOMY_MANAGE },
   { prefix: "/admin/catalog/categories", permission: ADMIN_PERMISSIONS.TAXONOMY_MANAGE },
   { prefix: "/admin/catalog/size-groups", permission: ADMIN_PERMISSIONS.TAXONOMY_MANAGE },
@@ -75,6 +89,16 @@ export const ADMIN_ROUTE_PERMISSIONS: { prefix: string; permission: AdminPermiss
   { prefix: "/admin/coupons", permission: ADMIN_PERMISSIONS.COUPON_READ },
   { prefix: "/admin/coupon-reports", permission: ADMIN_PERMISSIONS.COUPON_READ },
   { prefix: "/admin/homepages", permission: ADMIN_PERMISSIONS.HOMEPAGE_READ },
+  { prefix: "/admin/notifications/templates/new", permission: ADMIN_PERMISSIONS.NOTIFICATION_MANAGE },
+  { prefix: "/admin/notifications/campaigns/new", permission: ADMIN_PERMISSIONS.NOTIFICATION_SEND },
+  { prefix: "/admin/notifications/channels", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  { prefix: "/admin/notifications/templates", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  { prefix: "/admin/notifications/automations", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  // Viewing needs notification.read; saving needs notification.manage (checked on the screen).
+  { prefix: "/admin/notifications/sla-reminders", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  { prefix: "/admin/notifications/campaigns", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  { prefix: "/admin/notifications/messages", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
+  { prefix: "/admin/notifications", permission: ADMIN_PERMISSIONS.NOTIFICATION_READ },
   { prefix: "/admin/settings/checkout", permission: ADMIN_PERMISSIONS.CHECKOUT_READ },
   { prefix: "/admin/settings", permission: ADMIN_PERMISSIONS.SETTINGS_MANAGE },
   { prefix: "/admin/team", permission: ADMIN_PERMISSIONS.ADMIN_MANAGE },

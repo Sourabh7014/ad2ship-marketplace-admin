@@ -1,3 +1,4 @@
+import { version } from "./package.json";
 import type { NextConfig } from "next";
 
 import createNextIntlPlugin from "next-intl/plugin";
@@ -14,6 +15,7 @@ const normalizeUrl = (rawUrl?: string, fallback = "http://localhost:4000") => {
 };
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_APP_VERSION: version },
   output: "standalone",
   async rewrites() {
     const rawApiBase = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000";
