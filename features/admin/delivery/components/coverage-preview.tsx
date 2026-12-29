@@ -180,8 +180,8 @@ export default function CoveragePreview({
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Saving changes the maximum distance for all warehouses. Only active service PIN codes inside
-        each circle can qualify when distance checks apply.
+        Saving changes the checkout radius for all warehouses. Delivery requires an active service PIN
+        within this circle when distance checks apply. The city catalogue stays visible.
       </p>
       <label className="block">
         Maximum distance · {Number.isFinite(km) ? km : "—"} km

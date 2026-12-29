@@ -39,6 +39,7 @@ type ReturnDialog =
   | "approve"
   | "reject"
   | "shipment"
+  | "booking"
   | "qc-damaged"
   | "qc-pass"
   | "qc-fail"
@@ -91,12 +92,16 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
   const canQc = RETURN_ACTIONS.qualityCheck.includes(ret.status);
   const canCancel = RETURN_ACTIONS.cancel.includes(ret.status);
   const item = ret.orderItem;
+  const booking = ret.status === "APPROVED" ? "book-pickup"
+    : ret.status === "PICKUP_SCHEDULED" && ret.shipments.some(s => s.direction === "RETURN" && s.status === "PICKUP_SCHEDULED" && s.returnRiderName)
+      ? "cancel-pickup" : null;
+  const bookingLabel = booking === "book-pickup" ? "Book rider pickup" : "Release rider";
   const step = ret.status === "APPROVED" ? "pickup"
     : ret.status === "PICKED_UP" ? "receive"
     : ret.status === "QC_PASSED" && ret.type === "EXCHANGE" ? "exchange-dispatch"
     : ret.status === "EXCHANGE_DISPATCHED" ? "exchange-delivery" : null;
   const handover = step === "pickup" || step === "exchange-dispatch";
-  const shipmentTitle = step === "pickup" ? "Record return pickup"
+  const shipmentTitle = step === "pickup" ? "Record courier pickup"
     : step === "receive" ? "Confirm warehouse receipt"
     : step === "exchange-dispatch" ? "Record replacement dispatch" : "Confirm replacement delivery";
   const damaged = dialog === "qc-damaged";
@@ -130,6 +135,11 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {booking && (
+                <Button type="button" variant={booking === "cancel-pickup" ? "outline" : "default"} onClick={() => setDialog("booking")}>
+                  {bookingLabel}
+                </Button>
+              )}
               {step && (
                 <Button type="button" onClick={() => {
                   setPartnerCode("");
@@ -284,6 +294,25 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
           <RefundsTable refunds={ret.refunds} />
         </SectionCard>
       </div>
+
+      {booking && <FormDialog
+        open={dialog === "booking"}
+        onOpenChange={v => !v && setDialog(null)}
+        title={bookingLabel}
+        description={`${ret.returnNumber} · ${item.productTitle} × ${ret.quantity}`}
+        notice={booking === "book-pickup"
+          ? "Assign the nearest free Ad2Ship rider now. Pickup is at the original delivery address. The parcel goes back to its original warehouse."
+          : "Cancel this rider assignment before collection. The request stays approved for rebooking."}
+        submitLabel={bookingLabel}
+        onSubmit={async () => {
+          try {
+            const res = await returnsAdminService.shipment(ret.id,booking);
+            apply(res.data,res.message,"Pickup updated.");
+          } catch (err) {
+            fail(err);
+          }
+        }}
+      ><p className="text-sm">{item.colour} · {item.size}</p></FormDialog>}
 
       {step && <FormDialog
         open={dialog === "shipment"}

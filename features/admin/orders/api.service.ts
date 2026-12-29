@@ -147,7 +147,7 @@ export const returnsAdminService = {
     });
   },
 
-  shipment(id: string, step: "pickup" | "receive" | "exchange-dispatch" | "exchange-delivery",
+  shipment(id: string, step: "book-pickup" | "cancel-pickup" | "pickup" | "receive" | "exchange-dispatch" | "exchange-delivery",
     body?: { partnerCode: string; awbNumber: string }) {
     return adminRequest<ReturnRequest>({
       method: "POST",

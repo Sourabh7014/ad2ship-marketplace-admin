@@ -1,8 +1,10 @@
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 
-const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
-const mapId = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID?.trim() ||
-  (process.env.NODE_ENV === "development" ? "DEMO_MAP_ID" : "");
+const development = process.env.NODE_ENV === "development";
+const demo = development && process.env.NEXT_PUBLIC_GOOGLE_MAPS_DEMO_KEY?.trim();
+const key = demo || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
+const mapId = demo ? "DEMO_MAP_ID" : process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID?.trim() ||
+  (development ? "DEMO_MAP_ID" : "");
 export const googleMapsEnabled = Boolean(key && mapId);
 let configured = false;
 let authFailed = false;

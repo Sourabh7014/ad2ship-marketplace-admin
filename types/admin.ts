@@ -901,6 +901,7 @@ export interface Order {
 }
 
 export interface Shipment {
+  returnRiderName?: string | null;
   id: Id;
   direction: "FORWARD" | "RETURN";
   partnerCode: string | null;

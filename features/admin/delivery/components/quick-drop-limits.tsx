@@ -266,7 +266,7 @@ export function QuickDropLimitsCard({
         >
           <SwitchField
             label="Nearby only"
-            description="Require a mapped address within the maximum distance of an approved warehouse, even when the delivery time check is off. A PIN code alone will no longer qualify."
+            description="Require a mapped address within the warehouse radius at checkout, even when the time check is off."
             checked={form.nearbyOnly}
             disabled={saving}
             onCheckedChange={(nearbyOnly) => change({ nearbyOnly })}
@@ -275,8 +275,8 @@ export function QuickDropLimitsCard({
             label="Delivery time check"
             description={
               form.isEtaEnabled
-                ? "Quick Drop is offered only when a rider on duty can bring it in time. Customers see the minutes."
-                : "Quick Drop uses each warehouse’s opening hours. Rider availability is ignored."
+                ? "A rider must be able to deliver in time at checkout. Customers can browse stock in their city while riders are offline."
+                : "Checkout uses warehouse hours and capacity. Customers can browse stock in their city regardless of rider availability."
             }
             checked={form.isEtaEnabled}
             disabled={saving}
@@ -296,7 +296,7 @@ export function QuickDropLimitsCard({
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div className="space-y-1.5">
-                <p className="font-semibold">Customers may not see Quick Drop</p>
+                <p className="font-semibold">Quick Drop checkout may be unavailable</p>
                 <ul className="list-disc space-y-1 pl-4 leading-relaxed">
                   {saved.warnings.map((w) => (
                     <li key={w}>{w}</li>
@@ -388,7 +388,7 @@ export function QuickDropLimitsCard({
           }}
         >
           <ul className="list-disc space-y-1.5 pl-4 text-xs text-muted-foreground">
-            <li>Quick Drop is hidden while no rider is on duty with a fresh location.</li>
+            <li>Customers can browse stock in their city. Placing an order requires an on-duty rider with a fresh location.</li>
             <li>An order needs an address with a pin on the map, near the store.</li>
             <li>Quick Drop can only be paid in cash.</li>
             <li>The rider is booked together with the order.</li>

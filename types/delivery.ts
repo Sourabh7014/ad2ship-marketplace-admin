@@ -28,13 +28,14 @@ export type QuickDropCheck = {
   pincode: string;
   latitude?: number;
   longitude?: number;
+  includeRoadDistance?: boolean;
 };
 
 export type AvailabilityIssue =
   | "TURNED_OFF" | "PINCODE_REQUIRED" | "PINCODE_NOT_SERVED" | "PIN_PAUSED"
   | "WAREHOUSE_UNAVAILABLE" | "WAREHOUSE_LOCATION_MISSING" | "NO_STOCK"
   | "CLOSED_TODAY" | "CUTOFF_PASSED" | "NO_CAPACITY"
-  | "QUICK_BUSY" | "LOCATION_REQUIRED" | "TOO_FAR";
+  | "QUICK_BUSY" | "LOCATION_REQUIRED" | "TOO_FAR" | "NO_ROUTE";
 
 export interface QuickDropAvailability {
   pincode: string;
@@ -57,6 +58,7 @@ export interface QuickDropAvailability {
     units: number | null;
     issue: AvailabilityIssue | null;
     etaMinutes: number | null;
+    roadDistanceKm?: number | null;
   }[];
 }
 

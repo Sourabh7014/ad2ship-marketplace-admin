@@ -17,6 +17,10 @@ const empty: QuickDropAvailability = {
 
 test("validates the PIN and accepts only a complete coordinate pair, including zero", () => {
   assert.deepEqual(parseCheck(" 302003 ", "", ""), { pincode: "302003" });
+  assert.equal(typeof parseCheck("302003", "", "", true), "string");
+  assert.deepEqual(parseCheck("302003", "26.91", "75.79", true), {
+    pincode: "302003", latitude: 26.91, longitude: 75.79, includeRoadDistance: true,
+  });
   assert.deepEqual(parseCheck("302003", "0", "-180"), { pincode: "302003", latitude: 0, longitude: -180 });
   for (const [pin, lat, lng] of [
     ["000000", "", ""], ["30203", "", ""], ["30x003", "", ""],

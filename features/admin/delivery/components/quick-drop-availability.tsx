@@ -21,7 +21,7 @@ const checkedTime = new Intl.DateTimeFormat("en-IN", {
   hour: "numeric", minute: "2-digit", second: "2-digit",
 });
 
-function AvailabilityResult({ report, onAdded }: { report: QuickDropAvailability; onAdded: () => void }) {
+function AvailabilityResult({ report, onAdded, showRoads }: { report: QuickDropAvailability; onAdded: () => void; showRoads: boolean }) {
   const { user } = useUser();
   const [adding, setAdding] = React.useState(false);
   const canManageRiders = hasAdminPermission(user, ADMIN_PERMISSIONS.DELIVERY_MANAGE);
@@ -38,7 +38,7 @@ function AvailabilityResult({ report, onAdded }: { report: QuickDropAvailability
           ) : (
             <CircleCheck className="size-4 shrink-0 text-emerald-600" aria-hidden />
           )}
-          {report.pincode} · {issue ? issueLabels[issue] : "Products available"}
+          {report.pincode} · {report.visibleProducts} visible · Delivery check · {issue ? issueLabels[issue] : "Available"}
         </div>
         <p className="text-xs text-muted-foreground">
           {hasCoordinates ? "PIN and location" : "PIN only"} · {checkedTime.format(new Date(report.checkedAt))} IST
@@ -77,6 +77,15 @@ function AvailabilityResult({ report, onAdded }: { report: QuickDropAvailability
                     ? "Stock not checked"
                     : `${w.products} products · ${w.units} sellable units`}
                 </p>
+                {showRoads && typeof w.roadDistanceKm === "number" && (
+                  <p className="mt-1 text-xs">
+                    {w.roadDistanceKm.toLocaleString("en-IN", { maximumFractionDigits: 3 })} km by road
+                    <span className="ml-2 inline-block whitespace-nowrap border-l pl-2" translate="no">Google Maps</span>
+                  </p>
+                )}
+                {showRoads && w.roadDistanceKm == null && !!w.products && w.issue !== "NO_ROUTE" && (
+                  <p className="mt-1 text-xs text-muted-foreground">Road distance unavailable</p>
+                )}
               </div>
               <span className="text-xs font-medium">
                 {w.issue ? issueLabels[w.issue] : w.etaMinutes == null ? "Available" : `Available · ${w.etaMinutes} min`}
@@ -120,7 +129,7 @@ export function QuickDropAvailabilityCard() {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const value = (name: string) => String(fields.get(name) ?? "");
-    const parsed = parseCheck(value("pincode"), value("latitude"), value("longitude"));
+    const parsed = parseCheck(value("pincode"), value("latitude"), value("longitude"), fields.has("includeRoadDistance"));
     if (typeof parsed === "string") {
       setError(parsed);
       setInput(null);
@@ -134,7 +143,7 @@ export function QuickDropAvailabilityCard() {
   return (
     <SectionCard
       title="Check Quick Drop availability"
-      description="Compare stock with the number of products shoppers can see under the saved delivery settings. Add both coordinates to check a specific address."
+      description="Shoppers can browse approved stock in their city even when delivery is unavailable. Enter both coordinates to check delivery to an address."
       contentClassName="space-y-4"
     >
       <form
@@ -158,12 +167,21 @@ export function QuickDropAvailabilityCard() {
         <Button type="submit" className="col-span-2 md:col-span-1" disabled={query.loading}>
           <Search aria-hidden />{query.loading ? "Checking…" : "Check PIN"}
         </Button>
+        <label className="col-span-full flex items-start gap-2 text-sm">
+          <input className="mt-1" type="checkbox" name="includeRoadDistance" />
+          <span>
+            Include road distance
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              Sends both coordinates to Google Maps for up to three nearby pickup locations. The delivery radius uses straight-line distance.
+            </span>
+          </span>
+        </label>
       </form>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {query.error && <ErrorBanner error={query.error} onRetry={query.reload} />}
       <div aria-live="polite" aria-busy={query.loading} className="empty:hidden">
         {query.data && !query.loading && !query.error && (
-          <AvailabilityResult report={query.data} onAdded={query.reload} />
+          <AvailabilityResult report={query.data} onAdded={query.reload} showRoads={!!input?.includeRoadDistance} />
         )}
       </div>
     </SectionCard>

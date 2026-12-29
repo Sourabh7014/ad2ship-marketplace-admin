@@ -49,7 +49,7 @@ export function ShipmentList({ shipments }: { shipments: Shipment[] }) {
               AWB: <span className="font-mono text-foreground">{s.awbNumber || "—"}</span>
             </span>
             <span>
-              Courier: {s.partnerCode === RIDER_PARTNER ? "Ad2Ship rider" : s.partnerCode || "—"}
+              Courier: {s.partnerCode === RIDER_PARTNER ? "Ad2Ship rider" : s.partnerCode || "—"}{s.returnRiderName && ` · ${s.returnRiderName}`}
             </span>
             {s.ad2shipReference && <span>Ref: {s.ad2shipReference}</span>}
             {s.weightGrams !== null && <span>Weight: {s.weightGrams} g</span>}

@@ -1,9 +1,10 @@
 import type { AvailabilityIssue, QuickDropAvailability, QuickDropCheck } from "@/types/delivery";
 
-export function parseCheck(pin: string, lat: string, lng: string): QuickDropCheck | string {
+export function parseCheck(pin: string, lat: string, lng: string, includeRoadDistance = false): QuickDropCheck | string {
   const pincode = pin.trim();
   if (!/^[1-9][0-9]{5}$/.test(pincode)) return "Enter a valid 6-digit PIN.";
-  if (!lat.trim() && !lng.trim()) return { pincode };
+  if (!lat.trim() && !lng.trim() && !includeRoadDistance) return { pincode };
+  if (includeRoadDistance && (!lat.trim() || !lng.trim())) return "Enter both coordinates to check road distance.";
   if (!lat.trim() || !lng.trim()) return "Enter both coordinates or leave both blank.";
   const latitude = Number(lat);
   const longitude = Number(lng);
@@ -12,7 +13,7 @@ export function parseCheck(pin: string, lat: string, lng: string): QuickDropChec
     return "Enter a latitude between −90 and 90.";
   if (!decimal.test(lng.trim()) || Math.abs(longitude) > 180)
     return "Enter a longitude between −180 and 180.";
-  return { pincode, latitude, longitude };
+  return { pincode, latitude, longitude, ...(includeRoadDistance && { includeRoadDistance }) };
 }
 
 export const issueLabels: Record<AvailabilityIssue, string> = {
@@ -29,6 +30,7 @@ export const issueLabels: Record<AvailabilityIssue, string> = {
   QUICK_BUSY: "No rider can deliver in time",
   LOCATION_REQUIRED: "Delivery coordinates required",
   TOO_FAR: "Outside the delivery radius",
+  NO_ROUTE: "No driving route found",
 };
 
 export function nextStep({ issue, riders, locationValidSeconds, maxDistanceKm, maxDeliveryMinutes }: QuickDropAvailability) {
@@ -52,6 +54,7 @@ export function nextStep({ issue, riders, locationValidSeconds, maxDistanceKm, m
     case "NO_CAPACITY": return "Review today’s orders and the warehouse’s daily limit.";
     case "TOO_FAR": return `The delivery point must be within ${maxDistanceKm} km of a serving warehouse.`;
     case "LOCATION_REQUIRED": return "Enter the delivery point’s latitude and longitude and check again.";
+    case "NO_ROUTE": return "Check the delivery and warehouse pins, then try again.";
     case "TURNED_OFF": return "The main switch controls Quick Drop across all service areas.";
     case "PINCODE_REQUIRED": return "Enter the customer’s delivery PIN.";
     default: return "";
