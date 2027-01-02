@@ -73,10 +73,12 @@ const STALE_CODES = new Set([
   "NOTHING_TO_REFUND",
   "REFUND_AMOUNT_TOO_HIGH",
   "STATUS_CHANGED",
+  "WAREHOUSE_CHANGE_UNAVAILABLE",
 ]);
 
 export function OrderDetailView({ orderId }: { orderId: string }) {
   const { user } = useUser();
+  const [reconciling, setReconciling] = React.useState(false);
   const canView = hasAdminPermission(user, ADMIN_PERMISSIONS.ORDER_MANAGE);
   const canSeeRefunds = hasAdminPermission(user, ADMIN_PERMISSIONS.REFUND_APPROVE);
   const validId = isValidUuid(orderId);
@@ -88,6 +90,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
 
   const [dialog, setDialog] = React.useState<
     | { kind: "cancel" }
+    | { kind: "warehouse"; part: FulfillmentOrder }
     | { kind: "cancel-part"; part: FulfillmentOrder }
     | { kind: "refund" }
     | { kind: "note" }
@@ -357,6 +360,9 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
           <FulfillmentCard
             key={f.id}
             part={f}
+            onMove={order.status === "CONFIRMED" && f.deliveryType === "STANDARD" &&
+              f.status === "CREATED" && f.warehouse && !f.invoiceNumber && !f.shipments.length
+              ? () => setDialog({ kind: "warehouse", part: f }) : undefined}
             onCancel={() => setDialog({ kind: "cancel-part", part: f })}
           />
         ))}
@@ -376,7 +382,24 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
           <RefundsTable refunds={order.refunds} />
         </SectionCard>
 
-        <SectionCard title={`Payments (${order.payments.length})`}>
+        <SectionCard title={`Payments (${order.payments.length})`} actions={
+          order.payments.some(p => p.sandbox && p.gatewayOrderId && !p.gatewayOrderId.startsWith("local_")) ? (
+            <Button type="button" variant="outline" size="sm" disabled={reconciling} onClick={async () => {
+              setReconciling(true);
+              try {
+                const result = await ordersAdminService.reconcileSandbox(order.id);
+                toast.success(`Sandbox payment status · ${humanizeEnum(result.data.paymentStatus)}`);
+              } catch (error) {
+                toast.error(parseAdminApiError(error).message);
+              } finally {
+                setReconciling(false);
+                query.reload();
+              }
+            }}>
+              {reconciling ? "Checking…" : "Check sandbox payment"}
+            </Button>
+          ) : undefined
+        }>
           {order.payments.length === 0 ? (
             <p className="text-xs text-muted-foreground">No payment attempts.</p>
           ) : (
@@ -385,6 +408,8 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
                 <li key={p.id} className="rounded-lg border border-border/80 p-3 text-xs space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">{humanizeEnum(p.gateway)}</span>
+                    {p.sandbox && <span className="text-muted-foreground">Sandbox</span>}
+                    {p.excess && <span className="text-muted-foreground">Excess payment</span>}
                     <StatusBadge label={humanizeEnum(p.status)} tone={getStatusTone(p.status)} />
                     <span className="ml-auto font-semibold tabular-nums">{formatMoney(p.amount)}</span>
                   </div>
@@ -463,6 +488,16 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
         />
       )}
 
+      {dialog?.kind === "warehouse" && (
+        <WarehouseDialog
+          orderId={order.id}
+          part={dialog.part}
+          close={() => setDialog(null)}
+          onSaved={applyOrder}
+          onError={failAction}
+        />
+      )}
+
       {dialog?.kind === "cancel-part" && (
         <ReasonDecisionDialog
           open
@@ -518,7 +553,78 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
   );
 }
 
-function FulfillmentCard({ part, onCancel }: { part: FulfillmentOrder; onCancel: () => void }) {
+function WarehouseDialog({ orderId, part, close, onSaved, onError }: {
+  orderId: string;
+  part: FulfillmentOrder;
+  close: () => void;
+  onSaved: (order: OrderDetail) => void;
+  onError: (err: unknown) => never;
+}) {
+  const [warehouseId, setWarehouseId] = React.useState("");
+  const [reason, setReason] = React.useState("");
+  const { data, error, loading, reload } = useAdminQuery(
+    `warehouse:${orderId}:${part.id}`,
+    () => ordersAdminService.warehouseOptions(orderId, part.id).then(r => r.data)
+  );
+  const selected = data?.options.find(w => w.id === warehouseId);
+  const stale = data && data.fromWarehouseId !== part.warehouse?.id;
+  const ready = !!data && !!selected && !error && !loading && !stale && !!reason.trim();
+  return (
+    <FormDialog
+      open
+      title="Change warehouse"
+      description={`${part.fulfillmentNumber} · Currently at ${part.warehouse?.name} (${part.warehouse?.code})`}
+      onOpenChange={open => { if (!open) close(); }}
+      notice="All reserved units move together. The seller, payment amount and promised delivery date stay the same."
+      submitLabel="Move reservation"
+      submitDisabled={!ready}
+      onSubmit={async () => {
+        if (!ready || !data) throw clientValidationError({}, "Select an available warehouse and enter a reason.");
+        try {
+          const result = await ordersAdminService.changeWarehouse(orderId, part.id, {
+            fromWarehouseId: data.fromWarehouseId, version: data.version, warehouseId, reason: reason.trim(),
+          });
+          onSaved(result.data);
+          toast.success(result.message || "Warehouse changed.");
+        } catch (err) {
+          setWarehouseId("");
+          reload();
+          onError(err);
+        }
+      }}
+    >
+      {loading && <p role="status">Checking stock and delivery dates…</p>}
+      {error && <ErrorBanner error={error} onRetry={reload} />}
+      {stale && <p role="alert">This package moved. Close this dialog and reload the order.</p>}
+      {data && !loading && !error && !stale && (
+        data.options.length === 0 ? (
+          <p role="status">No other warehouse can fulfil the whole package by the promised date. Check stock and PIN coverage.</p>
+        ) : (
+          <>
+            <FormField name="warehouseId" label="New warehouse" required
+              hint={selected ? `Pack by ${formatDateTime(selected.packBy)}` : undefined}>
+              <Select value={warehouseId} onValueChange={setWarehouseId}>
+                <SelectTrigger id="warehouseId" className="w-full">
+                  <SelectValue placeholder="Select a warehouse" />
+                </SelectTrigger>
+                <SelectContent>
+                  {data.options.map(w => (
+                    <SelectItem key={w.id} value={w.id}>{w.name} ({w.code}) · {w.city}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormField>
+            <FormField name="reason" label="Reason for the change" required hint="Saved in the admin audit log.">
+              <Textarea id="reason" value={reason} onChange={e => setReason(e.target.value)} maxLength={500} required />
+            </FormField>
+          </>
+        )
+      )}
+    </FormDialog>
+  );
+}
+
+function FulfillmentCard({ part, onCancel, onMove }: { part: FulfillmentOrder; onCancel: () => void; onMove?: () => void }) {
   const cancellable = CANCELLABLE_FULFILLMENT_STATUSES.includes(part.status);
   const milestones: [string, string | null][] = [
     ["Accept by", part.acceptBy],
@@ -546,6 +652,11 @@ function FulfillmentCard({ part, onCancel }: { part: FulfillmentOrder; onCancel:
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               SLA breached
             </span>
+          )}
+          {onMove && (
+            <Button type="button" size="sm" variant="outline" className="rounded-lg text-xs" onClick={onMove}>
+              Change warehouse
+            </Button>
           )}
           {cancellable && (
             <Button

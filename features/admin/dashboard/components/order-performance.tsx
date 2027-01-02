@@ -50,8 +50,11 @@ export function OrderPerformance({ refresh, finance }: { refresh: number; financ
                 ["Gross merchandise value", formatMoney(data.gmv)],
                 ["Average merchandise value", formatMoney(data.averageOrder)],
                 ["Collected", formatMoney(data.collected)],
+                ["COD collected", formatMoney(data.codCollected)],
+                ["Prepaid collected", formatMoney(data.prepaidCollected)],
+                ["Pending refunds", formatMoney(data.pendingRefunds)],
                 ["Refunded", formatMoney(data.refunds)],
-                ["Net collections", formatMoney((Math.round(data.collected * 100) - Math.round(data.refunds * 100)) / 100)],
+                ["Net collections", formatMoney(data.netCollected)],
                 ["Customers", data.customers],
                 ["Sellers", data.sellers],
                 ["Delivered packages", data.delivered],
@@ -67,7 +70,7 @@ export function OrderPerformance({ refresh, finance }: { refresh: number; financ
             <details className="text-xs leading-5 text-muted-foreground">
               <summary className="cursor-pointer">How these totals are calculated</summary>
               <p>Gross and average merchandise values use item totals before coupon discounts and delivery fees, including later cancellations. Customers and sellers are counted once. A cancelled order has all its packages cancelled.</p>
-              <p>Collections include captured payments and collected COD. Refunds include processed amounts for these orders. Duplicate captures and their refunds are excluded. On-time delivery compares packages with both delivery and promise times.</p>
+              <p>Collections include captured payments and collected COD. Net collections deduct processed refunds. Pending and processing refunds appear separately. Duplicate captures and their refunds are excluded. On-time delivery compares packages with both delivery and promise times.</p>
               {finance && <p>Recorded fees are order-linked commissions, fixed, collection and shipping fees from the seller ledger, less credits in those categories. A dash means no entries. Fees exclude taxes and do not measure profit.</p>}
             </details>
           </>

@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 type Dialog = { kind: "create" } | { kind: "edit"; role: AdminRole } | { kind: "delete"; role: AdminRole };
 
 export function RolesView() {
-  const { user } = useUser();
+  const { user, isReady } = useUser();
   const canManage = hasAdminPermission(user, ADMIN_PERMISSIONS.ADMIN_MANAGE);
   const [dialog, setDialog] = React.useState<Dialog | null>(null);
 
@@ -44,6 +44,7 @@ export function RolesView() {
   const roles = query.data?.roles ?? [];
   const permissions = query.data?.permissions ?? [];
   const describe = new Map(permissions.map((p) => [p.code, p.description]));
+  const showSkeleton = !isReady || (query.loading && !query.data);
 
   return (
     <div className="p-4 sm:p-6 space-y-5 max-w-[1400px] mx-auto">
@@ -53,7 +54,7 @@ export function RolesView() {
         description="A role is a named set of permissions given to admins. Built-in roles are locked. You can only grant permissions you have yourself."
         actions={
           <>
-            <RefreshButton loading={query.loading} onClick={query.reload} />
+            <RefreshButton loading={!isReady || query.loading} onClick={query.reload} />
             <Button
               type="button"
               size="sm"
@@ -70,11 +71,11 @@ export function RolesView() {
 
       {query.error && <ErrorBanner error={query.error} onRetry={query.reload} />}
 
-      {query.loading && !query.data ? (
+      {showSkeleton ? (
         <Card className="py-0">
           <ListSkeleton rows={4} />
         </Card>
-      ) : roles.length === 0 ? (
+      ) : !query.data ? null : roles.length === 0 ? (
         <Card>
           <ListEmpty icon={ShieldCheck} title="No roles" />
         </Card>

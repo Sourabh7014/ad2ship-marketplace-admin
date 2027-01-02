@@ -48,6 +48,7 @@ export const ordersAdminService = {
       orders: number; quick: number; standard: number; mixed: number;
       customers: number; sellers: number; cancelled: number; delivered: number;
       onTime: number; timed: number; gmv: number; collected: number; refunds: number;
+      codCollected: number; prepaidCollected: number; pendingRefunds: number; netCollected: number;
       averageOrder: number | null; bookedFees: number | null;
     }>({ method: "GET", url: "/orders/metrics", params: {from, to} });
   },
@@ -82,6 +83,34 @@ export const ordersAdminService = {
       method: "POST",
       url: `/orders/${id}/cancel`,
       data: { reason: body.reason.trim() },
+    });
+  },
+
+  reconcileSandbox(id: string) {
+    return adminRequest<{ paymentStatus: string }>({
+      method: "POST",
+      url: `/orders/${id}/payments/reconcile`,
+    });
+  },
+
+  warehouseOptions(id: string, partId: string) {
+    return adminRequest<{
+      fromWarehouseId: string;
+      version: string;
+      options: { id: string; name: string; code: string; city: string; packBy: string }[];
+    }>({
+      method: "GET",
+      url: `/orders/${id}/fulfillments/${partId}/warehouses`,
+    });
+  },
+
+  changeWarehouse(id: string, partId: string, data: {
+    fromWarehouseId: string; version: string; warehouseId: string; reason: string;
+  }) {
+    return adminRequest<OrderDetail>({
+      method: "POST",
+      url: `/orders/${id}/fulfillments/${partId}/warehouse`,
+      data,
     });
   },
 

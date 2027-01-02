@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useEffect, useCallback, useRef } from "react";
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback, useRef, useMemo, useSyncExternalStore } from "react";
 import { cookieService } from "@/lib/cookie";
 import kycApiService from "@/features/seller/kyc/api.service";
 import profileApiService from "@/features/seller/profile/api.service";
@@ -8,6 +8,7 @@ import adminAuthService from "@/features/admin/auth/api.service";
 
 type UserContextType = {
   user: any;
+  isReady: boolean;
   updateUser: (userData: any) => void;
   refreshUserStatus: () => Promise<void>;
 };
@@ -59,10 +60,41 @@ function getUserCookieData() {
   return null;
 }
 
+const emptySubscribe = () => () => {};
+
+function getUserCookieKey(): string | null {
+  if (typeof window === "undefined") return null;
+  const path = window.location.pathname;
+  const isAdmin = path.startsWith("/admin") || path.startsWith("/auth");
+  const isSeller = path.startsWith("/seller") || path.startsWith("/store") || path.startsWith("/logistics");
+
+  if (isAdmin) {
+    return `admin|${cookieService.getCookie("admin_user") ?? ""}|${cookieService.getCookie("user") ?? ""}`;
+  }
+  if (isSeller) {
+    return `seller|${cookieService.getCookie("seller_user") ?? ""}|${cookieService.getCookie("user") ?? ""}`;
+  }
+  return `default|${cookieService.getCookie("user") ?? ""}`;
+}
+
 export function UserProvider({ children }: { children: ReactNode }) {
-  // Initialize state synchronously with correct cookie for current route to prevent flashing
-  const [user, setUser] = useState<any>(getUserCookieData);
+  // Server and hydration renders stay false -> user is null (100% SSR match).
+  // Immediately after hydration commits, isReady flips true and cookie data is
+  // derived atomically without a cascading setState inside useEffect.
+  const isReady = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const [userOverride, setUser] = useState<any>(undefined);
   const initialRefreshStarted = useRef(false);
+
+  const rawUserCookieKey = isReady ? getUserCookieKey() : null;
+  const cookieUser = useMemo(
+    () => (rawUserCookieKey === null ? null : getUserCookieData()),
+    [rawUserCookieKey]
+  );
+  const user = !isReady ? null : userOverride !== undefined ? userOverride : cookieUser;
 
   const refreshUserStatus = async () => {
     const parsedUser = getUserCookieData();
@@ -168,10 +200,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const current = getUserCookieData();
-    if (current) {
-      setUser(current);
-    }
     // React Strict Mode replays effects in development. Keep the initial profile/KYC
     // refresh to one request across that replay; a hard reload also fires pageshow.
     if (!initialRefreshStarted.current) {
@@ -230,7 +258,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
         cookieService.deleteCookie("user");
         return null;
       }
-      const merged = { ...prev, ...userData };
+      const base = prev !== undefined ? prev : getUserCookieData();
+      const merged = { ...base, ...userData };
       const isAdmin = typeof window !== "undefined" && (window.location.pathname.startsWith("/admin") || window.location.pathname.startsWith("/auth"));
       if (isAdmin || merged.role === "admin" || merged.role === "superadmin" || merged.role === "super_admin") {
         cookieService.setCookie("admin_user", JSON.stringify(merged));
@@ -243,7 +272,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, updateUser, refreshUserStatus }}>
+    <UserContext.Provider value={{ user, isReady, updateUser, refreshUserStatus }}>
       {children}
     </UserContext.Provider>
   );

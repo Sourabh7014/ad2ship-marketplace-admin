@@ -1029,6 +1029,8 @@ export interface OrderDetail extends Order {
     id: Id;
     gateway: string;
     gatewayOrderId: string | null;
+    sandbox?: boolean;
+    excess?: boolean;
     gatewayPaymentId: string | null;
     method: string | null;
     amount: Money;

@@ -30,7 +30,7 @@ sellerApiClient.interceptors.request.use(
     }
     const isUserRequest = config.url?.startsWith("user/") || config.url?.startsWith("/user/") || config.url?.startsWith("user-details") || config.url?.startsWith("/user-details");
     const isSellerRequest = config.url?.startsWith("seller-api/") || config.url?.startsWith("/seller-api/");
-    
+
     let isAdmin = false;
     if (typeof window !== "undefined") {
       if (window.location.pathname.startsWith("/admin") || window.location.pathname.startsWith("/auth")) {
@@ -44,26 +44,25 @@ sellerApiClient.interceptors.request.use(
 
     const token = typeof window !== "undefined"
       ? (isAdmin
-          ? cookieService.getCookie("admin_token") || cookieService.getCookie("authToken")
-          : isUserRequest
-            ? cookieService.getCookie("user_token") || cookieService.getCookie("token")
-            : cookieService.getCookie("seller_token") || cookieService.getCookie("user_token") || cookieService.getCookie("token"))
+        ? cookieService.getCookie("admin_token") || cookieService.getCookie("authToken")
+        : isUserRequest
+          ? cookieService.getCookie("user_token") || cookieService.getCookie("token")
+          : cookieService.getCookie("seller_token") || cookieService.getCookie("user_token") || cookieService.getCookie("token"))
       : null;
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    if (debug) {
-      // Never the Authorization header, nor sign-in bodies (mobile, one-time code).
-      console.log(
-        `[Seller API Request] ${config.method?.toUpperCase()} ${config.url}`,
-        {
-          headers: headersForLog(config.headers),
-          data: redactForLog(config.url, config.data),
-        }
-      );
-    }
+    // if (debug) {
+    //   console.log(
+    //     `[Seller API Request] ${config.method?.toUpperCase()} ${config.url}`,
+    //     {
+    //       headers: headersForLog(config.headers),
+    //       data: redactForLog(config.url, config.data),
+    //     }
+    //   );
+    // }
 
     return config;
   },
@@ -120,7 +119,7 @@ sellerApiClient.interceptors.response.use(
           } else {
             const isUserRequest = error.config?.url?.includes("/user/") || error.config?.url?.startsWith("user/") || error.config?.url?.includes("/user-details/") || error.config?.url?.startsWith("user-details/");
             const isSellerRequest = error.config?.url?.includes("/seller-api/") || error.config?.url?.startsWith("seller-api/");
-            
+
             let isAdmin = false;
             if (typeof window !== "undefined") {
               if (window.location.pathname.startsWith("/admin") || window.location.pathname.startsWith("/auth")) {
@@ -144,7 +143,7 @@ sellerApiClient.interceptors.response.use(
                   ADMIN_AUTH_NOTICE_KEY,
                   data?.message || "Your session has ended. Please log in again."
                 );
-              } catch {}
+              } catch { }
             }
 
             handleUnauthorized(isAdmin, isUserRequest);
