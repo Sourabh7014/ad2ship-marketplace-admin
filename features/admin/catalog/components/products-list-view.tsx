@@ -31,6 +31,7 @@ import { FilterTabGroup } from "@/components/admin/filter-tabs";
 import { PermissionRequiredCard } from "@/components/admin/permission-card";
 import { ErrorBanner } from "@/components/admin/error-banner";
 import { AdminPaginationBar } from "@/components/admin/pagination-bar";
+import { PublicationQueue } from "./publication-queue";
 import { ProductGroupsTable } from "@/features/admin/catalog/components/product-groups-table";
 import useDebounce from "@/hooks/use-debounce";
 import { useUser } from "@/context/UserContext";
@@ -79,7 +80,7 @@ export function ProductsListView() {
   const searchParams = useSearchParams();
   const { user } = useUser();
 
-  // Permission is still named catalog.qc on the backend; it now only grants viewing.
+  // Reviewers can also decide submitted products.
   const canView = hasAdminPermission(user, ADMIN_PERMISSIONS.CATALOG_QC);
 
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>(() =>
@@ -257,7 +258,7 @@ export function ProductsListView() {
       <AdminPageHeader
         eyebrow="Catalog"
         title="Products"
-        description="Every seller's products, one row per design with its colours and sizes underneath. Open a colour to see, edit or delete it. Sellers publish their own products."
+        description="Every seller's products, one row per design with its colours and sizes underneath. Open a colour to see, edit or delete it."
         actions={
           <Button
             type="button"
@@ -279,6 +280,7 @@ export function ProductsListView() {
         }
       />
 
+      {canView && <PublicationQueue canConfigure={hasAdminPermission(user,ADMIN_PERMISSIONS.SETTINGS_MANAGE)} onChange={reload} />}
       <Card className="border-border/80 bg-card py-4 shadow-xs">
         <CardContent className="px-4 sm:px-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

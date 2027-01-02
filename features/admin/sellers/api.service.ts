@@ -240,6 +240,13 @@ export const sellerKycService = {
     });
   },
 
+  correctStock(sellerId:string, balance:InventoryBalance, onHand:number, reason:string) {
+    return adminRequest<InventoryBalance>({
+      url:`/sellers/${sellerId}/inventory/${balance.id}/correct`,method:"POST",
+      data:{onHand,previous:balance.onHand,version:balance.updatedAt,reason},
+    });
+  },
+
   // 18. GET /admin/sellers/:id/inventory — warehouseId, q (SKU)
   listInventory(
     sellerId: string,

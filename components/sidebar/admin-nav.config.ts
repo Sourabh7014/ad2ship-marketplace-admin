@@ -8,6 +8,7 @@ import {
   ShoppingCart,
   Wallet,
   Users,
+  MessagesSquare,
   Settings2,
   TicketPercent,
   LayoutTemplate,
@@ -95,6 +96,7 @@ const ADMIN_NAV: NavGroupItem[] = [
         ],
       }
     : { title: "Payouts", url: "/admin/payouts", icon: Wallet },
+  { title: "Support tickets", url: "/admin/support", icon: MessagesSquare },
   { title: "Customers", url: "/admin/customers", icon: Users },
   {
     title: "Notifications",

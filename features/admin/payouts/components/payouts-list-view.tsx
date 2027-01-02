@@ -27,6 +27,8 @@ import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
 import { formatDate, formatDateTime, formatMoney, getStatusTone } from "@/lib/admin-format";
 import { payoutsAdminService } from "@/features/admin/payouts/api.service";
+import { Reconciliation } from "./reconciliation";
+import { LedgerMode } from "./ledger-mode";
 import { CreatePayoutDialog } from "./payout-dialogs";
 import type { PayoutStatus } from "@/types/admin";
 
@@ -100,6 +102,8 @@ export function PayoutsListView() {
           </>
         }
       />
+
+      {canRelease && <><LedgerMode /><Reconciliation /></>}
 
       <Card className="border-border bg-card py-4">
         <CardContent className="px-4 sm:px-5 space-y-3">

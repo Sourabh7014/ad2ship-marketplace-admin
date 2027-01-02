@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { fetchAdminFileBlob } from "@/lib/admin-api";
 import { toast } from "sonner";
 import { Ban, CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -279,7 +280,23 @@ export function ReturnDetailView({ returnId }: { returnId: string }) {
         <DetailGrid
           items={[
             { label: "Reason", value: humanizeEnum(ret.reasonCode) },
-            { label: "Photos", value: ret.imageKeys.length ? `${ret.imageKeys.length} attached` : "None" },
+            { label: "Photos", value: ret.imageKeys.length ? ret.imageKeys.map((_, index) => (
+              <button key={index} className="mr-3 text-primary underline" type="button"
+                onClick={async () => {
+                  try {
+                    const { objectUrl, contentType } = await fetchAdminFileBlob(`/admin/returns/${ret.id}/photos/${index}`);
+                    const link = document.createElement("a");
+                    link.href = objectUrl;
+                    link.download = `${ret.returnNumber}-${index + 1}.${contentType.split("/")[1] || "jpg"}`;
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+                  } catch {
+                    toast.error("Could not download the photo.");
+                  }
+                }}>Download photo {index + 1}</button>
+            )) : "None" },
+            ret.sellerReply && { label: "Seller response", value: ret.sellerReply, wide: true },
+            ret.replacementNumber && { label: "Replacement order", value: ret.replacementNumber },
             { label: "In their words", value: ret.reasonText, wide: true },
             ret.qcNotes && { label: "Quality check notes", value: ret.qcNotes, wide: true },
           ]}

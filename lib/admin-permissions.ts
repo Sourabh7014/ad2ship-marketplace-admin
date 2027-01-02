@@ -2,6 +2,7 @@ export type AdminPermission =
   | "seller.kyc.read"
   | "seller.kyc.review"
   | "seller.kyc.approve"
+  | "inventory.correct"
   | "seller.manage"
   | "warehouse.same_day.manage"
   | "delivery.manage"
@@ -33,6 +34,7 @@ export const ADMIN_PERMISSIONS = {
   SELLER_KYC_REVIEW: "seller.kyc.review" as AdminPermission,
   SELLER_KYC_APPROVE: "seller.kyc.approve" as AdminPermission,
   /** Suspend / reactivate sellers, block / unblock listings. */
+  INVENTORY_CORRECT: "inventory.correct" as AdminPermission,
   SELLER_MANAGE: "seller.manage" as AdminPermission,
   WAREHOUSE_SAME_DAY_MANAGE: "warehouse.same_day.manage" as AdminPermission,
   /** Riders, their cash, and delivery trips. */
@@ -85,6 +87,7 @@ export const ADMIN_ROUTE_PERMISSIONS: { prefix: string; permission: AdminPermiss
   { prefix: "/admin/returns", permission: ADMIN_PERMISSIONS.ORDER_MANAGE },
   { prefix: "/admin/refunds", permission: ADMIN_PERMISSIONS.REFUND_APPROVE },
   { prefix: "/admin/payouts", permission: ADMIN_PERMISSIONS.PAYOUT_RELEASE },
+  { prefix: "/admin/support", permission: ADMIN_PERMISSIONS.CUSTOMER_MANAGE },
   { prefix: "/admin/customers", permission: ADMIN_PERMISSIONS.CUSTOMER_READ },
   { prefix: "/admin/coupons", permission: ADMIN_PERMISSIONS.COUPON_READ },
   { prefix: "/admin/coupon-reports", permission: ADMIN_PERMISSIONS.COUPON_READ },

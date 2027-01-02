@@ -26,6 +26,7 @@ const MODULE_TITLES: [prefix: string, title: string][] = [
   ["/admin/payouts/", "Payout Details"],
   ["/admin/payouts", "Payouts"],
   ["/admin/customers/", "Customer Details"],
+  ["/admin/support", "Support tickets"],
   ["/admin/customers", "Customers"],
   ["/admin/notifications/channels", "Notification Channels"],
   ["/admin/notifications/templates/new", "New Template"],

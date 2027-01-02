@@ -360,7 +360,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
           <FulfillmentCard
             key={f.id}
             part={f}
-            onMove={order.status === "CONFIRMED" && f.deliveryType === "STANDARD" &&
+            onMove={order.status === "CONFIRMED" && (f.deliveryType === "STANDARD" || hasAdminPermission(user, ADMIN_PERMISSIONS.DELIVERY_MANAGE)) &&
               f.status === "CREATED" && f.warehouse && !f.invoiceNumber && !f.shipments.length
               ? () => setDialog({ kind: "warehouse", part: f }) : undefined}
             onCancel={() => setDialog({ kind: "cancel-part", part: f })}
@@ -575,7 +575,9 @@ function WarehouseDialog({ orderId, part, close, onSaved, onError }: {
       title="Change warehouse"
       description={`${part.fulfillmentNumber} · Currently at ${part.warehouse?.name} (${part.warehouse?.code})`}
       onOpenChange={open => { if (!open) close(); }}
-      notice="All reserved units move together. The seller, payment amount and promised delivery date stay the same."
+      notice={part.deliveryType === "SAME_DAY"
+        ? "Move stock and the Quick Drop pickup together. Any assigned rider keeps the same trip. Only locations that preserve the original promise are eligible."
+        : "All reserved units move together. The seller, payment amount and promised delivery date stay the same."}
       submitLabel="Move reservation"
       submitDisabled={!ready}
       onSubmit={async () => {

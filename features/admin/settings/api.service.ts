@@ -50,7 +50,19 @@ export interface TaxRuleInput {
   note?: string;
 }
 
+export interface RoutingHistory {
+  standardDays: number;
+  quickDays: number;
+}
+
 export const settingsAdminService = {
+  getRoutingHistory() {
+    return adminRequest<RoutingHistory>({ method: "GET", url: "/settings/routing-history" });
+  },
+  saveRoutingHistory(data: RoutingHistory) {
+    return adminRequest<RoutingHistory>({ method: "PUT", url: "/settings/routing-history", data: { ...data } });
+  },
+
   // ── Commission ────────────────────────────────────────────────────────────
   listCommissionRules(
     query: {

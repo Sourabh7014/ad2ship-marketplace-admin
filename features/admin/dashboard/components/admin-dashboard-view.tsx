@@ -26,6 +26,7 @@ import {
   ProductsActiveRing,
   WorkloadDonutChart,
 } from "./dashboard-charts";
+import { WarehouseStock } from "./warehouse-stock";
 import { OrderPerformance } from "./order-performance";
 import { useUser } from "@/context/UserContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/lib/admin-permissions";
@@ -439,6 +440,7 @@ export function AdminDashboardView() {
         }
       />
 
+      {canKycRead && <WarehouseStock refresh={refreshTick} />}
       {canOrders && <OrderPerformance refresh={refreshTick} finance={canPayouts} />}
 
       {data?.error && <ErrorBanner error={data.error} onRetry={reload} />}

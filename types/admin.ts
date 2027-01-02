@@ -1055,6 +1055,9 @@ export interface OrderDetail extends Order {
 }
 
 export interface ReturnRequest {
+  sellerReply?: string | null;
+  repliedAt?: string | null;
+  replacementNumber?: string | null;
   id: Id;
   returnNumber: string;
   type: ReturnType;

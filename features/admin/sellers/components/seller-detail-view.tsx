@@ -1260,6 +1260,7 @@ export function SellerDetailView({ sellerId }: SellerDetailViewProps) {
 
         <TabsContent value="inventory" className="space-y-4">
           <SellerInventoryTab
+            canCorrect={hasAdminPermission(user, ADMIN_PERMISSIONS.INVENTORY_CORRECT)}
             sellerId={sellerId}
             warehouses={warehouses.map((w) => ({
               id: w.id,

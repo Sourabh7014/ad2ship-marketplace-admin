@@ -2,6 +2,9 @@
 
 import * as React from "react";
 import { Boxes, History } from "lucide-react";
+import { FormDialog } from "@/components/admin/form-dialog";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -39,9 +42,11 @@ import { cn } from "@/lib/utils";
 
 export function SellerInventoryTab({
   sellerId,
+  canCorrect,
   warehouses,
 }: {
   sellerId: string;
+  canCorrect?:boolean;
   /** The seller's warehouses, for the filter. */
   warehouses: { id: string; name: string; code: string }[];
 }) {
@@ -50,6 +55,9 @@ export function SellerInventoryTab({
   const [page, setPage] = React.useState(1);
   const [limit, setLimit] = React.useState(20);
   const q = useDebounce(search.trim(), 350);
+  const [editing, setEditing] = React.useState<InventoryBalance | null>(null);
+  const [units, setUnits] = React.useState("");
+  const [reason, setReason] = React.useState("");
   const [movementsFor, setMovementsFor] = React.useState<InventoryBalance | null>(null);
 
   const list = useAdminList(`${sellerId}:${warehouseId}:${q}:${page}:${limit}`, () =>
@@ -118,7 +126,7 @@ export function SellerInventoryTab({
                 <TableHead className="text-right">Safety</TableHead>
                 <TableHead className="text-right">Available</TableHead>
                 <TableHead>Updated</TableHead>
-                <TableHead className="text-right">Movements</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -158,6 +166,9 @@ export function SellerInventoryTab({
                     {formatDateTime(b.updatedAt)}
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap">
+                    {canCorrect && <Button size="sm" variant="outline" className="mr-2 h-8 text-xs" onClick={()=>{
+                      setUnits(String(b.onHand));setReason("");setEditing(b);
+                    }}>Correct stock</Button>}
                     <Button
                       type="button"
                       size="sm"
@@ -188,6 +199,20 @@ export function SellerInventoryTab({
         />
       )}
 
+      {canCorrect && editing && <FormDialog open onOpenChange={open=>{if(!open)setEditing(null);}}
+        title="Correct on-hand quantity"
+        description={editing.listing.sellerSku+" · "+editing.warehouse.name+" ("+editing.warehouse.code+")"}
+        notice={"Currently "+editing.onHand+" on hand, "+editing.reserved+" reserved. Enter the final count. This change will appear in stock history."}
+        submitLabel="Save correction" submitDisabled={!reason.trim() || !units || Number(units)===editing.onHand || Number(units)<editing.reserved}
+        onSubmit={async()=>{
+          try {
+            await sellerKycService.correctStock(sellerId,editing,Number(units),reason.trim());
+            toast.success("Stock correction saved.");
+          } finally {list.reload();}
+        }}>
+        <label className="grid gap-2 text-sm">New on-hand quantity<Input type="number" min={editing.reserved} max={1000000} required value={units} onChange={e=>setUnits(e.target.value)}/></label>
+        <label className="grid gap-2 text-sm">Reason<Input maxLength={450} required value={reason} onChange={e=>setReason(e.target.value)}/></label>
+      </FormDialog>}
       <Dialog open={Boolean(movementsFor)} onOpenChange={(v) => !v && setMovementsFor(null)}>
         <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>

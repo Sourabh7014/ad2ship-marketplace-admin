@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { WarehouseRouting } from "./warehouse-routing";
 import { Zap } from "lucide-react";
 import { ErrorBanner } from "@/components/admin/error-banner";
 import { FormDialog } from "@/components/admin/form-dialog";
@@ -109,6 +110,7 @@ export function QuickDeliveryView() {
 
       {canManage && query.data && (
         <>
+          <WarehouseRouting />
           <QuickDropAvailabilityCard key={String(isOn) + revision} />
           <QuickDropLimitsCard isDeliveryOn={isOn} onSaved={() => setRevision((n) => n + 1)} />
         </>

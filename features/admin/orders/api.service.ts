@@ -43,14 +43,19 @@ export type DeliveryScan = "IN_TRANSIT" | "OUT_FOR_DELIVERY" | "DELIVERED";
 
 /** order.manage */
 export const ordersAdminService = {
-  metrics(from: string, to: string) {
+  metrics(from: string, to: string, sellerPage?: number) {
     return adminRequest<{
       orders: number; quick: number; standard: number; mixed: number;
       customers: number; sellers: number; cancelled: number; delivered: number;
       onTime: number; timed: number; gmv: number; collected: number; refunds: number;
       codCollected: number; prepaidCollected: number; pendingRefunds: number; netCollected: number;
       averageOrder: number | null; bookedFees: number | null;
-    }>({ method: "GET", url: "/orders/metrics", params: {from, to} });
+      sales: number; deliveryCharges: number; deliveredUnits: number; returnedUnits: number; rto: number;
+      sellerPerformance: Array<{
+        id: string; seller: string; sales: number; packages: number; cancelled: number;
+        packed: number; onTime: number; deliveredUnits: number; returnedUnits: number;
+      }>;
+    }>({ method: "GET", url: "/orders/metrics", params: {from, to, sellerPage} });
   },
 
   list(query: ListOrdersQuery = {}): Promise<PaginatedResult<Order>> {

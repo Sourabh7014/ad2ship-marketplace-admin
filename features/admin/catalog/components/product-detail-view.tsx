@@ -1,5 +1,6 @@
 "use client";
 
+import { ReviewModeration } from "./review-moderation";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -205,6 +206,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
         </Button>
       </div>
 
+      <ReviewModeration key={product.id} productId={product.id} />
       <Card className="border-border/80 bg-card py-5 shadow-xs">
         <CardContent className="px-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
